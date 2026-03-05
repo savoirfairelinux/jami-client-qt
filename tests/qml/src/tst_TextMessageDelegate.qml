@@ -41,20 +41,18 @@ ListView {
     delegate: TextMessageDelegate {}
 
     TestCase {
-        name: "Link preview images are cached"
+        name: "TextMessageDelegate"
         when: windowShown
 
         function cleanup() {
             messageModel.clear()
         }
 
-        // Adds a text message with the given link preview and returns the
-        // link preview image once it has been created.
-        function addMessageWithPreview(linkPreviewInfo) {
+        function addMessage(body, isEmojiOnly, linkPreviewInfo = { title: "" }) {
             messageModel.append({
                 ActionUri: "",
                 Author: "",
-                Body: linkPreviewInfo.url,
+                Body: body,
                 ConfId: "",
                 ContactAction: "",
                 DeviceId: "",
@@ -64,11 +62,11 @@ ListView {
                 Index: 0,
                 OriginalBody: "",
                 ParsedOriginalBody: "",
-                IsEmojiOnly: false,
+                IsEmojiOnly: isEmojiOnly,
                 IsLastSent: false,
                 IsRead: true,
                 LinkPreviewInfo: linkPreviewInfo,
-                ParsedBody: linkPreviewInfo.url,
+                ParsedBody: body,
                 PreviousBodies: [],
                 Reactions: {},
                 Readers: [],
@@ -82,7 +80,14 @@ ListView {
                 Type: Interaction.Type.TEXT
             })
             uut.currentIndex = uut.count - 1
-            const delegate = uut.currentItem
+            tryVerify(function () {
+                return uut.currentItem !== null
+            })
+            return uut.currentItem
+        }
+
+        function addMessageWithPreview(linkPreviewInfo) {
+            const delegate = addMessage(linkPreviewInfo.url, false, linkPreviewInfo)
             let image = null
             tryVerify(function () {
                 image = findChild(delegate, "linkPreviewImage")
@@ -114,6 +119,78 @@ ListView {
             })
             compare(image.source.toString(), "https://jami.invalid/preview.gif")
             verify(image.cache)
+        }
+
+        function test_longMessageToggle() {
+            const delegate = addMessage("Line of the long message.<br/>".repeat(50), false)
+            const footer = findChild(delegate, "longMsgFooter")
+            const button = findChild(delegate, "collapseButton")
+            verify(footer !== null)
+            verify(button !== null)
+            tryCompare(footer, "visible", true)
+            tryCompare(delegate, "longMsgCollapsed", true)
+            compare(button.text, JamiStrings.showMore)
+
+            mouseClick(button)
+            compare(delegate.longMsgCollapsed, false)
+            compare(button.text, JamiStrings.showLess)
+
+            uut.positionViewAtIndex(0, ListView.End)
+            mouseClick(button)
+            compare(delegate.longMsgCollapsed, true)
+            compare(button.text, JamiStrings.showMore)
+        }
+
+        function test_longMessageCanToggleWithPreview() {
+            const url = "https://jami.invalid/page"
+            const delegate = addMessage("Line of the long message.<br/>".repeat(50) + url, false)
+            const footer = findChild(delegate, "longMsgFooter")
+            const button = findChild(delegate, "collapseButton")
+            const preview = findChild(delegate, "extraContent")
+            tryCompare(footer, "visible", true)
+            tryCompare(delegate, "textContentHeight", delegate.longMsgCollapsedHeight)
+
+            messageModel.setProperty(0, "LinkPreviewInfo", {
+                url: url,
+                title: "title",
+                description: "",
+                image: null,
+                domain: "jami.invalid"
+            })
+
+            tryCompare(preview, "status", Loader.Ready)
+            compare(delegate.textContentHeight, delegate.longMsgCollapsedHeight)
+            verify(footer.visible)
+            tryVerify(function () {
+                return preview.y > footer.y
+            })
+            compare(button.text, JamiStrings.showMore)
+
+            mouseClick(button)
+            verify(delegate.textContentHeight > delegate.longMsgCollapsedHeight)
+            compare(button.text, JamiStrings.showLess)
+            compare(preview.status, Loader.Ready)
+
+            uut.positionViewAtIndex(0, ListView.End)
+            mouseClick(button)
+            compare(delegate.textContentHeight, delegate.longMsgCollapsedHeight)
+            compare(button.text, JamiStrings.showMore)
+            compare(preview.status, Loader.Ready)
+        }
+
+        function test_messageWithoutCollapse_data() {
+            return [
+                { tag: "short", body: "This is a short message.", isEmojiOnly: false },
+                { tag: "emoji-only", body: "😀<br/>".repeat(50), isEmojiOnly: true }
+            ]
+        }
+
+        function test_messageWithoutCollapse(data) {
+            const delegate = addMessage(data.body, data.isEmojiOnly)
+            const footer = findChild(delegate, "longMsgFooter")
+            verify(footer !== null)
+            compare(footer.visible, false)
+            compare(delegate.longMsgCollapsed, false)
         }
     }
 }
