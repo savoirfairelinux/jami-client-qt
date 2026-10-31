@@ -33,10 +33,7 @@ WizardViewStepModel::WizardViewStepModel(LRCInstance* lrcInstance,
     reset();
     connect(&lrcInstance_->accountModel(), &AccountModel::accountAdded, this, [this](const QString& accountId) {
         auto accountCreationOption = get_accountCreationOption();
-        // JAMS/SIP/Import: close here. Jami/RendezVous: stay open on ProfileCustomization, close on nextStep.
-        bool shouldClose = (accountCreationOption != AccountCreationOption::None)
-                           && mainStep_ != MainSteps::ProfileCustomization;
-        if (shouldClose) {
+        if (accountCreationOption != AccountCreationOption::None) {
             Q_EMIT closeWizardView();
             reset();
         }
@@ -76,12 +73,9 @@ WizardViewStepModel::nextStep()
     switch (mainStep_) {
     case MainSteps::Initial:
         break;
-    case MainSteps::ProfileCustomization:
-        Q_EMIT closeWizardView();
-        break;
     case MainSteps::NameRegistration:
+        // The wizard closes when the account is added.
         Q_EMIT createAccountRequested(accountCreationOption_);
-        set_mainStep(MainSteps::ProfileCustomization);
         break;
     default:
         Q_EMIT createAccountRequested(accountCreationOption_);
@@ -105,10 +99,6 @@ WizardViewStepModel::previousStep()
     case MainSteps::AccountCreation:
     case MainSteps::NameRegistration: {
         reset();
-        break;
-    }
-    case MainSteps::ProfileCustomization: {
-        set_mainStep(MainSteps::NameRegistration);
         break;
     }
     case MainSteps::DeviceAuthorization: {

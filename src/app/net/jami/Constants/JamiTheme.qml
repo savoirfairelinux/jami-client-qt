@@ -67,6 +67,23 @@ Item {
     property color sysColor: "#F0EFEF"
     property real chatViewBackgroundTintOpacity: 0.1
 
+    // Cubist welcome / identity creation
+    property color welcomeBackground: darkTheme ? "#131A35" : "#F3ECDF"
+    property color welcomeInk: darkTheme ? "#FFFFFF" : "#12213A"
+    property color welcomeBodyText: darkTheme ? "#D6E0EC" : "#344459"
+    property color welcomeAccent: darkTheme ? "#FFC542" : "#24569A"
+    property color welcomeCtaBackground: "#FFC542"
+    property color welcomeCtaInk: "#14232E"
+    property color welcomeSheet: darkTheme ? "#172042" : "#FAF6EC"
+    property color welcomeCard: darkTheme ? "#E6172042" : "#ECFAF6EC"
+    property color welcomeCardStroke: darkTheme ? "#55FFFFFF" : "#48123A63"
+    property color welcomeFieldBackground: darkTheme ? "#B80F152D" : "#D8FFFCF4"
+    property color welcomeHint: darkTheme ? "#99AEC7" : "#5C6D82"
+    property color welcomeClaimBackground: darkTheme ? "#880A0E20" : "#B8FFFCF4"
+    property color welcomeClaimStroke: darkTheme ? "#6EFFFFFF" : "#5A123A63"
+    property string welcomePaintingHome: darkTheme ? JamiResources.welcome_cubist_home_dark_jpg : JamiResources.welcome_cubist_home_light_jpg
+    property string welcomePaintingCalm: darkTheme ? JamiResources.welcome_cubist_calm_dark_jpg : JamiResources.welcome_cubist_calm_light_jpg
+
     property color transparentColor: "transparent"
     property color primaryForegroundColor: darkTheme ? whiteColor : blackColor
     property color primaryBackgroundColor: darkTheme ? bgDarkMode_ : whiteColor
