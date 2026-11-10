@@ -15,21 +15,21 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Controls.impl
 import QtQuick.Layouts
+import Jami as JamiStyle
 import net.jami.Constants 1.1
 
 // General menu item.
 // Can control top, bottom, left, right border width.
 // Use onClicked slot to simulate item click event.
 // Can have image icon at the left of the text.
-MenuItem {
+JamiStyle.MenuItem {
     id: root
 
     property string itemName: ""
     property bool bold: false
-    property string iconSource: ""
+    property alias iconSource: root.icon.source
     property bool canTrigger: true
     property bool dangerous: false
     property bool addMenuSeparatorBefore: false
@@ -44,6 +44,8 @@ MenuItem {
     readonly property color labelColor: dangerous && emphasized ? JamiTheme.generalMenuItemDangerColor : JamiTheme.generalMenuItemTextColor
 
     text: itemName
+    font.pointSize: JamiTheme.textFontSize
+    font.bold: bold
     implicitHeight: itemPreferredHeight
     horizontalPadding: JamiTheme.menuBorderPreferredHeight + JamiTheme.generalMenuItemPadding
     topPadding: 0
@@ -78,8 +80,7 @@ MenuItem {
             Layout.fillWidth: true
             text: root.text
             elide: Text.ElideRight
-            font.pointSize: JamiTheme.textFontSize
-            font.bold: root.bold
+            font: root.font
             color: root.labelColor
         }
 
@@ -134,6 +135,5 @@ MenuItem {
             }
         }
     }
-
     onReleased: Qt.callLater(() => parentMenu && parentMenu.close())
 }
