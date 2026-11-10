@@ -31,6 +31,7 @@
 #include <datatransfer_interface.h>
 #include <account_const.h>
 #include <conversation_interface.h>
+#include <circle_interface.h>
 
 #include "typedefs.h"
 #include "conversions_wrap.hpp"
@@ -232,6 +233,51 @@ public:
             }),
         };
         conversationsHandlers = {
+            exportable_callback<libjami::CircleSignal::CircleRequestReceived>(
+                [this](const std::string& accountId, const std::string& circleId, const auto& request) {
+                    Q_EMIT circleRequestReceived(QString::fromStdString(accountId),
+                                                 QString::fromStdString(circleId),
+                                                 convertMap(request));
+                }),
+            exportable_callback<libjami::CircleSignal::CircleReady>(
+                [this](const std::string& accountId, const std::string& circleId) {
+                    Q_EMIT circleReady(QString::fromStdString(accountId), QString::fromStdString(circleId));
+                }),
+            exportable_callback<libjami::CircleSignal::CircleUpdated>(
+                [this](const std::string& accountId, const std::string& circleId) {
+                    Q_EMIT circleUpdated(QString::fromStdString(accountId), QString::fromStdString(circleId));
+                }),
+            exportable_callback<libjami::CircleSignal::CircleRemoved>(
+                [this](const std::string& accountId, const std::string& circleId) {
+                    Q_EMIT circleRemoved(QString::fromStdString(accountId), QString::fromStdString(circleId));
+                }),
+            exportable_callback<libjami::CircleSignal::CircleChannelReady>(
+                [this](const std::string& accountId, const std::string& circleId, const std::string& channelId) {
+                    Q_EMIT circleChannelReady(QString::fromStdString(accountId),
+                                              QString::fromStdString(circleId),
+                                              QString::fromStdString(channelId));
+                }),
+            exportable_callback<libjami::CircleSignal::CircleChannelMessageReceived>(
+                [this](const std::string& accountId,
+                       const std::string& circleId,
+                       const std::string& channelId,
+                       const auto& message) {
+                    Q_EMIT circleChannelMessageReceived(QString::fromStdString(accountId),
+                                                        QString::fromStdString(circleId),
+                                                        QString::fromStdString(channelId),
+                                                        convertMap(message));
+                }),
+            exportable_callback<libjami::CircleSignal::CircleChannelLoaded>([this](uint32_t requestId,
+                                                                                   const std::string& accountId,
+                                                                                   const std::string& circleId,
+                                                                                   const std::string& channelId,
+                                                                                   const auto& messages) {
+                Q_EMIT circleChannelLoaded(requestId,
+                                           QString::fromStdString(accountId),
+                                           QString::fromStdString(circleId),
+                                           QString::fromStdString(channelId),
+                                           convertVecMap(messages));
+            }),
             exportable_callback<ConversationSignal::CollaborativeDocumentUpdate>(
                 [this](const std::string& account_id,
                        const std::string& convId,
@@ -1066,6 +1112,95 @@ public Q_SLOTS: // METHODS
         return libjami::searchUser(accountId.toStdString(), query.toStdString());
     }
     // swarm
+    QString createCircle(const QString& accountId, const QString& defaults)
+    {
+        return QString::fromStdString(libjami::createCircle(accountId.toStdString(), defaults.toStdString()));
+    }
+    QStringList getCircles(const QString& accountId)
+    {
+        return convertStringList(libjami::getCircles(accountId.toStdString()));
+    }
+    bool removeCircle(const QString& accountId, const QString& circleId, const QString& successor)
+    {
+        return libjami::removeCircle(accountId.toStdString(), circleId.toStdString(), successor.toStdString());
+    }
+    bool inviteCircleMember(const QString& accountId, const QString& circleId, const QString& uri)
+    {
+        return libjami::inviteCircleMember(accountId.toStdString(), circleId.toStdString(), uri.toStdString());
+    }
+    bool banCircleMember(const QString& accountId, const QString& circleId, const QString& uri)
+    {
+        return libjami::banCircleMember(accountId.toStdString(), circleId.toStdString(), uri.toStdString());
+    }
+    bool unbanCircleMember(const QString& accountId, const QString& circleId, const QString& uri)
+    {
+        return libjami::unbanCircleMember(accountId.toStdString(), circleId.toStdString(), uri.toStdString());
+    }
+    VectorMapStringString getCircleMembers(const QString& accountId, const QString& circleId)
+    {
+        return convertVecMap(libjami::getCircleMembers(accountId.toStdString(), circleId.toStdString()));
+    }
+    VectorMapStringString getCircleRequests(const QString& accountId)
+    {
+        return convertVecMap(libjami::getCircleRequests(accountId.toStdString()));
+    }
+    void acceptCircleRequest(const QString& accountId, const QString& circleId)
+    {
+        libjami::acceptCircleRequest(accountId.toStdString(), circleId.toStdString());
+    }
+    void declineCircleRequest(const QString& accountId, const QString& circleId)
+    {
+        libjami::declineCircleRequest(accountId.toStdString(), circleId.toStdString());
+    }
+    QString getCirclePolicy(const QString& accountId, const QString& circleId)
+    {
+        return QString::fromStdString(libjami::getCirclePolicy(accountId.toStdString(), circleId.toStdString()));
+    }
+    bool updateCirclePolicy(const QString& accountId, const QString& circleId, const QString& change)
+    {
+        return libjami::updateCirclePolicy(accountId.toStdString(), circleId.toStdString(), change.toStdString());
+    }
+    QString createCircleChannel(const QString& accountId, const QString& circleId, const QString& access)
+    {
+        return QString::fromStdString(
+            libjami::createCircleChannel(accountId.toStdString(), circleId.toStdString(), access.toStdString()));
+    }
+    bool archiveCircleChannel(const QString& accountId, const QString& circleId, const QString& channelId)
+    {
+        return libjami::archiveCircleChannel(accountId.toStdString(), circleId.toStdString(), channelId.toStdString());
+    }
+    VectorMapStringString getCircleChannels(const QString& accountId, const QString& circleId)
+    {
+        return convertVecMap(libjami::getCircleChannels(accountId.toStdString(), circleId.toStdString()));
+    }
+    void joinCircleChannel(const QString& accountId, const QString& circleId, const QString& channelId)
+    {
+        libjami::joinCircleChannel(accountId.toStdString(), circleId.toStdString(), channelId.toStdString());
+    }
+    QString sendCircleChannelMessage(const QString& accountId,
+                                     const QString& circleId,
+                                     const QString& channelId,
+                                     const QString& body,
+                                     const QString& replyTo)
+    {
+        return QString::fromStdString(libjami::sendCircleChannelMessage(accountId.toStdString(),
+                                                                        circleId.toStdString(),
+                                                                        channelId.toStdString(),
+                                                                        body.toStdString(),
+                                                                        replyTo.toStdString()));
+    }
+    uint32_t loadCircleChannel(const QString& accountId,
+                               const QString& circleId,
+                               const QString& channelId,
+                               const QString& fromMessage,
+                               int count)
+    {
+        return libjami::loadCircleChannel(accountId.toStdString(),
+                                          circleId.toStdString(),
+                                          channelId.toStdString(),
+                                          fromMessage.toStdString(),
+                                          count);
+    }
     QString startConversation(const QString& accountId)
     {
         auto convId = libjami::startConversation(accountId.toStdString());
@@ -1405,6 +1540,20 @@ public Q_SLOTS: // METHODS
                                            flag);
     }
 Q_SIGNALS: // SIGNALS
+    void circleReady(const QString& accountId, const QString& circleId);
+    void circleUpdated(const QString& accountId, const QString& circleId);
+    void circleRemoved(const QString& accountId, const QString& circleId);
+    void circleRequestReceived(const QString& accountId, const QString& circleId, const MapStringString& request);
+    void circleChannelReady(const QString& accountId, const QString& circleId, const QString& channelId);
+    void circleChannelMessageReceived(const QString& accountId,
+                                      const QString& circleId,
+                                      const QString& channelId,
+                                      const MapStringString& message);
+    void circleChannelLoaded(uint32_t requestId,
+                             const QString& accountId,
+                             const QString& circleId,
+                             const QString& channelId,
+                             const VectorMapStringString& messages);
     void volumeChanged(const QString& device, double value);
     void accountsChanged();
     void accountDetailsChanged(const QString& accountId, const MapStringString& details);

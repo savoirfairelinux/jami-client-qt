@@ -32,6 +32,7 @@
 #include "filedownloader.h"
 #include "utilsadapter.h"
 #include "conversationsadapter.h"
+#include "circlemodel.h"
 #include "currentcall.h"
 #include "currentconversation.h"
 #include "callpipwindowmanager.h"
@@ -136,6 +137,8 @@ registerTypes(QQmlEngine* engine,
               ScreenInfo* screenInfo,
               QObject* app)
 {
+    QML_REGISTERTYPE(NS_MODELS, CircleModel);
+
     /* Used in ContactAdapter */
     auto connectionInfoListModel = new ConnectionInfoListModel(lrcInstance, app);
     qApp->setProperty("ConnectionInfoListModel", QVariant::fromValue(connectionInfoListModel));

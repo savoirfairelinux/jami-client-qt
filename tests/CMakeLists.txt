@@ -110,6 +110,7 @@ set(UNIT_TESTS_SOURCE_FILES
     ${CMAKE_SOURCE_DIR}/tests/unittests/contact_unittest.cpp
     ${CMAKE_SOURCE_DIR}/tests/unittests/contacttags_unittest.cpp
     ${CMAKE_SOURCE_DIR}/tests/unittests/currentconversation_unittest.cpp
+    ${CMAKE_SOURCE_DIR}/tests/unittests/circleworkspace_unittest.cpp
     ${CMAKE_SOURCE_DIR}/tests/unittests/messagelistmodel_unittest.cpp
     ${CMAKE_SOURCE_DIR}/tests/unittests/threadedmsglistmodel_unittest.cpp
     ${CMAKE_SOURCE_DIR}/tests/unittests/messageparser_unittest.cpp
