@@ -16,20 +16,18 @@
  */
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Effects
 import QtQuick.Layouts
+import Jami as JamiStyle
 
 import net.jami.Constants 1.1
 import "../mainview/components"
 
-Dialog {
+JamiStyle.Dialog {
     id: root
 
     // Header
-    property alias titleText: titleText.text
-    property alias headerLeadingButton: leadingHeaderLoader.sourceComponent
+    property alias titleText: root.title
     property bool autoClose: true
-    property bool closeButtonVisible: true
 
     // Popup content
     property alias popupContent: containerSubContentLoader.sourceComponent
@@ -47,80 +45,15 @@ Dialog {
     // ADDRESS THIS
     property int maximumPopupWidth: 560
 
-    property real dialogPadding: 16
-
     anchors.centerIn: parent
-
-    implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset,
-                            contentWidth + leftPadding + rightPadding,
-                            implicitHeaderWidth,
-                            implicitFooterWidth)
-    implicitHeight: Math.max(implicitBackgroundHeight + topInset + bottomInset,
-                             contentHeight + topPadding + bottomPadding
-                             + (implicitHeaderHeight > 0 ? implicitHeaderHeight + spacing : 0)
-                             + (implicitFooterHeight > 0 ? implicitFooterHeight + spacing : 0))
 
     modal: true
 
     focus: true
     closePolicy: autoClose ? (Popup.CloseOnEscape | Popup.CloseOnPressOutside) : Popup.NoAutoClose
 
+    dialogPadding: 16
     padding: dialogPadding
-
-    header: RowLayout {
-        Loader {
-            id: leadingHeaderLoader
-
-            visible: root.closeButtonVisible || sourceComponent !== null
-            Layout.preferredWidth: closeButton.implicitWidth
-            Layout.alignment: Qt.AlignVCenter
-            Layout.leftMargin: root.dialogPadding
-            Layout.topMargin: sourceComponent ? root.dialogPadding : 0
-        }
-
-        Label {
-            id: titleText
-
-            Layout.fillWidth: true
-            Layout.alignment: Qt.AlignCenter
-            Layout.leftMargin: leadingHeaderLoader.visible ? 0 : root.dialogPadding
-            Layout.rightMargin: Layout.leftMargin
-            Layout.topMargin: root.dialogPadding
-
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-            elide: Text.ElideRight
-            color: JamiTheme.textColor
-            font.weight: Font.Light
-            font.pointSize: JamiTheme.menuFontSize
-
-            visible: text.length > 0 || leadingHeaderLoader.visible
-        }
-
-        NewIconButton {
-            id: closeButton
-            QWKSetParentHitTestVisible {}
-
-            Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
-            Layout.rightMargin: root.dialogPadding
-            Layout.topMargin: root.dialogPadding
-
-            iconSize: JamiTheme.iconButtonMedium
-            iconSource: JamiResources.round_close_24dp_svg
-            toolTipText: JamiStrings.close
-
-            visible: closeButtonVisible
-
-            onClicked: close()
-        }
-
-        Item {
-            // Balance the leading button when there is no close button.
-            visible: !root.closeButtonVisible && root.headerLeadingButton !== null
-            Layout.preferredWidth: closeButton.implicitWidth
-            Layout.rightMargin: root.dialogPadding
-        }
-    }
 
     contentItem: JamiFlickable {
         implicitWidth: containerSubContentLoader.width + ScrollBar.vertical.width
@@ -188,32 +121,6 @@ Dialog {
         }
     }
 
-    background: Rectangle {
-        radius: 24
-
-        color: JamiTheme.globalIslandColor
-
-        layer.enabled: true
-        layer.effect: MultiEffect {
-            anchors.fill: parent
-            shadowEnabled: true
-            shadowBlur: JamiTheme.shadowBlur
-            shadowColor: JamiTheme.shadowColor
-            shadowHorizontalOffset: 3.0
-            shadowVerticalOffset: 3.0
-        }
-    }
-
-    Overlay.modal: Rectangle {
-        color: JamiTheme.transparentColor
-
-        // Color animation for overlay when pop up is shown.
-        ColorAnimation on color {
-            to: JamiTheme.popupOverlayColor
-            duration: 500
-        }
-    }
-
     enter: Transition {
         NumberAnimation {
             properties: "opacity"
@@ -222,6 +129,7 @@ Dialog {
             duration: JamiTheme.shortFadeDuration
         }
     }
+
     exit: Transition {
         NumberAnimation {
             properties: "opacity"
