@@ -1,0 +1,405 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Jami as JamiStyle
+import net.jami.Constants 1.1
+import "../../commoncomponents"
+
+JamiStyle.Dialog {
+    id: root
+    objectName: "circleDialog"
+
+    property var circleModel
+    property string mode: "create"
+    property string targetId: ""
+    property string accountId: ""
+    property string circleId: ""
+    property var rule: ({
+                            allow: [],
+                            deny: []
+                        })
+    property string joiningId: ""
+    signal circleActivated(string circleId)
+
+    parent: Overlay.overlay
+    anchors.centerIn: parent
+    width: Math.min(520, parent ? parent.width - 24 : 520)
+    height: Math.min(implicitHeight, parent ? parent.height - 24 : implicitHeight)
+    modal: true
+    focus: true
+    title: ({
+                create: qsTr("Create a circle"),
+                channel: qsTr("Create a channel"),
+                rename: qsTr("Circle name"),
+                renameChannel: qsTr("Channel name"),
+                defaults: qsTr("Member permissions"),
+                members: qsTr("Members"),
+                requests: qsTr("Circle invitations"),
+                archive: qsTr("Archive channel"),
+                leave: qsTr("Leave circle"),
+                ban: qsTr("Ban member"),
+                unban: qsTr("Unban member")
+            })[mode] || ""
+
+    function prepare(nextMode, target) {
+        mode = nextMode;
+        targetId = target || "";
+        accountId = circleModel.accountId;
+        circleId = circleModel.circleId;
+        joiningId = "";
+        circleModel.clearError();
+        nameInput.text = mode === "rename" ? circleModel.displayName(circleId, false) : mode
+                                             === "renameChannel" ? circleModel.displayName(targetId,
+                                                                                           true) : "";
+        inviteInput.text = "";
+        successorInput.text = "";
+        customPermissions.checked = false;
+        rule = mode === "defaults" ? circleModel.defaults : {
+                                         allow: ["read-channel", "text", "text-reply", "reaction",
+                                             "edit", "delete"],
+                                         deny: []
+                                     };
+        open();
+    }
+
+    function setPermission(permission, choice) {
+        const allow = (rule.allow || []).filter(value => value !== permission);
+        const deny = (rule.deny || []).filter(value => value !== permission);
+        if (choice === 1)
+            allow.push(permission);
+        else if (choice === 2)
+            deny.push(permission);
+        rule = {
+            allow: allow,
+            deny: deny
+        };
+    }
+
+    function submit() {
+        let success = false;
+        if (mode === "create") {
+            const id = circleModel.createCircle(rule);
+            if (id) {
+                circleModel.setDisplayName(id, nameInput.text, false);
+                circleActivated(id);
+                success = true;
+            }
+        } else if (mode === "channel") {
+            const id = circleModel.createChannel(customPermissions.checked ? {
+                                                                                 defaults: rule,
+                                                                                 roles: {}
+                                                                             } : {});
+            if (id) {
+                circleModel.setDisplayName(id, nameInput.text, true);
+                success = true;
+            }
+        } else if (mode === "rename") {
+            circleModel.setDisplayName(circleId, nameInput.text, false);
+            success = true;
+        } else if (mode === "renameChannel") {
+            circleModel.setDisplayName(targetId, nameInput.text, true);
+            success = true;
+        } else if (mode === "defaults") {
+            success = circleModel.updateDefaults(rule);
+        } else if (mode === "archive") {
+            success = circleModel.archiveChannel(targetId);
+        } else if (mode === "leave") {
+            success = circleModel.leaveCircle(successorInput.text);
+        } else if (mode === "ban") {
+            success = circleModel.banMember(targetId);
+        } else if (mode === "unban") {
+            success = circleModel.unbanMember(targetId);
+        }
+        if (success)
+            close();
+    }
+
+    Connections {
+        target: root.circleModel
+        function onChanged() {
+            if (!root.opened)
+                return;
+            if (root.accountId !== root.circleModel.accountId) {
+                root.close();
+            } else if (root.mode === "requests" && root.joiningId && root.circleModel.circles.some(
+                           circle => circle.id === root.joiningId)) {
+                // Activating refreshes the model, which re-enters this handler.
+                const joined = root.joiningId;
+                root.joiningId = "";
+                root.close();
+                root.circleActivated(joined);
+            } else if (root.mode !== "create" && root.mode !== "requests" && root.circleId
+                       !== root.circleModel.circleId) {
+                root.close();
+            }
+        }
+    }
+
+    contentItem: ScrollView {
+        implicitHeight: contents.implicitHeight
+        contentWidth: availableWidth
+        clip: true
+
+        ColumnLayout {
+            id: contents
+            width: root.availableWidth
+            spacing: 14
+
+            Label {
+                Layout.fillWidth: true
+                visible: nameInput.visible
+                text: root.mode === "channel" || root.mode === "renameChannel" ? qsTr(
+                                                                                     "Channel name (this device)") :
+                                                                                 qsTr("Circle name (this device)")
+                color: JamiTheme.textColor
+                wrapMode: Text.Wrap
+            }
+
+            TextField {
+                id: nameInput
+                objectName: "circleNameInput"
+                Layout.fillWidth: true
+                visible: ["create", "channel", "rename", "renameChannel"].includes(root.mode)
+                placeholderText: root.mode === "channel" ? qsTr("new-channel") : qsTr("My circle")
+                maximumLength: 80
+                Accessible.name: root.mode === "channel" || root.mode === "renameChannel" ? qsTr(
+                                                                                                "Channel name") :
+                                                                                            qsTr("Circle name")
+                onAccepted: if (saveButton.enabled)
+                                root.submit()
+            }
+
+            CheckBox {
+                id: customPermissions
+                visible: root.mode === "create" || root.mode === "channel"
+                text: qsTr("Custom member permissions")
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                visible: root.mode === "defaults" || (customPermissions.visible
+                                                      && customPermissions.checked)
+                spacing: 6
+                Repeater {
+                    model: root.circleModel ? root.circleModel.permissionOptions() : []
+                    delegate: RowLayout {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        Label {
+                            Layout.fillWidth: true
+                            text: modelData.label
+                            wrapMode: Text.Wrap
+                            color: JamiTheme.textColor
+                        }
+                        ComboBox {
+                            Layout.preferredWidth: 130
+                            model: [qsTr("Not granted"), qsTr("Allow"), qsTr("Deny")]
+                            currentIndex: (root.rule.deny || []).includes(modelData.id) ? 2 : (
+                                                                                              root.rule.allow
+                                                                                              || []).includes(
+                                                                                              modelData.id)
+                                                                                          ? 1 : 0
+                            Accessible.name: modelData.label
+                            onActivated: root.setPermission(modelData.id, currentIndex)
+                        }
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                visible: root.mode === "members" && root.circleModel
+                         && root.circleModel.permissions.includes("add-member")
+                TextField {
+                    id: inviteInput
+                    objectName: "circleInviteInput"
+                    Layout.fillWidth: true
+                    placeholderText: qsTr("Jami ID")
+                    Accessible.name: qsTr("Member Jami ID")
+                    onAccepted: if (text.trim() && root.circleModel.inviteMember(text))
+                                    clear()
+                }
+                NewIconButton {
+                    iconSize: 24
+                    iconSource: JamiResources.add_people_24dp_svg
+                    toolTipText: qsTr("Invite member")
+                    enabled: inviteInput.text.trim().length > 0
+                    onClicked: if (root.circleModel.inviteMember(inviteInput.text))
+                                   inviteInput.clear()
+                }
+            }
+
+            Repeater {
+                model: root.mode === "members" && root.circleModel ? root.circleModel.members : []
+                delegate: RowLayout {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 4
+                        Label {
+                            Layout.fillWidth: true
+                            text: modelData.uri
+                            elide: Text.ElideMiddle
+                            color: JamiTheme.textColor
+                            font.pixelSize: 13
+                        }
+                        Label {
+                            text: modelData.admin === "true" ? qsTr("Administrator") : ({
+                                                                                            active: qsTr(
+                                                                                                        "Member"),
+                                                                                            invited: qsTr(
+                                                                                                         "Invited"),
+                                                                                            left: qsTr(
+                                                                                                      "Left"),
+                                                                                            banned: qsTr(
+                                                                                                        "Banned")
+                                                                                        })[modelData.state]
+                                                               || ""
+                            color: JamiTheme.buttonTintedGreyHovered
+                            font.pixelSize: 12
+                        }
+                    }
+                    NewIconButton {
+                        visible: modelData.canBan || modelData.canUnban
+                        iconSize: 24
+                        iconSource: modelData.canUnban ? JamiResources.add_people_24dp_svg :
+                                                         JamiResources.round_close_24dp_svg
+                        toolTipText: modelData.canUnban ? qsTr("Unban member") : qsTr("Ban member")
+                        onClicked: root.prepare(modelData.canUnban ? "unban" : "ban", modelData.uri)
+                    }
+                }
+            }
+
+            Label {
+                Layout.fillWidth: true
+                visible: root.mode === "requests" && root.circleModel &&
+                         !root.circleModel.requests.length
+
+                text: qsTr("No pending invitations")
+                color: JamiTheme.textColor
+            }
+
+            Repeater {
+                model: root.mode === "requests" && root.circleModel ? root.circleModel.requests : []
+                delegate: ColumnLayout {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    Label {
+                        Layout.fillWidth: true
+                        text: root.circleModel.displayName(modelData.id, false)
+                        elide: Text.ElideRight
+                        color: JamiTheme.textColor
+                        font.bold: true
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        text: qsTr("From %1").arg(modelData.from)
+                        elide: Text.ElideMiddle
+                        color: JamiTheme.textColor
+                    }
+                    RowLayout {
+                        NewMaterialButton {
+                            objectName: "joinCircleRequestButton"
+                            text: qsTr("Join")
+                            iconSource: JamiResources.add_24dp_svg
+                            enabled: !root.circleModel.pendingRequestId
+                            onClicked: {
+                                root.joiningId = modelData.id;
+                                root.circleModel.acceptRequest(modelData.id);
+                            }
+                        }
+                        NewMaterialButton {
+                            text: qsTr("Decline")
+                            enabled: !root.circleModel.pendingRequestId
+                            onClicked: root.circleModel.declineRequest(modelData.id)
+                        }
+                        BusyIndicator {
+                            Layout.preferredWidth: 28
+                            Layout.preferredHeight: 28
+                            running: root.circleModel.pendingRequestId === modelData.id
+                            visible: running
+                        }
+                    }
+                }
+            }
+
+            Label {
+                Layout.fillWidth: true
+                visible: ["archive", "leave", "ban", "unban"].includes(root.mode)
+                text: root.mode === "archive" ? qsTr("Archive #%1? This cannot be undone.").arg(
+                                                    root.circleModel.displayName(root.targetId,
+                                                                                 true)) : root.mode
+                                                === "leave" ? (root.circleModel
+                                                               && root.circleModel.administrator
+                                                               ? qsTr("Choose a successor's Jami ID, or leave it empty to end this circle for everyone.") :
+                                                                 qsTr("Leave this circle?")) :
+                                                              root.mode === "ban" ? qsTr(
+                                                                                        "Ban %1?").arg(
+                                                                                        root.targetId) :
+                                                                                    qsTr("Unban %1?").arg(
+                                                                                        root.targetId)
+                wrapMode: Text.Wrap
+                color: JamiTheme.textColor
+            }
+
+            TextField {
+                id: successorInput
+                Layout.fillWidth: true
+                visible: root.mode === "leave" && root.circleModel && root.circleModel.administrator
+                placeholderText: qsTr("Successor's Jami ID (optional)")
+                Accessible.name: placeholderText
+            }
+
+            Label {
+                Layout.fillWidth: true
+                text: root.circleModel ? root.circleModel.error : ""
+                visible: text.length > 0
+                wrapMode: Text.Wrap
+                color: JamiTheme.textColor
+            }
+        }
+    }
+
+    footer: RowLayout {
+        spacing: 8
+        NewMaterialButton {
+            Layout.fillWidth: true
+            Layout.leftMargin: root.dialogPadding
+            Layout.bottomMargin: root.dialogPadding
+            text: ["members", "requests"].includes(root.mode) ? qsTr("Close") : qsTr("Cancel")
+            onClicked: root.close()
+        }
+        NewMaterialButton {
+            id: saveButton
+            objectName: "saveCircleButton"
+            Layout.fillWidth: true
+            Layout.rightMargin: root.dialogPadding
+            Layout.bottomMargin: root.dialogPadding
+            visible: !["members", "requests"].includes(root.mode)
+            text: root.mode === "create" || root.mode === "channel" ? qsTr("Create") : root.mode === "archive" ? qsTr(
+                                                                                                                     "Archive") :
+                                                                                                                 root.mode
+                                                                                                                 === "leave"
+                                                                                                                 ? (root.circleModel
+                                                                                                                    && root.circleModel.administrator
+                                                                                                                    && !successorInput.text.trim(
+                                                                                                                        ) ? qsTr("End circle") :
+                                                                                                                            qsTr("Leave")) :
+                                                                                                                   root.mode
+                                                                                                                   === "ban"
+                                                                                                                   ? qsTr("Ban") :
+                                                                                                                     root.mode
+                                                                                                                     === "unban"
+                                                                                                                     ? qsTr("Unban") :
+                                                                                                                       qsTr("Save")
+            filledButton: true
+            enabled: root.circleModel && root.circleModel.accountId !== "" && (!["create", "channel",
+                                                                                 "rename", "renameChannel"].includes(
+                                                                                   root.mode)
+                                                                               || nameInput.text.trim(
+                                                                                   ).length > 0)
+            onClicked: root.submit()
+        }
+    }
+}

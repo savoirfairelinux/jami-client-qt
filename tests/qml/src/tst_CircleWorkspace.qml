@@ -1,0 +1,270 @@
+import QtQuick
+import QtQuick.Controls
+import QtTest
+import net.jami.Models 1.1
+import net.jami.Adapters 1.1
+import net.jami.Constants 1.1
+import "../../../src/app/mainview/components"
+
+TestWrapper {
+    id: wrapper
+    width: 1100
+    height: 760
+
+    Rectangle {
+        anchors.fill: parent
+        z: -1
+        color: JamiTheme.globalBackgroundColor
+    }
+
+    CircleModel {
+        id: backend
+        accountId: LRCInstance.currentAccountId
+        memberUri: CurrentAccount.uri
+    }
+
+    CircleConversationContext {
+        id: channelContext
+        circleModel: backend
+    }
+
+    Component {
+        id: sharedChatComponent
+        ChatView {
+            width: 700
+            height: 600
+            inCallView: false
+            convContext: channelContext
+        }
+    }
+
+    Component {
+        id: sidePanelComponent
+        SidePanel {
+            anchors.fill: null
+            width: 400
+            height: 700
+        }
+    }
+
+    TestCase {
+        name: "CircleWorkspace"
+        when: windowShown
+
+        function init() {
+            wrapper.viewCoordinator.isTestContext = true;
+        }
+
+        function cleanupTestCase() {
+            wrapper.viewCoordinator.deinit();
+            wait(0);
+        }
+
+        function test_circleWorkflow() {
+            wrapper.viewCoordinator.isTestContext = false;
+            wrapper.viewCoordinator.present("WelcomePage");
+            const sidebar = wrapper.viewCoordinator.getView("SidePanel");
+            verify(sidebar);
+            verify(waitForRendering(sidebar));
+            mouseClick(findChild(sidebar, "createCircleButton"));
+            const dialog = findChild(sidebar, "circleDialog");
+            tryCompare(dialog, "opened", true);
+            const name = findChild(dialog, "circleNameInput");
+            verify(name);
+            name.text = "Design studio";
+            mouseClick(findChild(dialog, "saveCircleButton"));
+            tryCompare(dialog, "visible", false);
+            const model = sidebar.circleModel;
+            const context = sidebar.channelContext;
+            verify(model.circleId.length > 0, model.error);
+            compare(model.circles[0].name, "Design studio");
+            compare(model.channels.length, 1);
+            compare(model.channels[0].name, "general");
+            tryCompare(model, "loading", false);
+            const conversation = wrapper.viewCoordinator.getView("ConversationView");
+            verify(conversation);
+            compare(conversation.leftPaneItem, sidebar);
+            compare(conversation.convContext, context);
+            compare(context.title, "general");
+            compare(context.description, "Design studio");
+            const footer = findChild(conversation, "chatViewFooter");
+            verify(footer && footer.visible);
+            const composer = footer.messageBar;
+            composer.text = "A first circle message";
+            composer.sendMessageButtonClicked();
+            tryCompare(composer, "text", "");
+            tryVerify(() => model.messages.length === 1);
+            compare(context.messageListModel.count, 1);
+            const message = context.messageListModel.get(0);
+            compare(message.Body, "A first circle message");
+            tryVerify(() => context.messageListModel.get(0).ParsedBody.length > 0);
+            const list = findChild(conversation, "conversationMessages");
+            tryCompare(list, "count", 1);
+
+            composer.text = "Draft for general";
+            const firstChannel = model.channelId;
+            mouseClick(findChild(sidebar, "createCircleChannelButton"));
+            tryCompare(dialog, "opened", true);
+            findChild(dialog, "circleNameInput").text = "ideas";
+            mouseClick(findChild(dialog, "saveCircleButton"));
+            tryCompare(dialog, "visible", false);
+            compare(model.channels.length, 2);
+            tryCompare(composer, "text", "");
+            model.selectChannel(firstChannel);
+            tryCompare(composer, "text", "Draft for general");
+            tryCompare(model, "loading", false);
+            verify(waitForRendering(wrapper));
+            const desktop = grabImage(wrapper);
+            verify(desktop.pixel(36, 105).toString() !== desktop.pixel(350, 450).toString());
+            const accountSelector = findChild(sidebar, "railAccountSelector");
+            verify(accountSelector.height > 0);
+            verify(accountSelector.visible);
+            verify(accountSelector.mapToItem(sidebar, 0, accountSelector.height).y
+                   <= sidebar.height);
+            mouseClick(findChild(sidebar, "circleHomeButton"));
+            tryCompare(model, "circleId", "");
+            tryCompare(sidebar, "inCircle", false);
+            verify(sidebar.visible);
+            compare(sidebar.parent, wrapper.viewCoordinator.currentView.leftPane);
+            sidebar.openCircleWorkspace(model.circles[0].id);
+            tryCompare(model, "loading", false);
+            compare(model.channelId, firstChannel);
+            tryCompare(composer, "text", "Draft for general");
+            compare(composer.text, "Draft for general");
+            const previousTheme = JamiTheme.darkTheme;
+            JamiTheme.darkTheme = !previousTheme;
+            verify(waitForRendering(wrapper));
+            wait(JamiTheme.longFadeDuration);
+            verify(grabImage(wrapper).pixel(600, 400).toString() !== desktop.pixel(600, 400).toString(
+                       ));
+            JamiTheme.darkTheme = previousTheme;
+            wait(JamiTheme.longFadeDuration);
+
+            wrapper.width = 400;
+            tryCompare(conversation, "isSinglePane", true);
+            verify(waitForRendering(wrapper));
+            verify(composer.width > 100);
+            verify(composer.mapToItem(wrapper, composer.width, 0).x <= wrapper.width);
+            conversation.dismiss();
+            tryCompare(wrapper.viewCoordinator, "currentViewName", "WelcomePage");
+            verify(findChild(sidebar, "circleChannelList").visible);
+            sidebar.openCircleWorkspace(model.circleId);
+            compare(wrapper.viewCoordinator.currentViewName, "ConversationView");
+            wrapper.width = 1100;
+            tryCompare(conversation, "isSinglePane", false);
+
+            dialog.prepare("renameChannel", firstChannel);
+            tryCompare(dialog, "opened", true);
+            verify(waitForRendering(dialog.contentItem));
+            findChild(dialog, "circleNameInput").text = "announcements";
+            mouseClick(findChild(dialog, "saveCircleButton"));
+            tryCompare(dialog, "visible", false);
+            compare(context.title, "announcements");
+
+            dialog.prepare("archive", firstChannel);
+            tryCompare(dialog, "opened", true);
+            verify(waitForRendering(dialog.contentItem));
+            mouseClick(findChild(dialog, "saveCircleButton"));
+            tryCompare(dialog, "visible", false);
+            tryCompare(footer, "enabled", false);
+            const draft = composer.text;
+            composer.sendMessageButtonClicked();
+            compare(composer.text, draft);
+            verify(model.leaveCircle(), model.error);
+            sidebar.showConversations();
+        }
+
+        function test_mainSidebar() {
+            const circleId = backend.createCircle({
+                                                      allow: ["read-channel", "text"],
+                                                      deny: []
+                                                  });
+            verify(circleId.length > 0, backend.error);
+            const cleanup = function () {
+                backend.leaveCircle();
+            };
+            try {
+                const sidebar = createTemporaryObject(sidePanelComponent, wrapper, {
+                                                          appContext: wrapper.appContext
+                                                      });
+                verify(sidebar);
+                const sidebarRail = findChild(sidebar, "mainCircleRail");
+                verify(sidebarRail && sidebarRail.visible);
+                verify(findChild(sidebarRail, "createCircleButton"));
+                tryVerify(() => findChild(sidebarRail, "circleButton_" + circleId) !== null);
+                const search = findChild(sidebar, "contactSearchBar");
+                verify(search.mapToItem(sidebar, 0, 0).x >= sidebarRail.width);
+                const selector = findChild(sidebarRail, "railAccountSelector");
+                verify(selector && selector.compact);
+                verify(selector.mapToItem(sidebarRail, 0, selector.height).y >= sidebarRail.height
+                       - 16);
+                const panel = findChild(sidebar, "conversationListPanel");
+                verify(panel.mapToItem(sidebar, 0, panel.height).y >= sidebar.height - 24);
+                const accountButton = findChild(selector, "railAccountButton");
+                const settings = findChild(sidebarRail, "railSettingsButton");
+                verify(settings && settings.visible);
+                verify(settings.mapToItem(sidebar, 0, settings.height).y <= accountButton.mapToItem(
+                           sidebar, 0, 0).y);
+                compare(accountButton.mapToItem(sidebar, 0, accountButton.height).y, panel.mapToItem(
+                            sidebar, 0, panel.height).y);
+                sidebar.openCircleWorkspace(circleId);
+                tryVerify(() => findChild(sidebar, "circleChannelList") !== null);
+                const channels = findChild(sidebar, "circleChannelList");
+                verify(channels && channels.visible);
+                tryCompare(channels, "count", 1);
+                compare(findChild(sidebar, "conversationListPanel"), panel);
+                verify(waitForRendering(channels));
+                const row = channels.itemAtIndex(0);
+                verify(row);
+                verify(row.height < JamiTheme.smartListItemHeight);
+                compare(row.background.radius, JamiTheme.avatarBasedRadius);
+                compare(row.background.anchors.leftMargin, JamiTheme.itemMarginHorizontal);
+                compare(row.background.anchors.topMargin, JamiTheme.itemMarginVertical);
+                tryCompare(row.background, "color", JamiTheme.smartListSelectedColor);
+                const channelName = findChild(row, "circleChannelName");
+                verify(channelName);
+                compare(channelName.maximumLineCount, 1);
+                compare(channelName.wrapMode, Text.NoWrap);
+                compare(channelName.elide, Text.ElideRight);
+                const longName
+                      = "A channel name that must stay on one line even in the narrow conversation list";
+                sidebar.circleModel.setDisplayName(sidebar.circleModel.channelId, longName, true);
+                tryVerify(() => channels.itemAtIndex(0) && findChild(channels.itemAtIndex(0),
+                                                                     "circleChannelName").text
+                                === longName);
+                verify(waitForRendering(channels));
+                const longLabel = findChild(channels.itemAtIndex(0), "circleChannelName");
+                tryCompare(longLabel, "truncated", true, 1000, "Label width " + longLabel.width
+                           + ", list width " + channels.width);
+            } finally {
+                cleanup();
+            }
+        }
+
+        function test_sharedConversationChat() {
+            verify(backend.createCircle({
+                                            allow: ["read-channel", "text"],
+                                            deny: []
+                                        }));
+            tryCompare(backend, "loading", false);
+            const chat = createTemporaryObject(sharedChatComponent, wrapper);
+            verify(chat);
+            const footer = findChild(chat, "chatViewFooter");
+            verify(footer && footer.enabled);
+            footer.messageBar.text = "Sent from the existing conversation view";
+            const previousReply = MessagesAdapter.replyToId;
+            MessagesAdapter.replyToId = "a-direct-conversation-reply";
+            compare(findChild(chat, "sendMessageButton").toolTipText, JamiStrings.send);
+            footer.messageBar.sendMessageButtonClicked();
+            compare(MessagesAdapter.replyToId, "a-direct-conversation-reply");
+            MessagesAdapter.replyToId = previousReply;
+            tryCompare(footer.messageBar, "text", "");
+            tryVerify(() => backend.messages.length === 1);
+            const list = findChild(chat, "conversationMessages");
+            verify(list);
+            tryCompare(list, "count", 1);
+            tryVerify(() => channelContext.messageListModel.get(0).ParsedBody.length > 0);
+            verify(backend.leaveCircle(), backend.error);
+        }
+    }
+}

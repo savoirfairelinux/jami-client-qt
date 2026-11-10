@@ -45,6 +45,9 @@ Item {
         if (!viewCoordinator) {
             return;
         } else if (currentConvId !== '') {
+            const sidebar = viewCoordinator.getView("SidePanel");
+            if (sidebar && sidebar.inCircle)
+                sidebar.circleModel.selectCircle("");
             viewCoordinator.present("ConversationView");
         } else {
             viewCoordinator.present("WelcomePage");
@@ -97,6 +100,9 @@ Item {
 
         onConversationActivated: function(uid, accountId, peerUri) {
             if (viewCoordinator) {
+                const sidebar = viewCoordinator.getView("SidePanel");
+                if (sidebar && sidebar.inCircle)
+                    sidebar.circleModel.selectCircle("");
                 viewCoordinator.dismiss("SettingsView");
             }
             if (uid && uid !== "") {

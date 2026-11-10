@@ -356,6 +356,7 @@ Rectangle {
 
         ListView {
             id: listViewMoreButton
+            visible: !convContext.isCircleChannel
 
             width: 0
             Behavior on width {
@@ -490,7 +491,7 @@ Rectangle {
             hoverEnabled: !showPreview
 
             focus: true
-            visible: convContext && !convContext.isSip
+            visible: convContext && !convContext.isSip && !convContext.isCircleChannel
 
             Accessible.name: JamiStrings.showMoreMessagingOptions
             Accessible.role: Accessible.ComboBox
@@ -606,6 +607,13 @@ Rectangle {
                 id: actionsProxyModel
                 sourceModel: listActions
                 filters: [
+                    FunctionFilter {
+                        enabled: !!convContext.isCircleChannel
+                        column: 0
+                        function filter(menuAction: Action): bool {
+                            return menuAction !== sendFile;
+                        }
+                    },
                     FunctionFilter {
                         column: 0
                         function filter(menuAction: Action): bool {

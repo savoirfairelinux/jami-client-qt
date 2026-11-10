@@ -36,7 +36,8 @@ Rectangle {
     property var convContext: CurrentConversation
     // The thread panel's composer: sends reply to the open thread.
     property bool inThread: false
-    readonly property bool canAttachFiles: messageBar.replyToId || inThread ? convContext.canReplyFile : convContext.canSendFile
+    readonly property bool canAttachFiles: !convContext.isCircleChannel
+                                          && (messageBar.replyToId || inThread ? convContext.canReplyFile : convContext.canSendFile)
 
     function pasteText() {
         if (!messageBar.canComposeText)
@@ -59,6 +60,8 @@ Rectangle {
     color: JamiTheme.transparentColor
 
     function updateMessageDraft() {
+        if (previousConvId === convContext.id && previousAccountId === CurrentAccount.id)
+            return;
         // Store the current files that have not been sent, if any. Do the same for the message draft.
         var filePathDraft = [];
         while (messageBar.fileContainer.filesToSendCount > 0) {
@@ -94,7 +97,7 @@ Rectangle {
     }
 
     Connections {
-        target: messageBar.textAreaObj
+        target: convContext.isCircleChannel ? null : messageBar.textAreaObj
 
         function onPasteRequested() {
             const accountId = CurrentAccount.id;
@@ -257,6 +260,11 @@ Rectangle {
         }
 
         onSendMessageButtonClicked: {
+            if (convContext.isCircleChannel) {
+                if (!convContext.readOnly && convContext.sendMessage(messageBar.text))
+                    messageBar.textAreaObj.clearText();
+                return;
+            }
             const replyThread = !root.inThread && MessagesAdapter.threadedView && !convContext.isFeedMode && messageBar.editId === ""
                                 ? MessagesAdapter.threadMessageListModel.threadRootOf(messageBar.replyToId) : "";
             var canSendText = messageBar.canComposeText;

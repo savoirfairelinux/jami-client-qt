@@ -39,6 +39,7 @@ Control {
 
     // Injected conversation context; defaults to the global singleton.
     property var convContext: CurrentConversation
+    onConvContextChanged: Qt.callLater(updateHeaderProfile)
 
     function updateHeaderProfile() {
         title.eText = convContext.title;
@@ -80,6 +81,8 @@ Control {
     property bool detailsButtonVisibility: detailsButton.visible
 
     readonly property bool interactionButtonsVisibility: {
+        if (convContext.isCircleChannel)
+            return false;
         if (convContext.inCall)
             return false;
         if (LRCInstance.currentAccountType === Profile.Type.SIP)

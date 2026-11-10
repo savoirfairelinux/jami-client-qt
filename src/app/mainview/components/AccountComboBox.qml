@@ -39,9 +39,12 @@ Item {
     id: root
 
     width: parent.width
-    height: JamiTheme.accountListItemHeight
+    implicitHeight: compact ? 48 : JamiTheme.accountListItemHeight
+    height: implicitHeight
 
+    property bool compact: false
     property var appContext: null
+    readonly property var appWindow: appContext ? appContext.appWindow : null
     readonly property var viewCoordinator: appContext ? appContext.viewCoordinator : null
     property bool inSettings: viewCoordinator && viewCoordinator.currentViewName === "SettingsView"
 
@@ -62,10 +65,39 @@ Item {
             accountComboBoxPopup.open();
     }
 
+    NewIconButton {
+        objectName: "railAccountButton"
+        anchors.centerIn: parent
+        width: 48
+        height: 48
+        iconSize: 28
+        visible: root.compact
+        toolTipText: CurrentAccount.bestName + ": " + JamiStrings.accountList
+        checked: accountComboBoxPopup.opened
+        background: Rectangle {
+            radius: 24
+            color: parent.hovered ? JamiTheme.hoveredButtonColor : JamiTheme.editBackgroundColor
+            border.width: parent.activeFocus ? 2 : 0
+            border.color: JamiTheme.buttonTintedBlue
+        }
+        contentItem: Item {
+            Avatar {
+                anchors.centerIn: parent
+                width: 40
+                height: 40
+                mode: Avatar.Mode.Account
+                imageId: CurrentAccount.id
+                presenceStatus: CurrentAccount.status
+            }
+        }
+        onClicked: root.openAccountComboBox()
+    }
+
     Rectangle {
         id: contentRect
 
         anchors.fill: root
+        visible: !root.compact
         color: JamiTheme.globalIslandColor
         radius: JamiTheme.avatarBasedRadius
         layer.enabled: true
@@ -105,7 +137,7 @@ Item {
 
                 delegate: AccountItemDelegate {
                     height: JamiTheme.accountListItemHeight
-                    width: root.width
+                    width: accountComboBoxPopup.width
 
                     background: Rectangle {
                         anchors.fill: parent
@@ -196,16 +228,20 @@ Item {
 
                 popup: Popup {
                     id: accountComboBoxPopup
+                          objectName: "accountSelectorPopup"
 
-                    y: contentRect.height - 1
-                    x: (UtilsAdapter.isRTL ? -(contentRect.width - accountComboBox.width) : 0)
+                          y: root.compact ? accountComboBox.mapFromItem(root, 0, root.height).y - height
+                                                : contentRect.height - 1
+                          x: root.compact ? accountComboBox.mapFromItem(root, root.width + 8, 0).x
+                              : (UtilsAdapter.isRTL ? -(contentRect.width - accountComboBox.width) : 0)
                        + root.popupLeftOffset
-                    width: contentRect.width
+                          width: root.compact ? Math.min(360, Overlay.overlay ? Overlay.overlay.width - 24 : 360)
+                                                     : contentRect.width
                     // Constrain popup height to the available space within the
                     // side panel
                     height: Math.min(contentItem.implicitHeight,
-                                     root.y + accountComboBox.y
-                                     - root.popupTopPadding)
+                                     root.compact ? (Overlay.overlay ? Overlay.overlay.height - 24 : 400)
+                                                  : root.y + accountComboBox.y - root.popupTopPadding)
 
                     padding: 0
                     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
@@ -236,7 +272,7 @@ Item {
                             id: addAccountItem
 
                             height: JamiTheme.accountListItemHeight
-                            width: root.width
+                            width: listView.width
 
                             background: ColumnLayout {
                                 Layout.fillWidth: true
@@ -291,6 +327,37 @@ Item {
                             onClicked: viewCoordinator.present("WizardView")
 
                             onHoveredChanged: listView.headerHovered = hovered
+                        }
+
+                        footer: RowLayout {
+                            width: listView.width
+                            height: visible ? 56 : 0
+                            visible: root.compact
+                            NewIconButton {
+                                Layout.alignment: Qt.AlignHCenter
+                                Layout.fillWidth: true
+                                iconSize: JamiTheme.iconButtonMedium
+                                iconSource: JamiResources.settings_24dp_svg
+                                toolTipText: JamiStrings.openSettings
+                                onClicked: {
+                                    accountComboBoxPopup.close();
+                                    if (root.viewCoordinator)
+                                        root.viewCoordinator.present("SettingsView");
+                                }
+                            }
+                            NewIconButton {
+                                Layout.alignment: Qt.AlignHCenter
+                                Layout.fillWidth: true
+                                iconSize: JamiTheme.iconButtonMedium
+                                iconSource: JamiResources.share_24dp_svg
+                                toolTipText: JamiStrings.displayQRCode
+                                visible: LRCInstance.currentAccountType === Profile.Type.JAMI
+                                onClicked: {
+                                    accountComboBoxPopup.close();
+                                    if (root.viewCoordinator)
+                                        root.viewCoordinator.presentDialog(root.appWindow, "mainview/components/WelcomePageQrDialog.qml");
+                                }
+                            }
                         }
                     }
 

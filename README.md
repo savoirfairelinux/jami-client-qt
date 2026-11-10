@@ -17,6 +17,22 @@ For more information about the jami project, see the following:
 - Bug tracker: https://git.jami.net/
 - Repositories: https://review.jami.net
 
+## Circles
+
+Circles appear in the icon rail beside conversations, with Settings above account
+selection at the bottom. Select a circle to show its channels in the floating conversation
+list panel, or the Jami icon to return to conversations. The plus button below
+the circle list creates a circle with a `general` channel; invitations appear
+in the rail.
+
+The workspace provides channel search, text chat, per-channel drafts, member
+invitations and moderation, permissions, and channel archival. Channels use the
+same conversation view and composer as other chats, including single-pane back
+navigation in narrow windows. Circle and channel display names are local, account-scoped
+labels on this device, not shared profile metadata. Permissions and membership
+remain enforced by the daemon. An administrator leaving without a successor
+ends the circle for all members.
+
 # Getting involved
 
 - Browse our [current issues](https://git.jami.net/savoirfairelinux/jami-client-qt/issues), or file an issue.

@@ -1,6 +1,7 @@
 #include "circlemodel.h"
 
 #include "dbus/configurationmanager.h"
+#include "messagesadapter.h"
 
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -61,7 +62,12 @@ records(const VectorMapStringString& entries)
 
 CircleModel::CircleModel(QObject* parent)
     : QObject(parent)
+    , messageModel_(new lrc::api::MessageListModel(nullptr, this))
+    , filteredMessages_(new FilteredMsgListModel(this))
+    , messageParser_(new MessageParser(qApp->property("PreviewEngine").value<PreviewEngine*>(), this))
 {
+    filteredMessages_->setSourceModel(messageModel_);
+    connect(messageParser_, &MessageParser::messageParsed, messageModel_, &lrc::api::MessageListModel::setParsedMessage);
     auto& backend = ConfigurationManager::instance();
     const auto refreshAccount = [this](const QString& accountId, const QString&) {
         if (accountId == accountId_)
@@ -107,6 +113,7 @@ CircleModel::CircleModel(QObject* parent)
                 return;
             appendMessage(records({message}).front().toMap());
             Q_EMIT changed();
+            Q_EMIT newInteraction();
         },
         Qt::QueuedConnection);
     connect(
@@ -123,6 +130,7 @@ CircleModel::CircleModel(QObject* parent)
                 return;
             const auto existing = messages_;
             messages_.clear();
+            messageModel_->clear();
             const auto loaded = records(messages);
             for (auto iter = loaded.crbegin(); iter != loaded.crend(); ++iter)
                 appendMessage(iter->toMap());
@@ -132,6 +140,7 @@ CircleModel::CircleModel(QObject* parent)
             loading_ = false;
             hasMore_ = messages.size() >= 50;
             Q_EMIT changed();
+            Q_EMIT moreMessagesLoaded(requestId);
         },
         Qt::QueuedConnection);
     joinTimeout_.setSingleShot(true);
@@ -204,6 +213,12 @@ CircleModel::channelPermissions() const
     return channelId_.isEmpty() ? QStringList {} : effectivePermissions(policy_, memberUri_, channelId_);
 }
 
+QAbstractItemModel*
+CircleModel::messageListModel() const
+{
+    return filteredMessages_;
+}
+
 bool
 CircleModel::administrator() const
 {
@@ -216,6 +231,7 @@ CircleModel::resetChannel()
     joinTimeout_.stop();
     channelId_.clear();
     messages_.clear();
+    messageModel_->clear();
     loadRequest_ = 0;
     loading_ = false;
     hasMore_ = false;
@@ -227,6 +243,7 @@ CircleModel::setAccountId(const QString& accountId)
     if (accountId_ == accountId)
         return;
     accountId_ = accountId;
+    selectedChannels_.clear();
     circleId_.clear();
     pendingRequestId_.clear();
     requestTimeout_.stop();
@@ -304,8 +321,11 @@ CircleModel::refresh()
         }
     }
     Q_EMIT changed();
-    if (channelId_.isEmpty() && !channels_.isEmpty())
-        selectChannel(channels_.front().toMap()["id"].toString());
+    if (channelId_.isEmpty() && !channels_.isEmpty()) {
+        selectChannel(selectedChannels_.value(circleId_));
+        if (channelId_.isEmpty())
+            selectChannel(channels_.front().toMap()["id"].toString());
+    }
 }
 
 void
@@ -330,6 +350,7 @@ CircleModel::selectChannel(const QString& channelId)
             continue;
         resetChannel();
         channelId_ = channelId;
+        selectedChannels_[circleId_] = channelId;
         error_.clear();
         hasMore_ = true;
         if (channel["joined"] == "true") {
@@ -502,6 +523,17 @@ CircleModel::appendMessage(const QVariantMap& message)
             return;
     }
     messages_.append(message);
+    MapStringString record;
+    for (auto iter = message.cbegin(); iter != message.cend(); ++iter)
+        record.insert(iter.key(), iter.value().toString());
+    messageModel_->append(message["id"].toString(), lrc::api::interaction::Info(record, memberUri_));
+}
+
+void
+CircleModel::parseMessage(
+    const QString& id, const QString& body, bool, const QColor& linkColor, const QColor& backgroundColor)
+{
+    messageParser_->parseMessage(id, body, false, linkColor, backgroundColor);
 }
 
 QVariantList

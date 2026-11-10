@@ -18,6 +18,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.impl
+import QtQuick.Controls.Universal as UniversalStyle
 import QtQuick.Layouts
 import QtQuick.Effects
 import Qt5Compat.GraphicalEffects
@@ -36,10 +37,49 @@ SidePanelBase {
     readonly property var viewCoordinator: appContext ? appContext.viewCoordinator : null
     property var createConversationDialog: null
     property bool isEmptyAccount: conversationListView.model && conversationListView.count === 0
+    readonly property alias circleModel: circles
+    readonly property alias channelContext: circleContext
+    readonly property bool inCircle: circles.circleId !== ""
+    property string channelFilter: ""
+    property bool showArchivedChannels: false
 
     readonly property real sidePanelIslandsMargin: viewCoordinator && viewCoordinator.isInSinglePaneMode ? JamiTheme.sidePanelIslandsSinglePaneModePadding : JamiTheme.sidePanelIslandsPadding
 
     color: JamiTheme.transparentColor
+    UniversalStyle.Universal.theme: JamiTheme.darkTheme ? UniversalStyle.Universal.Dark : UniversalStyle.Universal.Light
+
+    CircleModel {
+        id: circles
+        objectName: "sidePanelCircleModel"
+        accountId: CurrentAccount.type === Profile.Type.SIP ? "" : LRCInstance.currentAccountId
+        memberUri: CurrentAccount.uri
+    }
+
+    CircleConversationContext {
+        id: circleContext
+        circleModel: circles
+    }
+
+    function openCircleWorkspace(circleId) {
+        if (!viewCoordinator)
+            return;
+        circles.selectCircle(circleId);
+        channelFilter = "";
+        clearContactSearchBar();
+        viewCoordinator.present("ConversationView");
+    }
+
+    function showConversations() {
+        circles.selectCircle("");
+        if (viewCoordinator)
+            viewCoordinator.present(CurrentConversation.id ? "ConversationView" : "WelcomePage");
+    }
+
+    CircleDialog {
+        id: circleDialog
+        circleModel: circles
+        onCircleActivated: circleId => root.openCircleWorkspace(circleId)
+    }
 
     Connections {
         target: LRCInstance
@@ -95,7 +135,7 @@ SidePanelBase {
     Shortcut {
         sequence: "Ctrl+L"
         context: Qt.ApplicationShortcut
-        enabled: root.visible && !root.createConversationDialog
+        enabled: root.visible && !root.createConversationDialog && !root.inCircle
         onActivated: {
             clearContactSearchBar();
             selectCategory(ConversationListProxyModel.All);
@@ -106,11 +146,47 @@ SidePanelBase {
     Item {
         anchors.fill: parent
 
+        CircleRail {
+            id: circleRail
+            objectName: "mainCircleRail"
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.topMargin: root.sidePanelIslandsMargin
+            anchors.bottomMargin: root.sidePanelIslandsMargin
+            width: 72
+            circlesEnabled: circles.accountId !== ""
+            circles: circles.circles
+            currentCircleId: root.inCircle ? circles.circleId : ""
+            requestCount: circles.requests.length
+            onCircleActivated: circleId => root.openCircleWorkspace(circleId)
+            onHomeActivated: root.showConversations()
+            onCreateRequested: circleDialog.prepare("create", "")
+            onRequestsRequested: circleDialog.prepare("requests", "")
+            onSettingsRequested: {
+                if (viewCoordinator)
+                    viewCoordinator.present("SettingsView");
+            }
+            footer: Component {
+                AccountComboBox {
+                    objectName: "railAccountSelector"
+                    appContext: root.appContext
+                    compact: true
+
+                    Shortcut {
+                        sequence: "Ctrl+J"
+                        context: Qt.ApplicationShortcut
+                        onActivated: openAccountComboBox()
+                    }
+                }
+            }
+        }
+
         BackgroundGradient {
             id: chatViewGradientExtension
 
             anchors.top: parent.top
-            anchors.left: parent.left
+            anchors.left: circleRail.right
             anchors.right: parent.right
 
             height: JamiTheme.qwkTitleBarHeight + JamiTheme.sidePanelIslandsPadding * 2
@@ -121,7 +197,8 @@ SidePanelBase {
             // Creates The floating rectangle itself
             anchors.margins: root.sidePanelIslandsMargin
             anchors.topMargin: JamiQmlUtils.isMacOS26OrLater ? JamiTheme.sidePanelIslandPaddingMac : root.sidePanelIslandsMargin
-            anchors.leftMargin: JamiQmlUtils.isMacOS26OrLater ? JamiTheme.sidePanelIslandPaddingMac : root.sidePanelIslandsMargin
+            anchors.leftMargin: (circleRail.visible ? circleRail.width : 0)
+                                + (JamiQmlUtils.isMacOS26OrLater ? JamiTheme.sidePanelIslandPaddingMac : root.sidePanelIslandsMargin)
             anchors.rightMargin: {
                 if (viewCoordinator && viewCoordinator.isInSinglePaneMode) {
                     return JamiTheme.sidePanelIslandsSinglePaneModePadding;
@@ -137,11 +214,11 @@ SidePanelBase {
 
                 Rectangle {
                     id: conversationListRect
+                    objectName: "conversationListPanel"
 
                     anchors.fill: parent
                     color: JamiTheme.globalIslandColor
                     radius: JamiTheme.avatarBasedRadius
-                    topLeftRadius: JamiQmlUtils.isMacOS26OrLater ? JamiTheme.macOSTopRadius : JamiTheme.avatarBasedRadius
                     layer.enabled: true
                     layer.effect: MultiEffect {
                         id: conversationListRectMultiEffect
@@ -158,6 +235,7 @@ SidePanelBase {
                 ColumnLayout {
                     id: conversationLayout
 
+                    visible: !root.inCircle
                     anchors.fill: conversationListRect
                     spacing: 10
 
@@ -180,9 +258,7 @@ SidePanelBase {
                     RowLayout {
                         id: header
 
-                        QWKSetParentHitTestVisible {
-                            visible: Qt.platform.os !== "osx"
-                        }
+                        QWKSetParentHitTestVisible {}
 
                         width: parent.width
                         height: 40
@@ -713,14 +789,191 @@ SidePanelBase {
                     }
                 }
 
+                Loader {
+                    anchors.fill: conversationListRect
+                    anchors.margins: 12
+                    active: root.inCircle
+                    visible: active
+                    sourceComponent: ColumnLayout {
+                        spacing: 12
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 4
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 3
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: circleContext.description
+                                    color: JamiTheme.textColor
+                                    font.bold: true
+                                    font.pixelSize: 17
+                                    elide: Text.ElideRight
+                                }
+                                Label {
+                                    text: circleContext.members.count === 1 ? qsTr("1 member") : qsTr("%1 members").arg(circleContext.members.count)
+                                    color: JamiTheme.buttonTintedGreyHovered
+                                    font.pixelSize: 12
+                                }
+                            }
+                            NewIconButton {
+                                objectName: "createCircleChannelButton"
+                                iconSize: 24
+                                iconSource: JamiResources.add_24dp_svg
+                                toolTipText: qsTr("Create a channel")
+                                enabled: circles.permissions.includes("manage-channels")
+                                onClicked: circleDialog.prepare("channel", "")
+                                QWKSetParentHitTestVisible {}
+                            }
+                            NewIconButton {
+                                iconSize: 24
+                                iconSource: JamiResources.more_vert_24dp_svg
+                                toolTipText: qsTr("Circle options")
+                                onClicked: circleMenu.popup()
+                                QWKSetParentHitTestVisible {}
+
+                                Menu {
+                                    id: circleMenu
+                                    MenuItem {
+                                        text: qsTr("Members")
+                                        onTriggered: circleDialog.prepare("members", "")
+                                    }
+                                    MenuItem {
+                                        text: qsTr("Member permissions")
+                                        enabled: circles.administrator
+                                        onTriggered: circleDialog.prepare("defaults", "")
+                                    }
+                                    MenuItem {
+                                        text: qsTr("Rename circle on this device")
+                                        onTriggered: circleDialog.prepare("rename", "")
+                                    }
+                                    MenuItem {
+                                        text: qsTr("Rename channel on this device")
+                                        enabled: circles.channelId !== ""
+                                        onTriggered: circleDialog.prepare("renameChannel", circles.channelId)
+                                    }
+                                    MenuItem {
+                                        text: qsTr("Archive channel")
+                                        enabled: circles.channelPermissions.includes("manage-channels")
+                                                 && (circles.channels.find(channel => channel.id === circles.channelId) || {}).archived !== "true"
+                                        onTriggered: circleDialog.prepare("archive", circles.channelId)
+                                    }
+                                    MenuSeparator {}
+                                    MenuItem {
+                                        text: qsTr("Refresh")
+                                        onTriggered: circles.refresh()
+                                    }
+                                    MenuItem {
+                                        text: qsTr("Leave circle")
+                                        onTriggered: circleDialog.prepare("leave", "")
+                                    }
+                                }
+                            }
+                        }
+
+                        Searchbar {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 40
+                            placeHolderText: qsTr("Find a channel")
+                            textContent: root.channelFilter
+                            onSearchBarTextChanged: text => root.channelFilter = text
+                        }
+
+                        JamiListView {
+                            id: channelList
+                            objectName: "circleChannelList"
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            clip: true
+                            spacing: 4
+                            model: circles.channels.filter(channel => (root.showArchivedChannels || channel.archived !== "true")
+                                   && channel.name.toLowerCase().includes(root.channelFilter.toLowerCase()))
+                            delegate: ItemDelegate {
+                                id: channelRow
+                                required property var modelData
+                                width: channelList.width
+                                height: 44
+                                leftPadding: JamiTheme.itemMarginHorizontal + JamiTheme.itemPadding
+                                rightPadding: leftPadding
+                                highlighted: circles.channelId === modelData.id
+                                scale: !highlighted && (hovered || activeFocus) ? channelList.width / channelBackground.width : 1
+                                Accessible.name: modelData.name
+                                Behavior on scale {
+                                    NumberAnimation {
+                                        duration: JamiTheme.shortFadeDuration
+                                        easing.type: Easing.OutCubic
+                                    }
+                                }
+                                contentItem: RowLayout {
+                                    spacing: 10
+                                    Label {
+                                        text: "#"
+                                        color: JamiTheme.buttonTintedGreyHovered
+                                        font.pixelSize: 22
+                                    }
+                                    Label {
+                                        objectName: "circleChannelName"
+                                        Layout.fillWidth: true
+                                        text: modelData.name
+                                        elide: Text.ElideRight
+                                        maximumLineCount: 1
+                                        wrapMode: Text.NoWrap
+                                        font.pointSize: JamiTheme.mediumFontSize
+                                        color: JamiTheme.textColor
+                                        opacity: modelData.archived === "true" ? 0.6 : 1
+                                    }
+                                }
+                                background: Rectangle {
+                                    id: channelBackground
+                                    anchors.fill: parent
+                                    anchors.leftMargin: JamiTheme.itemMarginHorizontal
+                                    anchors.rightMargin: JamiTheme.itemMarginHorizontal
+                                    anchors.topMargin: JamiTheme.itemMarginVertical
+                                    anchors.bottomMargin: JamiTheme.itemMarginVertical
+                                    radius: JamiTheme.avatarBasedRadius
+                                    color: channelRow.highlighted ? JamiTheme.smartListSelectedColor
+                                           : channelRow.hovered || channelRow.activeFocus ? JamiTheme.smartListHoveredColor
+                                           : JamiTheme.globalIslandColor
+                                    Behavior on color {
+                                        ColorAnimation {
+                                            duration: JamiTheme.shortFadeDuration
+                                        }
+                                    }
+                                }
+                                onClicked: {
+                                    circles.selectChannel(modelData.id);
+                                    if (viewCoordinator)
+                                        viewCoordinator.present("ConversationView");
+                                }
+                            }
+                        }
+
+                        Label {
+                            Layout.fillWidth: true
+                            text: root.channelFilter ? qsTr("No matching channels") : qsTr("No accessible channels")
+                            visible: channelList.count === 0
+                            wrapMode: Text.Wrap
+                            color: JamiTheme.textColor
+                        }
+
+                        CheckBox {
+                            text: qsTr("Archived channels")
+                            checked: root.showArchivedChannels
+                            onToggled: root.showArchivedChannels = checked
+                        }
+                    }
+                }
+
                 ScrollFadeGradient {
                     id: gradientRectTop
 
                     flickable: conversationListView
                     atTop: true
+                    visible: !root.inCircle && opacity > 0
 
                     anchors.top: conversationLayout.top
-                    anchors.topMargin: header.height + JamiTheme.sidePanelConversationsIslandTopPadding + 10 + (sidePanelTabBar.visible ? sidePanelTabBar.height : 0) + (JamiQmlUtils.isMacOS26OrLater ? JamiTheme.sidePanelTopPaddingMac : 0)
+                    anchors.topMargin: header.height + JamiTheme.sidePanelConversationsIslandTopPadding + 10 + (sidePanelTabBar.visible ? sidePanelTabBar.height : 0)
 
                     width: conversationLayout.width
                     z: conversationLayout.z + 1
@@ -730,6 +983,7 @@ SidePanelBase {
                     id: gradientRect
 
                     flickable: conversationListView
+                    visible: !root.inCircle && opacity > 0
 
                     anchors.bottom: conversationLayout.bottom
                     anchors.bottomMargin: -1
@@ -743,23 +997,6 @@ SidePanelBase {
                 }
             }
 
-            AccountComboBox {
-                id: accountComboBox
-
-                appContext: root.appContext
-
-                Layout.fillWidth: true
-                Layout.minimumHeight: accountComboBox.height
-                Layout.alignment: Qt.AlignBottom
-                Layout.topMargin: 8
-                Layout.leftMargin: 0
-
-                Shortcut {
-                    sequence: "Ctrl+J"
-                    context: Qt.ApplicationShortcut
-                    onActivated: accountComboBox.openAccountComboBox()
-                }
-            }
         }
 
         SipInputPanel {

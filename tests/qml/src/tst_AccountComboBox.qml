@@ -47,10 +47,36 @@ TestWrapper {
 
         TestCase {
             name: "Check model size"
+            when: windowShown
+            property var originalModel
+
+            function initTestCase() {
+                originalModel = findChild(uut, "accountComboBox").model;
+            }
+
+            function cleanup() {
+                findChild(uut, "accountComboBox").model = originalModel;
+                uut.compact = false;
+            }
             function test_checkModelSize() {
                 var accountComboBox = findChild(uut, "accountComboBox");
                 accountComboBox.model = uut.loadMockData();
                 compare(accountComboBox.model.length, 4);
+            }
+
+            function test_compactRailSelector() {
+                uut.width = 72;
+                uut.compact = true;
+                const avatar = findChild(uut, "railAccountButton");
+                verify(avatar && avatar.visible);
+                verify(avatar.width <= uut.width);
+                mouseClick(avatar);
+                const popup = findChild(uut, "accountSelectorPopup");
+                tryCompare(popup, "opened", true);
+                verify(popup.width > uut.width);
+                verify(popup.height > 0);
+                popup.close();
+                uut.compact = false;
             }
         }
 

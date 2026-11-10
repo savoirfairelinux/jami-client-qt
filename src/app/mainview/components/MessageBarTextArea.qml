@@ -39,6 +39,7 @@ JamiFlickable {
     property bool canComposeText: true
     property int textWidth: textArea.contentWidth
     property var language: AppSettingsManager.getValue(Settings.SpellLang)
+    property var convContext: CurrentConversation
 
     // Used to cache the editable text when showing the preview message
     // and also to debounce the textChanged signal's effect on the composing status.
@@ -85,6 +86,10 @@ JamiFlickable {
         customizePaste: true
 
         onContextMenuRequirePaste: {
+            if (root.convContext.isCircleChannel) {
+                root.pasteText();
+                return;
+            }
             // Intercept paste event to use C++ QMimeData
             root.paste();
         }
@@ -220,7 +225,7 @@ JamiFlickable {
 
         onTextChanged: {
             updateSpellCorrection();
-            if (text !== debounceText && !showPreview) {
+            if (text !== debounceText && !showPreview && !root.convContext.isCircleChannel) {
                 debounceText = text;
                 MessagesAdapter.userIsComposing(text ? true : false);
             }
@@ -238,10 +243,13 @@ JamiFlickable {
             // Update underline on each input to take into account deleted text and sent ones
             updateSpellCorrection();
             if (keyEvent.matches(StandardKey.Paste)) {
-                root.paste();
+                if (root.convContext.isCircleChannel)
+                    root.pasteText();
+                else
+                    root.paste();
                 keyEvent.accepted = true;
             } else if (keyEvent.matches(StandardKey.MoveToPreviousLine)) {
-                if (root.text !== "" || !CurrentConversation.canEdit)
+                if (root.text !== "" || root.convContext.isCircleChannel || !CurrentConversation.canEdit)
                     return;
                 MessagesAdapter.replyToId = "";
                 MessagesAdapter.editId = CurrentConversation.lastSelfMessageId;

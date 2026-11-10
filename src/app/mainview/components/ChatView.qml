@@ -51,6 +51,7 @@ Item {
     // Injected conversation context; defaults to the global singleton for
     // the main window.
     property var convContext: CurrentConversation
+    onConvContextChanged: Qt.callLater(focusChatView)
 
     property bool createMapViewOnPositionSignal: true
 
@@ -75,6 +76,8 @@ Item {
     property bool detailsButtonVisibility: detailsButton.visible
 
     readonly property bool interactionButtonsVisibility: {
+        if (convContext.isCircleChannel)
+            return false;
         if (convContext.inCall)
             return false;
         if (LRCInstance.currentAccountType === Profile.Type.SIP)
@@ -91,7 +94,7 @@ Item {
     }
 
     property bool swarmDetailsVisibility: {
-        return convContext.isSwarm && !convContext.isRequest;
+        return !convContext.isCircleChannel && convContext.isSwarm && !convContext.isRequest;
     }
 
     signal dismiss
@@ -124,6 +127,8 @@ Item {
     }
 
     function isConversationEnded() {
+        if (convContext.isCircleChannel)
+            return false;
         if (!convContext.isSwarm)
             return false;
         var myRole = UtilsAdapter.getParticipantRole(CurrentAccount.id, convContext.id, CurrentAccount.uri);
@@ -213,7 +218,10 @@ Item {
     Connections {
         target: convContext
         function onIdChanged() {
-            MessagesAdapter.loadMoreMessages();
+            if (convContext !== CurrentConversation)
+                convContext.loadMoreMessages();
+            else
+                MessagesAdapter.loadMoreMessages();
             updateConversationEndedFlag();
         }
     }
@@ -584,7 +592,7 @@ Item {
                     id: chatContents
                     property bool isMinorPane: true
                     SplitView.maximumWidth: root.width
-                    SplitView.minimumWidth: JamiTheme.mainViewMajorPaneMinWidth
+                    SplitView.minimumWidth: Math.min(root.width, JamiTheme.mainViewMajorPaneMinWidth)
                     SplitView.fillWidth: true
                     spacing: 0
 
@@ -628,6 +636,7 @@ Item {
                                 MessageListView {
                                     objectName: "mainMessageList"
                                     webStyleTimeline: true
+                                    convContext: root.convContext
                                     model: MessagesAdapter.threadedView && convContext === CurrentConversation ? MessagesAdapter.threadedMessageListModel : (convContext !== CurrentConversation ? convContext.messageListModel : MessagesAdapter.messageListModel)
                                     DropArea {
                                         anchors.fill: parent
@@ -712,6 +721,7 @@ Item {
                         id: chatViewFooter
                         objectName: "chatViewFooter"
                         convContext: root.convContext
+                        enabled: !convContext.isCircleChannel || !convContext.readOnly
 
                         visible: {
                             if (CurrentAccount.type === Profile.Type.SIP)

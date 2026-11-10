@@ -26,6 +26,7 @@ import "../../commoncomponents"
 
 ListView {
     id: root
+    objectName: "conversationMessages"
     property alias verticalScrollBar: verticalScrollBar
     layer.mipmap: false
     clip: true
@@ -368,9 +369,9 @@ ListView {
         topPadding: 6
 
         width: root.width
-        height: typeIndicatorNameText.contentHeight + topPadding
+        height: visible ? typeIndicatorNameText.contentHeight + topPadding : 0
 
-        visible: MessagesAdapter.currentConvComposingList.length
+        visible: !convContext.isCircleChannel && MessagesAdapter.currentConvComposingList.length
 
         RowLayout {
             anchors.left: typeIndicatorContainer.left

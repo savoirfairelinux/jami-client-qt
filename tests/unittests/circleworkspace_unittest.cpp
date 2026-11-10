@@ -1,6 +1,7 @@
 #include "app/circlemodel.h"
 #include "globaltestenvironment.h"
 #include "dbus/configurationmanager.h"
+#include "api/messagelistmodel.h"
 
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -126,6 +127,14 @@ TEST(CircleModel, LocalWorkflowAndAccountIsolation)
     ASSERT_TRUE(model.sendMessage("Hello circle")) << model.error().toStdString();
     ASSERT_TRUE(QTest::qWaitFor([&] { return model.messages().size() == 1; }));
     EXPECT_EQ(model.messages().front().toMap().value("body"), "Hello circle");
+    auto* chatMessages = model.property("messageListModel").value<QAbstractItemModel*>();
+    ASSERT_NE(chatMessages, nullptr);
+    ASSERT_EQ(chatMessages->rowCount(), 1);
+    const auto chatIndex = chatMessages->index(0, 0);
+    EXPECT_EQ(chatMessages->data(chatIndex, lrc::api::MessageList::Body).toString(), "Hello circle");
+    EXPECT_EQ(chatMessages->data(chatIndex, lrc::api::MessageList::Author).toString(), uri);
+    EXPECT_EQ(chatMessages->data(chatIndex, lrc::api::MessageList::Type).toInt(),
+              static_cast<int>(lrc::api::interaction::Type::TEXT));
     const QString invitee(40, 'a');
     ASSERT_TRUE(model.inviteMember(invitee));
     ASSERT_TRUE(model.banMember(invitee));
@@ -134,6 +143,9 @@ TEST(CircleModel, LocalWorkflowAndAccountIsolation)
 
     const auto channelId = model.createChannel();
     ASSERT_FALSE(channelId.isEmpty());
+    model.selectCircle({});
+    model.selectCircle(circleId);
+    EXPECT_EQ(model.channelId(), channelId);
     ASSERT_TRUE(model.archiveChannel(channelId));
     EXPECT_FALSE(model.channelPermissions().contains("text"));
     EXPECT_FALSE(model.sendMessage("Must not be sent"));
@@ -144,6 +156,7 @@ TEST(CircleModel, LocalWorkflowAndAccountIsolation)
     EXPECT_TRUE(model.channelId().isEmpty());
     EXPECT_TRUE(model.members().isEmpty());
     EXPECT_TRUE(model.messages().isEmpty());
+    EXPECT_EQ(chatMessages->rowCount(), 0);
     EXPECT_TRUE(model.permissions().isEmpty());
     Q_EMIT backend.circleChannelMessageReceived(accountId,
                                                 circleId,
