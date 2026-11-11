@@ -97,6 +97,8 @@ CurrentConversation::updateData()
         membersModel_->setMembers(convInfo.participants);
         set_isRequest(convInfo.isRequest);
         set_needsSyncing(convInfo.needsSyncing);
+        set_isCircleChannel(convInfo.isChannel);
+        set_readOnly(convInfo.readOnly);
         set_isSip(accInfo.profileInfo.type == profile::Type::SIP);
         set_callId(convInfo.getCallId());
         set_allMessagesLoaded(convInfo.allMessagesLoaded);

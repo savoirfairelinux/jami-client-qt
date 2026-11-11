@@ -59,6 +59,8 @@ struct ConversationModelPrivate
 
     ConversationModel::ConversationQueue conversations;
     ConversationModel::ConversationQueue searchResults;
+    // Circle channels are not listed with the conversations.
+    std::map<QString, conversation::Info> channels;
 
     ConversationModel::ConversationQueueProxy filteredConversations;
     ConversationModel::ConversationQueueProxy customFilteredConversations;

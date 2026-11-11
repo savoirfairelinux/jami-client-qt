@@ -1900,6 +1900,8 @@ ConversationModel::convForUid(const QString& uid, const bool searchResultInclude
     auto it = d_->conversationMap.find(uid);
     if (it != d_->conversationMap.end())
         return std::remove_const_t<conversation::Info&>(d_->conversations.at(it->second));
+    if (auto channel = d_->channels.find(uid); channel != d_->channels.end())
+        return channel->second;
     if (searchResultIncluded) {
         auto sr = std::find_if(d_->searchResults.begin(), d_->searchResults.end(), [&](const auto& conv) {
             return conv.uid == uid;

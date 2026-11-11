@@ -381,6 +381,19 @@ public:
      */
     int loadConversationMessages(const QString& conversationId, const int size = 1);
     /**
+     * Add or update a circle channel: a conversation for its messages, kept out of the conversation list
+     * @param channelId     the channel's id
+     * @param title         its name
+     * @param description   the name of its circle
+     * @param members       the members of its circle
+     * @param readOnly      if the account is unable to write in the channel
+     */
+    void setChannel(const QString& channelId,
+                    const QString& title,
+                    const QString& description,
+                    const QStringList& members,
+                    bool readOnly);
+    /**
      * accept request for conversation
      * @param conversationId conversation's id
      */

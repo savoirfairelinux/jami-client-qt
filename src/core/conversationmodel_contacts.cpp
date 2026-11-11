@@ -182,6 +182,8 @@ ConversationModel::slotSwarmLoaded(uint32_t requestId,
             auto downloadFile = false;
             if (msg.type == interaction::Type::INITIAL) {
                 allLoaded = true;
+                if (conversation.isChannel)
+                    msg.body = tr("Channel created");
             } else if (msg.type == interaction::Type::DATA_TRANSFER) {
                 QString fileId = message.body.value("fileId");
                 owner.dataTransferModel->registerTransferId(fileId, msgId);
@@ -407,7 +409,7 @@ ConversationModel::slotOnConversationError(const QString& accountId,
                                            int code,
                                            const QString& what)
 {
-    if (accountId != owner.id || indexOf(conversationId) < 0) {
+    if (accountId != owner.id) {
         return;
     }
     try {
@@ -569,6 +571,31 @@ ConversationModel::updateSwarmMembers(conversation::Info& conversation, const Ve
             conversation.callId = "";
         }
     }
+}
+
+void
+ConversationModel::setChannel(const QString& channelId,
+                              const QString& title,
+                              const QString& description,
+                              const QStringList& members,
+                              bool readOnly)
+{
+    auto [found, added] = d_->channels.try_emplace(channelId, channelId, &owner);
+    auto& channel = found->second;
+    channel.isChannel = true;
+    channel.mode = conversation::Mode::INVITES_ONLY;
+    channel.readOnly = readOnly;
+    channel.infos = {{"title", title}, {"description", description}};
+    channel.participants.clear();
+    for (const auto& member : members)
+        channel.participants.append(member::Member {member, member::Role::MEMBER});
+    // The daemon does not load again the messages it signalled before the channel was known here.
+    if (added) {
+        ConfigurationManager::instance().clearCache(owner.id, channelId);
+        ConfigurationManager::instance().loadConversation(owner.id, channelId, "", 1);
+    }
+    Q_EMIT conversationUpdated(channelId);
+    Q_EMIT profileUpdated(channelId);
 }
 
 void

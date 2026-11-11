@@ -144,6 +144,9 @@ struct Info
     permissions::PermissionSet permissions;
     bool needsSyncing = false;
     bool isRequest = false;
+    // A circle channel holds messages like a conversation, but is kept out of the conversation list.
+    bool isChannel = false;
+    bool readOnly = false;
 };
 
 } // namespace conversation

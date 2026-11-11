@@ -81,7 +81,8 @@ ConversationModel::slotMessageReceived(const QString& accountId,
             conversation.unreadMessages++;
         conversation.lastSelfMessageId = conversation.interactions->lastSelfMessageId(owner.profileInfo.uri);
         invalidateModel();
-        if (!interaction::isOutgoing(msg) && updateUnread) {
+        // Channels are reached from their circle, not from a notification.
+        if (!interaction::isOutgoing(msg) && updateUnread && !conversation.isChannel) {
             Q_EMIT d_->behaviorController.newUnreadInteraction(owner.id, conversationId, msgId, msg);
         }
         Q_EMIT newInteraction(conversationId, msgId, msg);
