@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Jami as JamiStyle
 import net.jami.Constants 1.1
+import net.jami.Adapters 1.1
 import "../../commoncomponents"
 
 JamiStyle.Dialog {
@@ -19,6 +20,7 @@ JamiStyle.Dialog {
                             deny: []
                         })
     property string joiningId: ""
+    property string initialAvatar: ""
     signal circleActivated(string circleId)
 
     parent: Overlay.overlay
@@ -30,8 +32,8 @@ JamiStyle.Dialog {
     title: ({
                 create: qsTr("Create a circle"),
                 channel: qsTr("Create a channel"),
-                rename: qsTr("Circle name"),
-                renameChannel: qsTr("Channel name"),
+                rename: qsTr("Circle profile"),
+                renameChannel: qsTr("Channel profile"),
                 defaults: qsTr("Member permissions"),
                 members: qsTr("Members"),
                 requests: qsTr("Circle invitations"),
@@ -51,6 +53,12 @@ JamiStyle.Dialog {
         nameInput.text = mode === "rename" ? circleModel.displayName(circleId, false) : mode
                                              === "renameChannel" ? circleModel.displayName(targetId,
                                                                                            true) : "";
+        descriptionInput.text = mode === "rename" ? (circleModel.profile.description || "") : mode === "renameChannel"
+                                ? ((circleModel.channels.find(channel => channel.id === targetId) || {}).description || "") : "";
+        if (mode === "rename" || mode === "create") {
+            UtilsAdapter.setTempCreationImageFromString(mode === "rename" ? (circleModel.profile.avatar || "") : "");
+            initialAvatar = UtilsAdapter.tempCreationImage();
+        }
         inviteInput.text = "";
         successorInput.text = "";
         customPermissions.checked = false;
@@ -78,9 +86,11 @@ JamiStyle.Dialog {
     function submit() {
         let success = false;
         if (mode === "create") {
-            const id = circleModel.createCircle(rule);
+            const id = circleModel.createCircle(rule, nameInput.text);
             if (id) {
-                circleModel.setDisplayName(id, nameInput.text, false);
+                const avatar = UtilsAdapter.tempCreationImage();
+                if (!circleModel.updateProfile({description: descriptionInput.text, avatar: avatar}))
+                    return;
                 circleActivated(id);
                 success = true;
             }
@@ -88,17 +98,18 @@ JamiStyle.Dialog {
             const id = circleModel.createChannel(customPermissions.checked ? {
                                                                                  defaults: rule,
                                                                                  roles: {}
-                                                                             } : {});
+                                                                             } : {}, nameInput.text);
             if (id) {
-                circleModel.setDisplayName(id, nameInput.text, true);
-                success = true;
+                success = circleModel.updateProfile({description: descriptionInput.text}, id);
             }
         } else if (mode === "rename") {
-            circleModel.setDisplayName(circleId, nameInput.text, false);
-            success = true;
+            const fields = {title: nameInput.text.trim(), description: descriptionInput.text};
+            const avatar = UtilsAdapter.tempCreationImage();
+            if (avatar !== initialAvatar)
+                fields.avatar = avatar;
+            success = circleModel.updateProfile(fields);
         } else if (mode === "renameChannel") {
-            circleModel.setDisplayName(targetId, nameInput.text, true);
-            success = true;
+            success = circleModel.updateProfile({title: nameInput.text.trim(), description: descriptionInput.text}, targetId);
         } else if (mode === "defaults") {
             success = circleModel.updateDefaults(rule);
         } else if (mode === "archive") {
@@ -149,8 +160,8 @@ JamiStyle.Dialog {
                 Layout.fillWidth: true
                 visible: nameInput.visible
                 text: root.mode === "channel" || root.mode === "renameChannel" ? qsTr(
-                                                                                     "Channel name (this device)") :
-                                                                                 qsTr("Circle name (this device)")
+                                                                                     "Channel name") :
+                                                                                 qsTr("Circle name")
                 color: JamiTheme.textColor
                 wrapMode: Text.Wrap
             }
@@ -161,12 +172,30 @@ JamiStyle.Dialog {
                 Layout.fillWidth: true
                 visible: ["create", "channel", "rename", "renameChannel"].includes(root.mode)
                 placeholderText: root.mode === "channel" ? qsTr("new-channel") : qsTr("My circle")
-                maximumLength: 80
                 Accessible.name: root.mode === "channel" || root.mode === "renameChannel" ? qsTr(
                                                                                                 "Channel name") :
                                                                                             qsTr("Circle name")
                 onAccepted: if (saveButton.enabled)
                                 root.submit()
+            }
+
+            TextField {
+                id: descriptionInput
+                objectName: "circleDescriptionInput"
+                Layout.fillWidth: true
+                visible: nameInput.visible
+                placeholderText: root.mode === "channel" || root.mode === "renameChannel" ? qsTr("Topic") : qsTr("Description")
+                Accessible.name: placeholderText
+            }
+
+            PhotoboothView {
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: 96
+                Layout.preferredHeight: 96
+                visible: root.mode === "rename" || root.mode === "create"
+                avatarSize: 96
+                newItem: true
+                imageId: "temp"
             }
 
             CheckBox {
@@ -287,7 +316,7 @@ JamiStyle.Dialog {
                     Layout.fillWidth: true
                     Label {
                         Layout.fillWidth: true
-                        text: root.circleModel.displayName(modelData.id, false)
+                        text: modelData.name || root.circleModel.displayName(modelData.id, false)
                         elide: Text.ElideRight
                         color: JamiTheme.textColor
                         font.bold: true

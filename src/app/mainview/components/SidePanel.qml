@@ -840,12 +840,13 @@ SidePanelBase {
                                         onTriggered: circleDialog.prepare("defaults", "")
                                     }
                                     MenuItem {
-                                        text: qsTr("Rename circle on this device")
+                                        text: qsTr("Circle profile")
+                                        enabled: circles.permissions.includes("update-profile")
                                         onTriggered: circleDialog.prepare("rename", "")
                                     }
                                     MenuItem {
-                                        text: qsTr("Rename channel on this device")
-                                        enabled: circles.channelId !== ""
+                                        text: qsTr("Channel profile")
+                                        enabled: circles.channelPermissions.includes("manage-channels")
                                         onTriggered: circleDialog.prepare("renameChannel", circles.channelId)
                                     }
                                     MenuItem {

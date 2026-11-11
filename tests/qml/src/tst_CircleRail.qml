@@ -82,6 +82,22 @@ TestWrapper {
             compare(settingsSpy.count, 1);
         }
 
+        function test_sharedAvatarKeepsButtonGeometry() {
+            rail.circles = [{
+                    id: "studio",
+                    name: "Design studio",
+                    avatar: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+                }];
+            const avatar = findChild(rail, "circleAvatar_studio");
+            verify(avatar);
+            tryCompare(avatar, "status", Image.Ready);
+            const button = findChild(rail, "circleButton_studio");
+            compare(button.width, 48);
+            compare(button.height, 48);
+            const snapshot = grabImage(rail);
+            compare(snapshot.width, rail.width);
+        }
+
         function test_compactHeight() {
             rail.height = 220;
             const home = findChild(rail, "circleHomeButton");

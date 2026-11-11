@@ -122,10 +122,16 @@ TEST(CircleModel, LocalWorkflowAndAccountIsolation)
 
     model.setDisplayName(circleId, "Design studio");
     model.setDisplayName(model.channelId(), "ideas", true);
+    EXPECT_EQ(backend.getCircleProfile(accountId, circleId, {}).value("title"), "Design studio");
+    EXPECT_EQ(backend.getCircleProfile(accountId, circleId, model.channelId()).value("title"), "ideas");
+    EXPECT_TRUE(model.updateProfile({{"description", "Shared studio"}, {"avatar", "aW1hZ2U="}}));
     CircleModel restored;
     restored.setAccountId(accountId);
+    restored.selectCircle(circleId);
     EXPECT_EQ(restored.displayName(circleId), "Design studio");
     EXPECT_EQ(restored.displayName(model.channelId(), true), "ideas");
+    EXPECT_EQ(restored.profile().value("description"), "Shared studio");
+    EXPECT_EQ(restored.profile().value("avatar"), "aW1hZ2U=");
     restored.setAccountId("another-account");
     EXPECT_NE(restored.displayName(circleId), "Design studio");
 
@@ -136,6 +142,8 @@ TEST(CircleModel, LocalWorkflowAndAccountIsolation)
     EXPECT_FALSE(general->get().readOnly);
     EXPECT_EQ(conversations.title(generalId), "ideas");
     EXPECT_EQ(conversations.description(generalId), "Design studio");
+    EXPECT_TRUE(model.updateProfile({{"description", "Shared ideas"}}, generalId));
+    EXPECT_EQ(conversations.description(generalId), "Shared ideas");
     EXPECT_EQ(conversations.getConversations().size(), listed);
     conversations.sendMessage(generalId, "Hello circle", {});
     auto* chatMessages = general->get().interactions.get();

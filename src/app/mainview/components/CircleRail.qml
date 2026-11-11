@@ -108,13 +108,25 @@ Item {
                     iconSize: 28
                     toolTipText: entry.modelData.name
                     checked: entry.selected
-                    contentItem: Text {
-                        text: root.initials(entry.modelData.name)
-                        color: "white"
-                        font.bold: true
-                        font.pixelSize: 16
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
+                    contentItem: Item {
+                        Text {
+                            anchors.fill: parent
+                            visible: circleAvatar.status !== Image.Ready
+                            text: root.initials(entry.modelData.name)
+                            color: "white"
+                            font.bold: true
+                            font.pixelSize: 16
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        Image {
+                            id: circleAvatar
+                            objectName: "circleAvatar_" + entry.modelData.id
+                            anchors.fill: parent
+                            source: entry.modelData.avatar ? "data:image/png;base64," + entry.modelData.avatar : ""
+                            sourceSize: Qt.size(48, 48)
+                            fillMode: Image.PreserveAspectFit
+                        }
                     }
                     background: Rectangle {
                         color: root.circleColor(entry.modelData.id)

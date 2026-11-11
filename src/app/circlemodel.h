@@ -21,6 +21,7 @@ class CircleModel : public QObject
     Q_PROPERTY(QVariantList requests READ requests NOTIFY changed)
     Q_PROPERTY(QVariantList members READ members NOTIFY changed)
     Q_PROPERTY(QVariantList channels READ channels NOTIFY changed)
+    Q_PROPERTY(QVariantMap profile READ profile NOTIFY changed)
     Q_PROPERTY(QVariantMap defaults READ defaults NOTIFY changed)
     Q_PROPERTY(QStringList permissions READ permissions NOTIFY changed)
     Q_PROPERTY(QStringList channelPermissions READ channelPermissions NOTIFY changed)
@@ -63,6 +64,10 @@ public:
     {
         return channels_;
     }
+    QVariantMap profile() const
+    {
+        return profile_;
+    }
     QVariantMap defaults() const
     {
         return policy_["defaults"].toObject().toVariantMap();
@@ -92,8 +97,9 @@ public:
     // Selecting a circle or a channel makes the selected channel the current conversation.
     Q_INVOKABLE void selectCircle(const QString& circleId);
     Q_INVOKABLE void selectChannel(const QString& channelId);
-    Q_INVOKABLE QString createCircle(const QVariantMap& defaults);
-    Q_INVOKABLE QString createChannel(const QVariantMap& access = {});
+    Q_INVOKABLE QString createCircle(const QVariantMap& defaults, const QString& name = {});
+    Q_INVOKABLE QString createChannel(const QVariantMap& access = {}, const QString& name = {});
+    Q_INVOKABLE bool updateProfile(const QVariantMap& fields, const QString& channel = {});
     Q_INVOKABLE bool updateDefaults(const QVariantMap& rule);
     Q_INVOKABLE bool inviteMember(const QString& uri);
     Q_INVOKABLE bool banMember(const QString& uri);
@@ -105,7 +111,7 @@ public:
     Q_INVOKABLE QVariantList permissionOptions() const;
     Q_INVOKABLE void clearError();
     Q_INVOKABLE QString displayName(const QString& id, bool channel = false) const;
-    Q_INVOKABLE void setDisplayName(const QString& id, const QString& name, bool channel = false);
+    Q_INVOKABLE bool setDisplayName(const QString& id, const QString& name, bool channel = false);
 
     static QStringList effectivePermissions(const QJsonObject& policy,
                                             const QString& uri,
@@ -137,6 +143,7 @@ private:
     QVariantList requests_;
     QVariantList members_;
     QVariantList channels_;
+    QVariantMap profile_;
     QHash<QString, QString> selectedChannels_;
     bool loading_ = false;
     QTimer joinTimeout_;

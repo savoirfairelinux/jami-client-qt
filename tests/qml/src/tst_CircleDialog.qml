@@ -21,6 +21,17 @@ TestWrapper {
         property var permissions: []
         property bool administrator: false
         property var defaults: ({})
+        property var profile: ({})
+        property var channels: []
+        property var lastProfile: ({})
+        property string lastChannel: ""
+        property bool updateAllowed: true
+
+        function updateProfile(fields, channel) {
+            lastProfile = fields;
+            lastChannel = channel || "";
+            return updateAllowed;
+        }
 
         function clearError() {
             error = "";
@@ -68,6 +79,24 @@ TestWrapper {
     TestCase {
         name: "CircleDialog"
         when: windowShown
+
+        function test_profileSaveReportsPermissionFailure() {
+            fakeModel.circleId = "studio";
+            fakeModel.profile = {title: "Studio", description: "Design"};
+            fakeModel.updateAllowed = false;
+            dialog.prepare("rename", "");
+            tryCompare(dialog, "opened", true);
+            const description = findChild(dialog.contentItem, "circleDescriptionInput");
+            compare(description.text, "Design");
+            description.text = "Shared design";
+            dialog.submit();
+            compare(fakeModel.lastProfile.title, "studio");
+            compare(fakeModel.lastProfile.description, "Shared design");
+            compare(dialog.opened, true);
+            fakeModel.updateAllowed = true;
+            dialog.submit();
+            tryCompare(dialog, "visible", false);
+        }
 
         function test_acceptingInvitationActivatesCircleOnce() {
             fakeModel.requests = [{

@@ -7,7 +7,6 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QSet>
-#include <QSettings>
 
 namespace {
 const QStringList permissionNames {"read-channel",
@@ -204,10 +203,18 @@ CircleModel::updateChannel()
         const auto channel = entry.toMap();
         return channel["id"] == channelId_ && channel["joined"] == "true";
     });
+    QString topic;
+    for (const auto& entry : channels_) {
+        const auto channel = entry.toMap();
+        if (channel["id"] == channelId_) {
+            topic = channel["description"].toString();
+            break;
+        }
+    }
     lrc_->getAccountInfo(accountId_)
         .conversationModel->setChannel(channelId_,
                                        displayName(channelId_, true),
-                                       displayName(circleId_),
+                                       topic.isEmpty() ? displayName(circleId_) : topic,
                                        members,
                                        !joined || !channelPermissions().contains("text"));
 }
@@ -272,12 +279,20 @@ CircleModel::refresh()
     requests_.clear();
     members_.clear();
     channels_.clear();
+    profile_.clear();
     policy_ = {};
     auto& backend = ConfigurationManager::instance();
     if (!accountId_.isEmpty()) {
         const QStringList ids = backend.getCircles(accountId_);
-        for (const auto& id : ids)
-            circles_.append(QVariantMap {{"id", id}, {"name", displayName(id)}});
+        for (const auto& id : ids) {
+            const MapStringString profile = backend.getCircleProfile(accountId_, id, {});
+            circles_.append(QVariantMap {{"id", id},
+                                         {"name",
+                                          profile.value("title").isEmpty() ? tr("Circle %1").arg(id.left(6))
+                                                                           : profile.value("title")},
+                                         {"avatar", profile.value("avatar")},
+                                         {"description", profile.value("description")}});
+        }
         requests_ = records(backend.getCircleRequests(accountId_));
         if (!pendingRequestId_.isEmpty() && ids.contains(pendingRequestId_)) {
             circleId_ = pendingRequestId_;
@@ -291,6 +306,9 @@ CircleModel::refresh()
             resetChannel();
         }
         if (!circleId_.isEmpty()) {
+            const MapStringString profile = backend.getCircleProfile(accountId_, circleId_, {});
+            for (auto iter = profile.cbegin(); iter != profile.cend(); ++iter)
+                profile_.insert(iter.key(), iter.value());
             policy_ = QJsonDocument::fromJson(QString(backend.getCirclePolicy(accountId_, circleId_)).toUtf8()).object();
             members_ = records(backend.getCircleMembers(accountId_, circleId_));
             for (auto& entry : members_) {
@@ -316,7 +334,8 @@ CircleModel::refresh()
                 const auto id = channel["id"].toString();
                 if (!effectivePermissions(policy_, memberUri_, id).contains("read-channel"))
                     continue;
-                channel["name"] = displayName(id, true);
+                channel["name"] = channel["title"].toString().isEmpty() ? tr("channel-%1").arg(id.left(6))
+                                                                        : channel["title"];
                 channels_.append(channel);
                 selectedExists |= id == channelId_;
             }
@@ -376,7 +395,7 @@ CircleModel::pickChannel(const QString& channelId)
 }
 
 QString
-CircleModel::createCircle(const QVariantMap& defaults)
+CircleModel::createCircle(const QVariantMap& defaults, const QString& name)
 {
     if (accountId_.isEmpty()) {
         result(false, tr("Select a Jami account first."));
@@ -389,7 +408,9 @@ CircleModel::createCircle(const QVariantMap& defaults)
         return {};
     }
     const QString channel = backend.createCircleChannel(accountId_, circle, QString {});
-    if (channel.isEmpty()) {
+    if (channel.isEmpty() || !backend.updateCircleProfile(accountId_, circle, {{"title", tr("general")}}, channel)
+        || (!name.trimmed().isEmpty()
+            && !backend.updateCircleProfile(accountId_, circle, {{"title", name.trimmed()}}, {}))) {
         const bool removed = backend.removeCircle(accountId_, circle, QString {});
         refresh();
         result(false,
@@ -397,7 +418,6 @@ CircleModel::createCircle(const QVariantMap& defaults)
                        : tr("The circle was created, but its default channel could not be created."));
         return {};
     }
-    setDisplayName(channel, tr("general"), true);
     selectCircle(circle);
     selectChannel(channel);
     result(true, {});
@@ -405,7 +425,7 @@ CircleModel::createCircle(const QVariantMap& defaults)
 }
 
 QString
-CircleModel::createChannel(const QVariantMap& access)
+CircleModel::createChannel(const QVariantMap& access, const QString& name)
 {
     if (accountId_.isEmpty() || circleId_.isEmpty())
         return {};
@@ -419,6 +439,8 @@ CircleModel::createChannel(const QVariantMap& access)
         return {};
     refresh();
     selectChannel(channel);
+    if (!name.trimmed().isEmpty() && !setDisplayName(channel, name, true))
+        return {};
     return channel;
 }
 
@@ -535,20 +557,39 @@ CircleModel::displayName(const QString& id, bool channel) const
 {
     if (id.isEmpty())
         return {};
-    const auto key = QString("circles/%1/%2/%3").arg(accountId_, channel ? "channels" : "names", id);
-    return QSettings()
-        .value(key, channel ? tr("channel-%1").arg(id.left(6)) : tr("Circle %1").arg(id.left(6)))
-        .toString();
+    const MapStringString profile = ConfigurationManager::instance().getCircleProfile(accountId_,
+                                                                                      channel ? circleId_ : id,
+                                                                                      channel ? id : QString {});
+    const auto title = profile.value("title");
+    return title.isEmpty() ? (channel ? tr("channel-%1").arg(id.left(6)) : tr("Circle %1").arg(id.left(6))) : title;
 }
 
-void
+bool
 CircleModel::setDisplayName(const QString& id, const QString& name, bool channel)
 {
     if (accountId_.isEmpty() || id.isEmpty() || name.trimmed().isEmpty())
-        return;
-    QSettings().setValue(QString("circles/%1/%2/%3").arg(accountId_, channel ? "channels" : "names", id),
-                         name.trimmed().left(80));
+        return false;
+    const bool success = ConfigurationManager::instance().updateCircleProfile(accountId_,
+                                                                              channel ? circleId_ : id,
+                                                                              {{"title", name.trimmed()}},
+                                                                              channel ? id : QString {});
     refresh();
+    return result(success, tr("Unable to update the profile. Check your permissions."));
+}
+
+bool
+CircleModel::updateProfile(const QVariantMap& fields, const QString& channel)
+{
+    MapStringString profile;
+    for (auto iter = fields.cbegin(); iter != fields.cend(); ++iter)
+        profile.insert(iter.key(), iter.value().toString());
+    const bool success = !circleId_.isEmpty()
+                         && ConfigurationManager::instance().updateCircleProfile(accountId_,
+                                                                                 circleId_,
+                                                                                 profile,
+                                                                                 channel);
+    refresh();
+    return result(success, tr("Unable to update the profile. Check your permissions."));
 }
 
 bool

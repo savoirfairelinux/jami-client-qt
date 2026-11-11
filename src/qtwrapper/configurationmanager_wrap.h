@@ -1139,6 +1139,22 @@ public Q_SLOTS: // METHODS
     {
         return libjami::updateCirclePolicy(accountId.toStdString(), circleId.toStdString(), change.toStdString());
     }
+    MapStringString getCircleProfile(const QString& accountId, const QString& circleId, const QString& channelId)
+    {
+        return convertMap(
+            libjami::getCircleProfile(accountId.toStdString(), circleId.toStdString(), channelId.toStdString()));
+    }
+    bool updateCircleProfile(const QString& accountId,
+                             const QString& circleId,
+                             const MapStringString& profile,
+                             const QString& channelId)
+    {
+        return libjami::updateCircleProfile(accountId.toStdString(),
+                                            circleId.toStdString(),
+                                            convertMap(profile),
+                                            channelId.toStdString());
+    }
+
     QString createCircleChannel(const QString& accountId, const QString& circleId, const QString& access)
     {
         return QString::fromStdString(
