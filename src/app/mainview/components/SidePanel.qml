@@ -869,6 +869,7 @@ SidePanelBase {
                         }
 
                         Searchbar {
+                            objectName: "circleChannelSearchBar"
                             Layout.fillWidth: true
                             Layout.preferredHeight: 40
                             placeHolderText: qsTr("Find a channel")
@@ -890,20 +891,20 @@ SidePanelBase {
                                 required property var modelData
                                 width: channelList.width
                                 height: 44
-                                leftPadding: JamiTheme.itemMarginHorizontal + JamiTheme.itemPadding
+                                topPadding: 0
+                                bottomPadding: 0
+                                leftPadding: JamiTheme.itemPadding
                                 rightPadding: leftPadding
+                                leftInset: 0
+                                rightInset: 0
+                                topInset: JamiTheme.itemMarginVertical
+                                bottomInset: JamiTheme.itemMarginVertical
                                 highlighted: circles.channelId === modelData.id
-                                scale: !highlighted && (hovered || activeFocus) ? channelList.width / channelBackground.width : 1
                                 Accessible.name: modelData.name
-                                Behavior on scale {
-                                    NumberAnimation {
-                                        duration: JamiTheme.shortFadeDuration
-                                        easing.type: Easing.OutCubic
-                                    }
-                                }
                                 contentItem: RowLayout {
                                     spacing: 10
                                     Label {
+                                        Layout.alignment: Qt.AlignVCenter
                                         text: "#"
                                         color: JamiTheme.buttonTintedGreyHovered
                                         font.pixelSize: 22
@@ -911,6 +912,7 @@ SidePanelBase {
                                     Label {
                                         objectName: "circleChannelName"
                                         Layout.fillWidth: true
+                                        Layout.alignment: Qt.AlignVCenter
                                         text: modelData.name
                                         elide: Text.ElideRight
                                         maximumLineCount: 1
@@ -921,12 +923,6 @@ SidePanelBase {
                                     }
                                 }
                                 background: Rectangle {
-                                    id: channelBackground
-                                    anchors.fill: parent
-                                    anchors.leftMargin: JamiTheme.itemMarginHorizontal
-                                    anchors.rightMargin: JamiTheme.itemMarginHorizontal
-                                    anchors.topMargin: JamiTheme.itemMarginVertical
-                                    anchors.bottomMargin: JamiTheme.itemMarginVertical
                                     radius: JamiTheme.avatarBasedRadius
                                     color: channelRow.highlighted ? JamiTheme.smartListSelectedColor
                                            : channelRow.hovered || channelRow.activeFocus ? JamiTheme.smartListHoveredColor

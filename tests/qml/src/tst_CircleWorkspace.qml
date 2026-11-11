@@ -214,11 +214,24 @@ TestWrapper {
                 verify(row);
                 verify(row.height < JamiTheme.smartListItemHeight);
                 compare(row.background.radius, JamiTheme.avatarBasedRadius);
-                compare(row.background.anchors.leftMargin, JamiTheme.itemMarginHorizontal);
-                compare(row.background.anchors.topMargin, JamiTheme.itemMarginVertical);
+                const channelSearch = findChild(sidebar, "circleChannelSearchBar");
+                verify(channelSearch);
+                compare(row.mapToItem(sidebar, 0, 0).x, channelSearch.mapToItem(sidebar, 0, 0).x);
+                compare(row.width, channelSearch.width);
+                compare(row.background.mapToItem(sidebar, 0, 0).x,
+                    channelSearch.mapToItem(sidebar, 0, 0).x);
+                compare(row.background.width, channelSearch.width);
+                compare(row.background.y, JamiTheme.itemMarginVertical);
+                compare(row.topPadding, row.bottomPadding);
+                compare(row.contentItem.y + row.contentItem.height / 2, row.height / 2);
                 tryCompare(row.background, "color", JamiTheme.smartListSelectedColor);
                 const channelName = findChild(row, "circleChannelName");
                 verify(channelName);
+                const channelIcon = row.contentItem.children[0];
+                fuzzyCompare(channelIcon.mapToItem(row, 0, channelIcon.height / 2).y,
+                         row.height / 2, 1);
+                fuzzyCompare(channelName.mapToItem(row, 0, channelName.height / 2).y,
+                         row.height / 2, 1);
                 compare(channelName.maximumLineCount, 1);
                 compare(channelName.wrapMode, Text.NoWrap);
                 compare(channelName.elide, Text.ElideRight);
