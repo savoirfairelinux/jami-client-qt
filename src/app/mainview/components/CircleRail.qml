@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Qt5Compat.GraphicalEffects
 import net.jami.Constants 1.1
 import "../../commoncomponents"
 
@@ -106,8 +107,21 @@ Item {
                     width: 48
                     height: 48
                     iconSize: 28
+                    leftPadding: 0
+                    rightPadding: 0
+                    topPadding: 0
+                    bottomPadding: 0
                     toolTipText: entry.modelData.name
                     checked: entry.selected
+                    layer.enabled: circleAvatar.status === Image.Ready
+                    layer.effect: OpacityMask {
+                        maskSource: Rectangle {
+                            visible: false
+                            width: circleButton.width
+                            height: circleButton.height
+                            radius: circleButton.background.radius
+                        }
+                    }
                     contentItem: Item {
                         Text {
                             anchors.fill: parent
@@ -125,7 +139,9 @@ Item {
                             anchors.fill: parent
                             source: entry.modelData.avatar ? "data:image/png;base64," + entry.modelData.avatar : ""
                             sourceSize: Qt.size(48, 48)
-                            fillMode: Image.PreserveAspectFit
+                            fillMode: Image.PreserveAspectCrop
+                            horizontalAlignment: Image.AlignHCenter
+                            verticalAlignment: Image.AlignVCenter
                         }
                     }
                     background: Rectangle {

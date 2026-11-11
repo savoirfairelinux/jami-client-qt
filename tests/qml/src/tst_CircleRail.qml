@@ -102,7 +102,54 @@ TestWrapper {
             compare(button.width, 48);
             compare(button.height, 48);
             const snapshot = grabImage(rail);
-            compare(snapshot.width, rail.width);
+            verify(snapshot.width >= rail.width);
+            compare(snapshot.width / rail.width, snapshot.height / rail.height);
+        }
+
+        function test_avatarFollowsAnimatedCorners() {
+            if (rail.GraphicsInfo.api === GraphicsInfo.Software)
+                skip("Rounded image masks require a shader-capable renderer");
+            rail.circles = [{
+                    id: "studio",
+                    name: "Design studio",
+                    avatar: Qt.btoa('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" fill="lime"/></svg>')
+                }];
+            const avatar = findChild(rail, "circleAvatar_studio");
+            verify(avatar);
+            tryCompare(avatar, "status", Image.Ready);
+            const button = findChild(rail, "circleButton_studio");
+            const home = findChild(rail, "circleHomeButton");
+            mouseMove(home);
+            for (let iteration = 0; iteration < 12; ++iteration) {
+                rail.currentCircleId = "";
+                mouseMove(home);
+                tryCompare(button.background, "radius", 24);
+                if (iteration % 2 === 0)
+                    rail.currentCircleId = "studio";
+                else
+                    mouseMove(button);
+                for (let frame = 0; frame < 10; ++frame) {
+                    const animatedSnapshot = grabImage(rail);
+                    const animatedScale = animatedSnapshot.width / rail.width;
+                    for (let pixelY = 2; pixelY < 48; pixelY += 2) {
+                        for (let pixelX = 2; pixelX < 48; pixelX += 2) {
+                            const point = button.mapToItem(rail, pixelX, pixelY);
+                            verify(animatedSnapshot.pixel(Math.floor(point.x * animatedScale), Math.floor(point.y * animatedScale)).toString()
+                                   !== rail.circleColor("studio"), "Fallback color exposed during avatar animation " + iteration);
+                        }
+                    }
+                    wait(16);
+                }
+                tryCompare(button.background, "radius", 16);
+                const snapshot = grabImage(rail);
+                const scale = snapshot.width / rail.width;
+                for (const corner of [[6, 6], [41, 6], [6, 41], [41, 41]]) {
+                    const position = button.mapToItem(rail, corner[0], corner[1]);
+                    compare(snapshot.pixel(Math.floor(position.x * scale), Math.floor(position.y * scale)),
+                            "#00ff00", "Avatar corner after animation " + iteration);
+                }
+            }
+            mouseMove(home);
         }
 
         function test_compactHeight() {
