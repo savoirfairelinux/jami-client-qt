@@ -82,6 +82,13 @@ TestWrapper {
             compare(settingsSpy.count, 1);
         }
 
+        function test_homeTopMargin() {
+            const home = findChild(rail, "circleHomeButton");
+            verify(home);
+            tryCompare(home.parent, "y", Qt.platform.os === "osx" ? 24 : 12);
+            compare(home.mapToItem(rail, 0, 0).y, Qt.platform.os === "osx" ? 24 : 12);
+        }
+
         function test_sharedAvatarKeepsButtonGeometry() {
             rail.circles = [{
                     id: "studio",

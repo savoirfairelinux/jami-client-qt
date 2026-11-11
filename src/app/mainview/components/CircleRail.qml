@@ -36,7 +36,7 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.topMargin: 12
+        anchors.topMargin: Qt.platform.os === "osx" ? 24 : 12
         anchors.bottomMargin: 0
         spacing: 12
 
