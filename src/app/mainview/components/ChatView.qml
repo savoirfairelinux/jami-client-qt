@@ -51,7 +51,6 @@ Item {
     // Injected conversation context; defaults to the global singleton for
     // the main window.
     property var convContext: CurrentConversation
-    onConvContextChanged: Qt.callLater(focusChatView)
 
     property bool createMapViewOnPositionSignal: true
 
@@ -218,10 +217,7 @@ Item {
     Connections {
         target: convContext
         function onIdChanged() {
-            if (convContext !== CurrentConversation)
-                convContext.loadMoreMessages();
-            else
-                MessagesAdapter.loadMoreMessages();
+            MessagesAdapter.loadMoreMessages();
             updateConversationEndedFlag();
         }
     }
@@ -721,7 +717,7 @@ Item {
                         id: chatViewFooter
                         objectName: "chatViewFooter"
                         convContext: root.convContext
-                        enabled: !convContext.isCircleChannel || !convContext.readOnly
+                        enabled: !convContext.readOnly
 
                         visible: {
                             if (CurrentAccount.type === Profile.Type.SIP)

@@ -77,8 +77,8 @@ Control {
     property bool timeUnderBubble: false
     property bool timeOverMedia: false
     property var type: Type
-    property var shouldBeVisible: !convContext.isCircleChannel && (msgRowlayout.msgHovered || root.activeFocus || reply.activeFocus
-                                  || more.activeFocus || share.activeFocus)
+    property var shouldBeVisible: msgRowlayout.msgHovered || root.activeFocus || reply.activeFocus
+                                  || more.activeFocus || share.activeFocus
 
     // If the ListView attached properties are not available,
     // then the root delegate is likely a Loader.
@@ -516,7 +516,7 @@ Control {
                         }
 
                         onDoubleClicked: {
-                            if (convContext.isCircleChannel || !(CurrentConversation.canReplyText || CurrentConversation.canReplyFile))
+                            if (!(CurrentConversation.canReplyText || CurrentConversation.canReplyFile))
                                 return;
                             MessagesAdapter.editId = "";
                             MessagesAdapter.replyToId = Id;

@@ -104,6 +104,11 @@ TEST(CircleModel, LocalWorkflowAndAccountIsolation)
         },
         15000));
 
+    // Channels are shown through the conversation model of their account.
+    qApp->setProperty("LRCInstance", QVariant::fromValue(globalEnv.lrcInstance.data()));
+    auto& conversations = *accounts.getAccountInfo(accountId).conversationModel;
+    const auto listed = conversations.getConversations().size();
+
     CircleModel model;
     model.setAccountId(accountId);
     model.setMemberUri(uri);
@@ -124,17 +129,31 @@ TEST(CircleModel, LocalWorkflowAndAccountIsolation)
     restored.setAccountId("another-account");
     EXPECT_NE(restored.displayName(circleId), "Design studio");
 
-    ASSERT_TRUE(model.sendMessage("Hello circle")) << model.error().toStdString();
-    ASSERT_TRUE(QTest::qWaitFor([&] { return model.messages().size() == 1; }));
-    EXPECT_EQ(model.messages().front().toMap().value("body"), "Hello circle");
-    auto* chatMessages = model.property("messageListModel").value<QAbstractItemModel*>();
-    ASSERT_NE(chatMessages, nullptr);
-    ASSERT_EQ(chatMessages->rowCount(), 1);
-    const auto chatIndex = chatMessages->index(0, 0);
-    EXPECT_EQ(chatMessages->data(chatIndex, lrc::api::MessageList::Body).toString(), "Hello circle");
+    const auto generalId = model.channelId();
+    const auto general = conversations.getConversationForUid(generalId);
+    ASSERT_TRUE(general.has_value());
+    EXPECT_TRUE(general->get().isChannel);
+    EXPECT_FALSE(general->get().readOnly);
+    EXPECT_EQ(conversations.title(generalId), "ideas");
+    EXPECT_EQ(conversations.description(generalId), "Design studio");
+    EXPECT_EQ(conversations.getConversations().size(), listed);
+    conversations.sendMessage(generalId, "Hello circle", {});
+    auto* chatMessages = general->get().interactions.get();
+    const auto messageRow = [&](const QString& body) {
+        for (int row = 0; row < chatMessages->rowCount(); ++row) {
+            if (chatMessages->data(chatMessages->index(row, 0), lrc::api::MessageList::Body).toString() == body)
+                return row;
+        }
+        return -1;
+    };
+    ASSERT_TRUE(QTest::qWaitFor([&] { return messageRow("Hello circle") >= 0; }));
+    const auto chatIndex = chatMessages->index(messageRow("Hello circle"), 0);
     EXPECT_EQ(chatMessages->data(chatIndex, lrc::api::MessageList::Author).toString(), uri);
     EXPECT_EQ(chatMessages->data(chatIndex, lrc::api::MessageList::Type).toInt(),
               static_cast<int>(lrc::api::interaction::Type::TEXT));
+    // The creation of the channel starts its history.
+    ASSERT_TRUE(QTest::qWaitFor([&] { return messageRow("Channel created") >= 0; }));
+    EXPECT_EQ(chatMessages->rowCount(), 2);
     const QString invitee(40, 'a');
     ASSERT_TRUE(model.inviteMember(invitee));
     ASSERT_TRUE(model.banMember(invitee));
@@ -148,25 +167,12 @@ TEST(CircleModel, LocalWorkflowAndAccountIsolation)
     EXPECT_EQ(model.channelId(), channelId);
     ASSERT_TRUE(model.archiveChannel(channelId));
     EXPECT_FALSE(model.channelPermissions().contains("text"));
-    EXPECT_FALSE(model.sendMessage("Must not be sent"));
+    EXPECT_TRUE(conversations.getConversationForUid(channelId)->get().readOnly);
 
     model.setAccountId({});
     EXPECT_TRUE(model.circles().isEmpty());
     EXPECT_TRUE(model.circleId().isEmpty());
     EXPECT_TRUE(model.channelId().isEmpty());
     EXPECT_TRUE(model.members().isEmpty());
-    EXPECT_TRUE(model.messages().isEmpty());
-    EXPECT_EQ(chatMessages->rowCount(), 0);
     EXPECT_TRUE(model.permissions().isEmpty());
-    Q_EMIT backend.circleChannelMessageReceived(accountId,
-                                                circleId,
-                                                channelId,
-                                                {{"id", "late-message"}, {"body", "Old account"}});
-    Q_EMIT backend.circleChannelLoaded(42,
-                                       accountId,
-                                       circleId,
-                                       channelId,
-                                       {{{"id", "late-history"}, {"body", "Old history"}}});
-    QCoreApplication::sendPostedEvents(nullptr, QEvent::MetaCall);
-    EXPECT_TRUE(model.messages().isEmpty());
 }

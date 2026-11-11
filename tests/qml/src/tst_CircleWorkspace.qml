@@ -23,18 +23,12 @@ TestWrapper {
         memberUri: CurrentAccount.uri
     }
 
-    CircleConversationContext {
-        id: channelContext
-        circleModel: backend
-    }
-
     Component {
         id: sharedChatComponent
         ChatView {
             width: 700
             height: 600
             inCallView: false
-            convContext: channelContext
         }
     }
 
@@ -75,7 +69,8 @@ TestWrapper {
             mouseClick(findChild(dialog, "saveCircleButton"));
             tryCompare(dialog, "visible", false);
             const model = sidebar.circleModel;
-            const context = sidebar.channelContext;
+            const context = CurrentConversation;
+            const messages = MessagesAdapter.messageListModel;
             verify(model.circleId.length > 0, model.error);
             compare(model.circles[0].name, "Design studio");
             compare(model.channels.length, 1);
@@ -84,22 +79,22 @@ TestWrapper {
             const conversation = wrapper.viewCoordinator.getView("ConversationView");
             verify(conversation);
             compare(conversation.leftPaneItem, sidebar);
-            compare(conversation.convContext, context);
+            // The channel is the current conversation.
+            tryCompare(context, "id", model.channelId);
+            verify(context.isCircleChannel);
             compare(context.title, "general");
-            compare(context.description, "Design studio");
+            tryCompare(context, "description", "Design studio");
             const footer = findChild(conversation, "chatViewFooter");
             verify(footer && footer.visible);
             const composer = footer.messageBar;
             composer.text = "A first circle message";
             composer.sendMessageButtonClicked();
             tryCompare(composer, "text", "");
-            tryVerify(() => model.messages.length === 1);
-            compare(context.messageListModel.count, 1);
-            const message = context.messageListModel.get(0);
-            compare(message.Body, "A first circle message");
-            tryVerify(() => context.messageListModel.get(0).ParsedBody.length > 0);
+            tryVerify(() => messages.get(0).Body === "A first circle message");
+            tryVerify(() => messages.get(0).ParsedBody.length > 0);
+            // The message follows the creation of the channel.
             const list = findChild(conversation, "conversationMessages");
-            tryCompare(list, "count", 1);
+            tryCompare(list, "count", 2);
 
             composer.text = "Draft for general";
             const firstChannel = model.channelId;
@@ -159,7 +154,7 @@ TestWrapper {
             findChild(dialog, "circleNameInput").text = "announcements";
             mouseClick(findChild(dialog, "saveCircleButton"));
             tryCompare(dialog, "visible", false);
-            compare(context.title, "announcements");
+            tryCompare(context, "title", "announcements");
 
             dialog.prepare("archive", firstChannel);
             tryCompare(dialog, "opened", true);
@@ -167,9 +162,10 @@ TestWrapper {
             mouseClick(findChild(dialog, "saveCircleButton"));
             tryCompare(dialog, "visible", false);
             tryCompare(footer, "enabled", false);
-            const draft = composer.text;
+            // The daemon refuses what a stale view would still send.
+            composer.text = "Too late";
             composer.sendMessageButtonClicked();
-            compare(composer.text, draft);
+            tryVerify(() => context.errors.length > 0);
             verify(model.leaveCircle(), model.error);
             sidebar.showConversations();
         }
@@ -247,23 +243,27 @@ TestWrapper {
                                             deny: []
                                         }));
             tryCompare(backend, "loading", false);
+            // A channel is sent to like any conversation, replies included.
+            tryCompare(CurrentConversation, "id", backend.channelId);
             const chat = createTemporaryObject(sharedChatComponent, wrapper);
             verify(chat);
             const footer = findChild(chat, "chatViewFooter");
             verify(footer && footer.enabled);
+            const messages = MessagesAdapter.messageListModel;
             footer.messageBar.text = "Sent from the existing conversation view";
-            const previousReply = MessagesAdapter.replyToId;
-            MessagesAdapter.replyToId = "a-direct-conversation-reply";
-            compare(findChild(chat, "sendMessageButton").toolTipText, JamiStrings.send);
             footer.messageBar.sendMessageButtonClicked();
-            compare(MessagesAdapter.replyToId, "a-direct-conversation-reply");
-            MessagesAdapter.replyToId = previousReply;
             tryCompare(footer.messageBar, "text", "");
-            tryVerify(() => backend.messages.length === 1);
+            tryVerify(() => messages.get(0).Body === "Sent from the existing conversation view");
+            MessagesAdapter.replyToId = messages.get(0).Id;
+            compare(findChild(chat, "sendMessageButton").toolTipText, JamiStrings.reply);
+            footer.messageBar.text = "A reply";
+            footer.messageBar.sendMessageButtonClicked();
+            compare(MessagesAdapter.replyToId, "");
+            tryVerify(() => messages.get(0).Body === "A reply" && messages.get(0).ReplyTo === messages.get(1).Id);
             const list = findChild(chat, "conversationMessages");
             verify(list);
-            tryCompare(list, "count", 1);
-            tryVerify(() => channelContext.messageListModel.get(0).ParsedBody.length > 0);
+            tryCompare(list, "count", 3);
+            tryVerify(() => messages.get(0).ParsedBody.length > 0);
             verify(backend.leaveCircle(), backend.error);
         }
     }

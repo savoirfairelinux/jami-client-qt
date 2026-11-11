@@ -257,27 +257,6 @@ public:
                                               QString::fromStdString(circleId),
                                               QString::fromStdString(channelId));
                 }),
-            exportable_callback<libjami::CircleSignal::CircleChannelMessageReceived>(
-                [this](const std::string& accountId,
-                       const std::string& circleId,
-                       const std::string& channelId,
-                       const auto& message) {
-                    Q_EMIT circleChannelMessageReceived(QString::fromStdString(accountId),
-                                                        QString::fromStdString(circleId),
-                                                        QString::fromStdString(channelId),
-                                                        convertMap(message));
-                }),
-            exportable_callback<libjami::CircleSignal::CircleChannelLoaded>([this](uint32_t requestId,
-                                                                                   const std::string& accountId,
-                                                                                   const std::string& circleId,
-                                                                                   const std::string& channelId,
-                                                                                   const auto& messages) {
-                Q_EMIT circleChannelLoaded(requestId,
-                                           QString::fromStdString(accountId),
-                                           QString::fromStdString(circleId),
-                                           QString::fromStdString(channelId),
-                                           convertVecMap(messages));
-            }),
             exportable_callback<ConversationSignal::CollaborativeDocumentUpdate>(
                 [this](const std::string& account_id,
                        const std::string& convId,
@@ -1177,30 +1156,6 @@ public Q_SLOTS: // METHODS
     {
         libjami::joinCircleChannel(accountId.toStdString(), circleId.toStdString(), channelId.toStdString());
     }
-    QString sendCircleChannelMessage(const QString& accountId,
-                                     const QString& circleId,
-                                     const QString& channelId,
-                                     const QString& body,
-                                     const QString& replyTo)
-    {
-        return QString::fromStdString(libjami::sendCircleChannelMessage(accountId.toStdString(),
-                                                                        circleId.toStdString(),
-                                                                        channelId.toStdString(),
-                                                                        body.toStdString(),
-                                                                        replyTo.toStdString()));
-    }
-    uint32_t loadCircleChannel(const QString& accountId,
-                               const QString& circleId,
-                               const QString& channelId,
-                               const QString& fromMessage,
-                               int count)
-    {
-        return libjami::loadCircleChannel(accountId.toStdString(),
-                                          circleId.toStdString(),
-                                          channelId.toStdString(),
-                                          fromMessage.toStdString(),
-                                          count);
-    }
     QString startConversation(const QString& accountId)
     {
         auto convId = libjami::startConversation(accountId.toStdString());
@@ -1545,15 +1500,6 @@ Q_SIGNALS: // SIGNALS
     void circleRemoved(const QString& accountId, const QString& circleId);
     void circleRequestReceived(const QString& accountId, const QString& circleId, const MapStringString& request);
     void circleChannelReady(const QString& accountId, const QString& circleId, const QString& channelId);
-    void circleChannelMessageReceived(const QString& accountId,
-                                      const QString& circleId,
-                                      const QString& channelId,
-                                      const MapStringString& message);
-    void circleChannelLoaded(uint32_t requestId,
-                             const QString& accountId,
-                             const QString& circleId,
-                             const QString& channelId,
-                             const VectorMapStringString& messages);
     void volumeChanged(const QString& device, double value);
     void accountsChanged();
     void accountDetailsChanged(const QString& accountId, const MapStringString& details);

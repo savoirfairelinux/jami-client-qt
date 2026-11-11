@@ -1,7 +1,5 @@
 #pragma once
 
-#include <QAbstractItemModel>
-#include <QColor>
 #include <QHash>
 #include <QJsonObject>
 #include <QObject>
@@ -10,11 +8,7 @@
 #include <QVariantList>
 #include <QVariantMap>
 
-namespace lrc::api {
-class MessageListModel;
-}
-class FilteredMsgListModel;
-class MessageParser;
+class LRCInstance;
 
 class CircleModel : public QObject
 {
@@ -27,14 +21,11 @@ class CircleModel : public QObject
     Q_PROPERTY(QVariantList requests READ requests NOTIFY changed)
     Q_PROPERTY(QVariantList members READ members NOTIFY changed)
     Q_PROPERTY(QVariantList channels READ channels NOTIFY changed)
-    Q_PROPERTY(QVariantList messages READ messages NOTIFY changed)
-    Q_PROPERTY(QAbstractItemModel* messageListModel READ messageListModel CONSTANT)
     Q_PROPERTY(QVariantMap defaults READ defaults NOTIFY changed)
     Q_PROPERTY(QStringList permissions READ permissions NOTIFY changed)
     Q_PROPERTY(QStringList channelPermissions READ channelPermissions NOTIFY changed)
     Q_PROPERTY(bool administrator READ administrator NOTIFY changed)
     Q_PROPERTY(bool loading READ loading NOTIFY changed)
-    Q_PROPERTY(bool hasMore READ hasMore NOTIFY changed)
     Q_PROPERTY(QString pendingRequestId READ pendingRequestId NOTIFY changed)
     Q_PROPERTY(QString error READ error NOTIFY changed)
 
@@ -72,10 +63,6 @@ public:
     {
         return channels_;
     }
-    QVariantList messages() const
-    {
-        return messages_;
-    }
     QVariantMap defaults() const
     {
         return policy_["defaults"].toObject().toVariantMap();
@@ -85,15 +72,10 @@ public:
         return effectivePermissions(policy_, memberUri_);
     }
     QStringList channelPermissions() const;
-    QAbstractItemModel* messageListModel() const;
     bool administrator() const;
     bool loading() const
     {
         return loading_;
-    }
-    bool hasMore() const
-    {
-        return hasMore_;
     }
     QString pendingRequestId() const
     {
@@ -107,6 +89,7 @@ public:
     void setMemberUri(const QString& memberUri);
 
     Q_INVOKABLE void refresh();
+    // Selecting a circle or a channel makes the selected channel the current conversation.
     Q_INVOKABLE void selectCircle(const QString& circleId);
     Q_INVOKABLE void selectChannel(const QString& channelId);
     Q_INVOKABLE QString createCircle(const QVariantMap& defaults);
@@ -119,10 +102,6 @@ public:
     Q_INVOKABLE bool leaveCircle(const QString& successor = {});
     Q_INVOKABLE void acceptRequest(const QString& circleId);
     Q_INVOKABLE void declineRequest(const QString& circleId);
-    Q_INVOKABLE void loadMore();
-    Q_INVOKABLE bool sendMessage(const QString& body);
-    Q_INVOKABLE void parseMessage(
-        const QString& id, const QString& body, bool preview, const QColor& linkColor, const QColor& backgroundColor);
     Q_INVOKABLE QVariantList permissionOptions() const;
     Q_INVOKABLE void clearError();
     Q_INVOKABLE QString displayName(const QString& id, bool channel = false) const;
@@ -134,17 +113,23 @@ public:
 
 Q_SIGNALS:
     void changed();
-    void newInteraction();
-    void moreMessagesLoaded(quint32 requestId);
 
 private:
     bool result(bool success, const QString& message);
     void resetChannel();
-    void appendMessage(const QVariantMap& message);
+    bool pickChannel(const QString& channelId);
+    // Gives the conversation model the selected channel, whose messages it holds.
+    void updateChannel();
+    // Makes the selected channel the current conversation, or gives back the one channels replaced.
+    void showChannel();
+    bool channelDisplayed() const;
+    LRCInstance* lrc_;
     QString accountId_;
     QString memberUri_;
     QString circleId_;
     QString channelId_;
+    QString shownChannel_;
+    QString homeConversation_;
     QString error_;
     QString pendingRequestId_;
     QJsonObject policy_;
@@ -152,14 +137,8 @@ private:
     QVariantList requests_;
     QVariantList members_;
     QVariantList channels_;
-    QVariantList messages_;
     QHash<QString, QString> selectedChannels_;
-    lrc::api::MessageListModel* messageModel_;
-    FilteredMsgListModel* filteredMessages_;
-    MessageParser* messageParser_;
-    quint32 loadRequest_ = 0;
     bool loading_ = false;
-    bool hasMore_ = false;
     QTimer joinTimeout_;
     QTimer requestTimeout_;
 };

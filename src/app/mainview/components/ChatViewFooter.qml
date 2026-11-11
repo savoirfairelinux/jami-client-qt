@@ -97,7 +97,7 @@ Rectangle {
     }
 
     Connections {
-        target: convContext.isCircleChannel ? null : messageBar.textAreaObj
+        target: messageBar.textAreaObj
 
         function onPasteRequested() {
             const accountId = CurrentAccount.id;
@@ -260,11 +260,6 @@ Rectangle {
         }
 
         onSendMessageButtonClicked: {
-            if (convContext.isCircleChannel) {
-                if (!convContext.readOnly && convContext.sendMessage(messageBar.text))
-                    messageBar.textAreaObj.clearText();
-                return;
-            }
             const replyThread = !root.inThread && MessagesAdapter.threadedView && !convContext.isFeedMode && messageBar.editId === ""
                                 ? MessagesAdapter.threadMessageListModel.threadRootOf(messageBar.replyToId) : "";
             var canSendText = messageBar.canComposeText;

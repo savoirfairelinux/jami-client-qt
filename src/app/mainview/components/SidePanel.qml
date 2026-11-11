@@ -38,7 +38,6 @@ SidePanelBase {
     property var createConversationDialog: null
     property bool isEmptyAccount: conversationListView.model && conversationListView.count === 0
     readonly property alias circleModel: circles
-    readonly property alias channelContext: circleContext
     readonly property bool inCircle: circles.circleId !== ""
     property string channelFilter: ""
     property bool showArchivedChannels: false
@@ -53,11 +52,6 @@ SidePanelBase {
         objectName: "sidePanelCircleModel"
         accountId: CurrentAccount.type === Profile.Type.SIP ? "" : LRCInstance.currentAccountId
         memberUri: CurrentAccount.uri
-    }
-
-    CircleConversationContext {
-        id: circleContext
-        circleModel: circles
     }
 
     function openCircleWorkspace(circleId) {
@@ -805,14 +799,15 @@ SidePanelBase {
                                 spacing: 3
                                 Label {
                                     Layout.fillWidth: true
-                                    text: circleContext.description
+                                    text: (circles.circles.find(circle => circle.id === circles.circleId) || {}).name || ""
                                     color: JamiTheme.textColor
                                     font.bold: true
                                     font.pixelSize: 17
                                     elide: Text.ElideRight
                                 }
                                 Label {
-                                    text: circleContext.members.count === 1 ? qsTr("1 member") : qsTr("%1 members").arg(circleContext.members.count)
+                                    readonly property int memberCount: circles.members.filter(member => member.state === "active").length
+                                    text: memberCount === 1 ? qsTr("1 member") : qsTr("%1 members").arg(memberCount)
                                     color: JamiTheme.buttonTintedGreyHovered
                                     font.pixelSize: 12
                                 }

@@ -25,9 +25,10 @@ list panel, or the Jami icon to return to conversations. The plus button below
 the circle list creates a circle with a `general` channel; invitations appear
 in the rail.
 
-The workspace provides channel search, text chat, per-channel drafts, member
-invitations and moderation, permissions, and channel archival. Channels use the
-same conversation view and composer as other chats, including single-pane back
+The workspace provides channel search, per-channel drafts, member invitations
+and moderation, permissions, and channel archival. Channels are shown as
+conversations: they use the same conversation view, composer and messages as
+other chats, with replies, reactions and editions, including single-pane back
 navigation in narrow windows. Circle and channel display names are local, account-scoped
 labels on this device, not shared profile metadata. Permissions and membership
 remain enforced by the daemon. An administrator leaving without a successor

@@ -371,7 +371,7 @@ ListView {
         width: root.width
         height: visible ? typeIndicatorNameText.contentHeight + topPadding : 0
 
-        visible: !convContext.isCircleChannel && MessagesAdapter.currentConvComposingList.length
+        visible: MessagesAdapter.currentConvComposingList.length
 
         RowLayout {
             anchors.left: typeIndicatorContainer.left

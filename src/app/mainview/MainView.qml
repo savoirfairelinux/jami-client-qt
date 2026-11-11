@@ -45,8 +45,9 @@ Item {
         if (!viewCoordinator) {
             return;
         } else if (currentConvId !== '') {
+            // A conversation selected from a circle leaves the circle.
             const sidebar = viewCoordinator.getView("SidePanel");
-            if (sidebar && sidebar.inCircle)
+            if (sidebar && sidebar.inCircle && !CurrentConversation.isCircleChannel)
                 sidebar.circleModel.selectCircle("");
             viewCoordinator.present("ConversationView");
         } else {
@@ -100,9 +101,6 @@ Item {
 
         onConversationActivated: function(uid, accountId, peerUri) {
             if (viewCoordinator) {
-                const sidebar = viewCoordinator.getView("SidePanel");
-                if (sidebar && sidebar.inCircle)
-                    sidebar.circleModel.selectCircle("");
                 viewCoordinator.dismiss("SettingsView");
             }
             if (uid && uid !== "") {
@@ -115,6 +113,9 @@ Item {
                 }
             }
             if (viewCoordinator) {
+                const sidebar = viewCoordinator.getView("SidePanel");
+                if (sidebar && sidebar.inCircle)
+                    sidebar.circleModel.selectCircle("");
                 if (LRCInstance.selectedConvUid !== "")
                     viewCoordinator.present("ConversationView");
                 else

@@ -39,7 +39,6 @@ Control {
 
     // Injected conversation context; defaults to the global singleton.
     property var convContext: CurrentConversation
-    onConvContextChanged: Qt.callLater(updateHeaderProfile)
 
     function updateHeaderProfile() {
         title.eText = convContext.title;

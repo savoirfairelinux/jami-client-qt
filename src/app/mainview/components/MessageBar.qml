@@ -47,8 +47,6 @@ Rectangle {
     readonly property string editId: MessagesAdapter.editId !== "" && ownsMessage(MessagesAdapter.editId) ? MessagesAdapter.editId : ""
 
     function ownsMessage(id) {
-        if (convContext && convContext.isCircleChannel)
-            return false;
         // Re-evaluated when the open thread changes.
         MessagesAdapter.threadMessageListModel.threadId;
         return MessagesAdapter.inOpenThread(id) === inThread;
@@ -60,9 +58,7 @@ Rectangle {
             canComposeText = false;
             return;
         }
-        if (convContext.isCircleChannel)
-            canComposeText = !convContext.readOnly;
-        else if (editId !== "")
+        if (editId !== "")
             canComposeText = convContext.canEdit;
         else
             canComposeText = replyToId !== "" || inThread ? convContext.canReplyText :
@@ -77,12 +73,6 @@ Rectangle {
 
     Connections {
         target: rectangle.convContext
-        ignoreUnknownSignals: true
-
-        function onReadOnlyChanged() {
-            rectangle.updateCanComposeText();
-        }
-
         function onCanSendTextChanged() {
             rectangle.updateCanComposeText();
         }
@@ -339,7 +329,6 @@ Rectangle {
                 id: messageBarTextArea
                 objectName: "messageBarTextArea"
                 canComposeText: rectangle.canComposeText
-                convContext: rectangle.convContext
 
                 placeholderText: convContext.isTemporary ? JamiStrings.writeToNewContact.arg(convContext.title) : JamiStrings.writeTo.arg(convContext.title)
 

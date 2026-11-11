@@ -30,16 +30,14 @@ ListSelectionView {
     managed: false
 
     splitViewStateKey: "Main"
-    hasValidSelection: convContext.id !== ''
+    hasValidSelection: CurrentConversation.id !== ''
 
     visible: false
     onPresented: visible = true
 
     onDismissed: {
-        if (!convContext.isCircleChannel) {
-            callStackView.needToCloseInCallConversationAndPotentialWindow();
-            LRCInstance.deselectConversation();
-        }
+        callStackView.needToCloseInCallConversationAndPotentialWindow();
+        LRCInstance.deselectConversation();
     }
 
     property string currentAccountId: CurrentAccount.id
@@ -47,8 +45,7 @@ ListSelectionView {
 
     // Injected conversation context; defaults to the global singleton for
     // the main window.
-    property var convContext: leftPaneItem && leftPaneItem.inCircle
-                              ? leftPaneItem.channelContext : CurrentConversation
+    property var convContext: CurrentConversation
 
     color: JamiTheme.transparentColor
 
@@ -91,7 +88,7 @@ ListSelectionView {
                 readonly property string currentConvId: viewNode.convContext.id
                 onCurrentConvIdChanged: {
                     Qt.callLater(function() {
-                        if (viewNode.convContext.hasCall) {
+                        if (CurrentConversation.hasCall) {
                             callStackView.contentView.forceActiveFocus();
                         } else {
                             focusChatView();

@@ -1,8 +1,9 @@
 #include "circlemodel.h"
 
 #include "dbus/configurationmanager.h"
-#include "messagesadapter.h"
+#include "lrcinstance.h"
 
+#include <QApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QSet>
@@ -62,12 +63,8 @@ records(const VectorMapStringString& entries)
 
 CircleModel::CircleModel(QObject* parent)
     : QObject(parent)
-    , messageModel_(new lrc::api::MessageListModel(nullptr, this))
-    , filteredMessages_(new FilteredMsgListModel(this))
-    , messageParser_(new MessageParser(qApp->property("PreviewEngine").value<PreviewEngine*>(), this))
+    , lrc_(qApp->property("LRCInstance").value<LRCInstance*>())
 {
-    filteredMessages_->setSourceModel(messageModel_);
-    connect(messageParser_, &MessageParser::messageParsed, messageModel_, &lrc::api::MessageListModel::setParsedMessage);
     auto& backend = ConfigurationManager::instance();
     const auto refreshAccount = [this](const QString& accountId, const QString&) {
         if (accountId == accountId_)
@@ -92,55 +89,15 @@ CircleModel::CircleModel(QObject* parent)
         [this](const QString& accountId, const QString& circleId, const QString& channelId) {
             if (accountId != accountId_)
                 return;
-            refresh();
-            if (circleId == circleId_ && channelId == channelId_) {
+            const bool joined = loading_ && circleId == circleId_ && channelId == channelId_;
+            if (joined) {
                 joinTimeout_.stop();
                 loading_ = false;
-                loadMore();
             }
-        },
-        Qt::QueuedConnection);
-    connect(
-        &backend,
-        &ConfigurationManagerInterface::circleChannelMessageReceived,
-        this,
-        [this](const QString& accountId,
-               const QString& circleId,
-               const QString& channelId,
-               const MapStringString& message) {
-            if (accountId != accountId_ || circleId != circleId_ || channelId != channelId_
-                || !channelPermissions().contains("read-channel"))
-                return;
-            appendMessage(records({message}).front().toMap());
-            Q_EMIT changed();
-            Q_EMIT newInteraction();
-        },
-        Qt::QueuedConnection);
-    connect(
-        &backend,
-        &ConfigurationManagerInterface::circleChannelLoaded,
-        this,
-        [this](quint32 requestId,
-               const QString& accountId,
-               const QString& circleId,
-               const QString& channelId,
-               const VectorMapStringString& messages) {
-            if (requestId != loadRequest_ || accountId != accountId_ || circleId != circleId_ || channelId != channelId_
-                || !channelPermissions().contains("read-channel"))
-                return;
-            const auto existing = messages_;
-            messages_.clear();
-            messageModel_->clear();
-            const auto loaded = records(messages);
-            for (auto iter = loaded.crbegin(); iter != loaded.crend(); ++iter)
-                appendMessage(iter->toMap());
-            for (const auto& message : existing)
-                appendMessage(message.toMap());
-            loadRequest_ = 0;
-            loading_ = false;
-            hasMore_ = messages.size() >= 50;
-            Q_EMIT changed();
-            Q_EMIT moreMessagesLoaded(requestId);
+            refresh();
+            // The chat view asked for messages before the channel had any.
+            if (joined && lrc_ && lrc_->accountModel().hasAccount(accountId_))
+                lrc_->getAccountInfo(accountId_).conversationModel->loadConversationMessages(channelId_, 20);
         },
         Qt::QueuedConnection);
     joinTimeout_.setSingleShot(true);
@@ -213,12 +170,6 @@ CircleModel::channelPermissions() const
     return channelId_.isEmpty() ? QStringList {} : effectivePermissions(policy_, memberUri_, channelId_);
 }
 
-QAbstractItemModel*
-CircleModel::messageListModel() const
-{
-    return filteredMessages_;
-}
-
 bool
 CircleModel::administrator() const
 {
@@ -230,11 +181,59 @@ CircleModel::resetChannel()
 {
     joinTimeout_.stop();
     channelId_.clear();
-    messages_.clear();
-    messageModel_->clear();
-    loadRequest_ = 0;
     loading_ = false;
-    hasMore_ = false;
+}
+
+bool
+CircleModel::channelDisplayed() const
+{
+    return lrc_ && !shownChannel_.isEmpty() && lrc_->get_selectedConvUid() == shownChannel_;
+}
+
+void
+CircleModel::updateChannel()
+{
+    if (!lrc_ || channelId_.isEmpty() || !lrc_->accountModel().hasAccount(accountId_))
+        return;
+    QStringList members;
+    for (const auto& member : members_) {
+        if (member.toMap()["state"] == "active")
+            members.append(member.toMap()["uri"].toString());
+    }
+    const bool joined = std::any_of(channels_.cbegin(), channels_.cend(), [&](const QVariant& entry) {
+        const auto channel = entry.toMap();
+        return channel["id"] == channelId_ && channel["joined"] == "true";
+    });
+    lrc_->getAccountInfo(accountId_)
+        .conversationModel->setChannel(channelId_,
+                                       displayName(channelId_, true),
+                                       displayName(circleId_),
+                                       members,
+                                       !joined || !channelPermissions().contains("text"));
+}
+
+void
+CircleModel::showChannel()
+{
+    if (!lrc_ || accountId_ != lrc_->get_currentAccountId())
+        return;
+    const auto selected = lrc_->get_selectedConvUid();
+    if (!channelId_.isEmpty()) {
+        if (shownChannel_.isEmpty())
+            homeConversation_ = selected;
+        shownChannel_ = channelId_;
+        if (selected != channelId_)
+            lrc_->selectConversation(channelId_);
+    } else if (!shownChannel_.isEmpty()) {
+        // Not when another conversation was selected since.
+        if (selected == shownChannel_) {
+            if (lrc_->getConversationFromConvUid(homeConversation_).uid.isEmpty())
+                lrc_->deselectConversation();
+            else
+                lrc_->selectConversation(homeConversation_);
+        }
+        shownChannel_.clear();
+    }
 }
 
 void
@@ -245,6 +244,9 @@ CircleModel::setAccountId(const QString& accountId)
     accountId_ = accountId;
     selectedChannels_.clear();
     circleId_.clear();
+    // Changing account deselects its conversation.
+    shownChannel_.clear();
+    homeConversation_.clear();
     pendingRequestId_.clear();
     requestTimeout_.stop();
     error_.clear();
@@ -264,6 +266,8 @@ CircleModel::setMemberUri(const QString& memberUri)
 void
 CircleModel::refresh()
 {
+    // A displayed channel is followed to the one replacing it.
+    const bool displayed = channelDisplayed();
     circles_.clear();
     requests_.clear();
     members_.clear();
@@ -320,30 +324,39 @@ CircleModel::refresh()
                 resetChannel();
         }
     }
+    if (channelId_.isEmpty() && !channels_.isEmpty() && !pickChannel(selectedChannels_.value(circleId_)))
+        pickChannel(channels_.front().toMap()["id"].toString());
+    updateChannel();
+    if (displayed)
+        showChannel();
     Q_EMIT changed();
-    if (channelId_.isEmpty() && !channels_.isEmpty()) {
-        selectChannel(selectedChannels_.value(circleId_));
-        if (channelId_.isEmpty())
-            selectChannel(channels_.front().toMap()["id"].toString());
-    }
 }
 
 void
 CircleModel::selectCircle(const QString& circleId)
 {
-    if (circleId_ == circleId)
-        return;
-    circleId_ = circleId;
-    error_.clear();
-    resetChannel();
+    if (circleId_ != circleId) {
+        circleId_ = circleId;
+        error_.clear();
+        resetChannel();
+    }
     refresh();
+    showChannel();
 }
 
 void
 CircleModel::selectChannel(const QString& channelId)
 {
-    if (channelId_ == channelId)
+    if (channelId_ != channelId && !pickChannel(channelId))
         return;
+    updateChannel();
+    showChannel();
+    Q_EMIT changed();
+}
+
+bool
+CircleModel::pickChannel(const QString& channelId)
+{
     for (const auto& entry : channels_) {
         const auto channel = entry.toMap();
         if (channel["id"] != channelId)
@@ -352,17 +365,14 @@ CircleModel::selectChannel(const QString& channelId)
         channelId_ = channelId;
         selectedChannels_[circleId_] = channelId;
         error_.clear();
-        hasMore_ = true;
-        if (channel["joined"] == "true") {
-            loadMore();
-        } else {
+        if (channel["joined"] != "true") {
             loading_ = true;
             joinTimeout_.start();
             ConfigurationManager::instance().joinCircleChannel(accountId_, circleId_, channelId_);
         }
-        Q_EMIT changed();
-        return;
+        return true;
     }
+    return false;
 }
 
 QString
@@ -485,55 +495,6 @@ CircleModel::declineRequest(const QString& circleId)
     if (!accountId_.isEmpty())
         ConfigurationManager::instance().declineCircleRequest(accountId_, circleId);
     refresh();
-}
-
-void
-CircleModel::loadMore()
-{
-    if (loading_ || !hasMore_ || channelId_.isEmpty())
-        return;
-    const auto oldest = messages_.isEmpty() ? QString {} : messages_.front().toMap()["id"].toString();
-    loadRequest_ = ConfigurationManager::instance().loadCircleChannel(accountId_, circleId_, channelId_, oldest, 50);
-    loading_ = loadRequest_ != 0;
-    if (!loading_)
-        result(false, tr("Unable to load channel messages."));
-    Q_EMIT changed();
-}
-
-bool
-CircleModel::sendMessage(const QString& body)
-{
-    if (body.trimmed().isEmpty() || channelId_.isEmpty())
-        return false;
-    const QString id = ConfigurationManager::instance().sendCircleChannelMessage(accountId_,
-                                                                                 circleId_,
-                                                                                 channelId_,
-                                                                                 body,
-                                                                                 QString {});
-    return result(!id.isEmpty(), tr("Unable to send the message. Check your channel permissions."));
-}
-
-void
-CircleModel::appendMessage(const QVariantMap& message)
-{
-    if (message["id"].toString().isEmpty())
-        return;
-    for (const auto& existing : messages_) {
-        if (existing.toMap()["id"] == message["id"])
-            return;
-    }
-    messages_.append(message);
-    MapStringString record;
-    for (auto iter = message.cbegin(); iter != message.cend(); ++iter)
-        record.insert(iter.key(), iter.value().toString());
-    messageModel_->append(message["id"].toString(), lrc::api::interaction::Info(record, memberUri_));
-}
-
-void
-CircleModel::parseMessage(
-    const QString& id, const QString& body, bool, const QColor& linkColor, const QColor& backgroundColor)
-{
-    messageParser_->parseMessage(id, body, false, linkColor, backgroundColor);
 }
 
 QVariantList
