@@ -1,6 +1,7 @@
 # Scope
 - Only change what the task requires
 - Aim for long-term maintainability and high-quality code. No dirty hacks or "just get it working" solutions.
+- Commit eagerly
 
 # Tests
 - Bug fixes must follow TDD: write a failing regression test first, then fix the code. Does not apply to ui tweaks and cosmetic changes.
