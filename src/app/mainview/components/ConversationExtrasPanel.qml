@@ -28,6 +28,7 @@ StackLayout {
     // The index of the tab in the swarm details panel.
     property int detailsIndex: -1
     property var inviteMembersDialog: null
+    property var circleModel: null
 
     function openInviteMembersDialog(focusItem) {
         if (inviteMembersDialog || !CurrentConversation.canAddMember)
@@ -121,5 +122,28 @@ StackLayout {
     Loader {
         active: root.isOpen(ChatView.ThreadPanel)
         sourceComponent: ThreadPanel {}
+    }
+
+    Loader {
+        active: root.circleModel !== null && root.isOpen(ChatView.CircleDetailsPanel)
+        sourceComponent: circleDetailsComponent
+    }
+
+    Loader {
+        active: root.circleModel !== null && root.isOpen(ChatView.ChannelDetailsPanel)
+        sourceComponent: circleDetailsComponent
+    }
+
+    Component {
+        id: circleDetailsComponent
+        CircleDetailsPanel {
+            circleModel: root.circleModel
+            channelDetails: root.currentIndex === ChatView.ChannelDetailsPanel
+            onCloseRequested: root.closePanel()
+            onChannelActivated: channelId => {
+                root.circleModel.selectChannel(channelId);
+                root.openPanel(ChatView.ChannelDetailsPanel);
+            }
+        }
     }
 }

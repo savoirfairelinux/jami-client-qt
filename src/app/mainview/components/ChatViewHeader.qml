@@ -73,7 +73,7 @@ Control {
         }
 
         function onShowSwarmDetails() {
-            extrasPanel.switchToPanel(ChatView.SwarmDetailsPanel);
+            extrasPanel.switchToPanel(convContext.isCircleChannel ? ChatView.ChannelDetailsPanel : ChatView.SwarmDetailsPanel);
         }
     }
 

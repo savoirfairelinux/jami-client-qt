@@ -42,7 +42,9 @@ Item {
         SwarmDetailsPanel,
         MessagesResearchPanel,
         ConversationStatusPanel,
-        ThreadPanel
+        ThreadPanel,
+        CircleDetailsPanel,
+        ChannelDetailsPanel
     }
 
     property var mapPositions: PositionManager.mapStatus
@@ -51,6 +53,7 @@ Item {
     // Injected conversation context; defaults to the global singleton for
     // the main window.
     property var convContext: CurrentConversation
+    property var circleModel: null
 
     property bool createMapViewOnPositionSignal: true
 
@@ -458,11 +461,12 @@ Item {
                 toolTipText: JamiStrings.details
 
                 checkable: true
-                checked: extrasPanel.isOpen(ChatView.SwarmDetailsPanel)
+                checked: extrasPanel.isOpen(convContext.isCircleChannel ? ChatView.ChannelDetailsPanel : ChatView.SwarmDetailsPanel)
 
-                visible: (swarmDetailsVisibility || LRCInstance.currentAccountType === Profile.Type.SIP)
+                visible: (convContext.isCircleChannel && root.circleModel !== null)
+                         || swarmDetailsVisibility || LRCInstance.currentAccountType === Profile.Type.SIP
 
-                onClicked: extrasPanel.switchToPanel(ChatView.SwarmDetailsPanel)
+                onClicked: extrasPanel.switchToPanel(convContext.isCircleChannel ? ChatView.ChannelDetailsPanel : ChatView.SwarmDetailsPanel)
             }
         }
 
@@ -759,6 +763,7 @@ Item {
                     objectName: "conversationExtrasPanel"
                     property bool isMinorPane: false
                     readonly property real minWidth: isOpen(ChatView.ThreadPanel) ? JamiTheme.threadPanelMinWidth : JamiTheme.extrasPanelMinWidth
+                    circleModel: root.circleModel
 
                     SplitView.maximumWidth: root.width
                     SplitView.minimumWidth: minWidth

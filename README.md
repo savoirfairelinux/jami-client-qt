@@ -29,10 +29,13 @@ The workspace provides channel search, per-channel drafts, member invitations
 and moderation, permissions, and channel archival. Channels are shown as
 conversations: they use the same conversation view, composer and messages as
 other chats, with replies, reactions and editions, including single-pane back
-navigation in narrow windows. Circle and channel display names are local, account-scoped
-labels on this device, not shared profile metadata. Permissions and membership
-remain enforced by the daemon. An administrator leaving without a successor
-ends the circle for all members.
+navigation in narrow windows. Circle names, descriptions and avatars, and channel
+names and topics are shared profiles. Use the circle's information button for
+its profile, members, channels and permissions. The conversation details button
+opens a channel's topic, status and permissions; right-click a channel to edit
+its profile or archive it. Archived channels are hidden from the channel list.
+Permissions and membership remain enforced by the daemon. An administrator
+leaving without a successor ends the circle for all members.
 
 # Getting involved
 

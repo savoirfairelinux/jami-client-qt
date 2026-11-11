@@ -47,6 +47,14 @@ ListSelectionView {
     // the main window.
     property var convContext: CurrentConversation
 
+    function showCircleDetails() {
+        chatView.switchToPanel(ChatView.CircleDetailsPanel, false);
+    }
+
+    function showChannelDetails() {
+        chatView.switchToPanel(ChatView.ChannelDetailsPanel, false);
+    }
+
     color: JamiTheme.transparentColor
 
     leftPaneItem: viewCoordinator.getView("SidePanel", true)
@@ -73,6 +81,7 @@ ListSelectionView {
                 anchors.fill: parent
 
                 convContext: viewNode.convContext
+                circleModel: viewNode.leftPaneItem ? viewNode.leftPaneItem.circleModel : null
 
                 // Use callStackView.chatViewContainer only when hasCall is true
                 // and callStackView.chatViewContainer not null.

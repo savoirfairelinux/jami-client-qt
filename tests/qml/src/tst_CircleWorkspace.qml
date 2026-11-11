@@ -235,6 +235,20 @@ TestWrapper {
                 compare(channelName.maximumLineCount, 1);
                 compare(channelName.wrapMode, Text.NoWrap);
                 compare(channelName.elide, Text.ElideRight);
+                compare(sidebar.showArchivedChannels, undefined);
+                mouseClick(row, row.width / 2, row.height / 2, Qt.RightButton);
+                const menu = findChild(row, "circleChannelContextMenu");
+                verify(menu);
+                tryCompare(menu, "opened", true);
+                const editProfile = findChild(menu.contentItem, "editChannelProfileAction");
+                verify(editProfile && editProfile.enabled);
+                mouseClick(editProfile);
+                const profileDialog = findChild(sidebar, "circleDialog");
+                tryCompare(profileDialog, "opened", true);
+                compare(profileDialog.mode, "renameChannel");
+                compare(profileDialog.targetId, sidebar.circleModel.channelId);
+                profileDialog.close();
+                tryCompare(profileDialog, "visible", false);
                 const longName
                       = "A channel name that must stay on one line even in the narrow conversation list";
                 sidebar.circleModel.setDisplayName(sidebar.circleModel.channelId, longName, true);
@@ -245,6 +259,8 @@ TestWrapper {
                 const longLabel = findChild(channels.itemAtIndex(0), "circleChannelName");
                 tryCompare(longLabel, "truncated", true, 1000, "Label width " + longLabel.width
                            + ", list width " + channels.width);
+                verify(sidebar.circleModel.archiveChannel(sidebar.circleModel.channelId));
+                tryCompare(channels, "count", 0);
             } finally {
                 cleanup();
             }
@@ -278,6 +294,100 @@ TestWrapper {
             tryCompare(list, "count", 3);
             tryVerify(() => messages.get(0).ParsedBody.length > 0);
             verify(backend.leaveCircle(), backend.error);
+        }
+
+        function test_circleAndChannelDetails() {
+            wrapper.viewCoordinator.isTestContext = false;
+            wrapper.viewCoordinator.present("WelcomePage");
+            const sidebar = wrapper.viewCoordinator.getView("SidePanel");
+            const model = sidebar.circleModel;
+            verify(model.createCircle({allow: ["read-channel", "text"], deny: []}, "Studio"));
+            tryCompare(model, "loading", false);
+            const general = model.channelId;
+            const ideas = model.createChannel({}, "ideas");
+            verify(ideas, model.error);
+            tryCompare(model, "loading", false);
+            model.selectChannel(general);
+            sidebar.openCircleWorkspace(model.circleId);
+            const conversation = wrapper.viewCoordinator.getView("ConversationView");
+            try {
+                const detailsButton = findChild(conversation, "detailsButton");
+                verify(detailsButton && detailsButton.visible);
+                verify(waitForRendering(detailsButton));
+                mouseClick(detailsButton);
+                tryCompare(detailsButton, "checked", true);
+                tryVerify(() => findChild(conversation, "circleDetailsPanel") !== null);
+                let panel = findChild(conversation, "circleDetailsPanel");
+                compare(panel.channelDetails, true);
+                compare(findChild(panel, "circleDetailsTitle").text, "#general");
+                compare(findChild(panel, "circleDetailsDescription").text, JamiStrings.noDescription);
+                verify(model.updateProfile({description: "Announcements"}, model.channelId));
+                tryCompare(findChild(panel, "circleDetailsDescription"), "text", "Announcements");
+                const permissionTab = findChild(panel, "circleDetailsTab_1");
+                verify(waitForRendering(permissionTab));
+                mouseClick(permissionTab);
+                compare(findChild(panel, "circleDetailsTabs").currentIndex, 1);
+                const manageChannels = findChild(panel, "circlePermission_manage-channels");
+                verify(manageChannels.checked);
+                compare(manageChannels.enabled, false);
+                mouseClick(findChild(panel, "circleDetailsCloseButton"));
+                tryVerify(() => findChild(conversation, "circleDetailsPanel") === null);
+
+                mouseClick(findChild(sidebar, "circleDetailsButton"));
+                tryVerify(() => findChild(conversation, "circleDetailsPanel") !== null);
+                panel = findChild(conversation, "circleDetailsPanel");
+                compare(panel.channelDetails, false);
+                compare(findChild(panel, "circleDetailsTitle").text, "Studio");
+                const members = findChild(panel, "circleDetailsMembers");
+                tryCompare(members, "count", 1);
+                verify(waitForRendering(panel));
+                mouseClick(findChild(panel, "circleDetailsTab_1"));
+                compare(findChild(panel, "circleDetailsTabs").currentIndex, 1);
+                const ideasRow = findChild(panel, "circleDetailsChannel_" + ideas);
+                verify(waitForRendering(ideasRow));
+                mouseClick(ideasRow);
+                tryCompare(model, "channelId", ideas);
+                tryVerify(() => findChild(conversation, "circleDetailsPanel") !== null);
+                panel = findChild(conversation, "circleDetailsPanel");
+                compare(panel.channelDetails, true);
+                compare(findChild(panel, "circleDetailsTitle").text, "#ideas");
+                mouseClick(findChild(sidebar, "circleDetailsButton"));
+                tryVerify(() => findChild(conversation, "circleDetailsPanel") !== null);
+                panel = findChild(conversation, "circleDetailsPanel");
+                compare(panel.channelDetails, false);
+                const editCircleProfile = findChild(panel, "editCircleProfileButton");
+                verify(waitForRendering(editCircleProfile));
+                mouseClick(editCircleProfile);
+                const dialog = findChild(panel, "circleDialog");
+                tryCompare(dialog, "opened", true);
+                compare(dialog.mode, "rename");
+                dialog.close();
+                tryCompare(dialog, "visible", false);
+                wrapper.width = 400;
+                tryCompare(conversation, "isSinglePane", true);
+                panel = findChild(conversation, "circleDetailsPanel");
+                verify(panel && panel.visible);
+                tryVerify(() => panel.width > 0 && panel.width <= wrapper.width);
+                const title = findChild(panel, "circleDetailsTitle");
+                verify(title.mapToItem(wrapper, title.width, 0).x <= wrapper.width);
+                verify(waitForRendering(panel));
+                mouseClick(findChild(panel, "circleDetailsCloseButton"));
+                tryVerify(() => findChild(conversation, "circleDetailsPanel") === null);
+                wrapper.width = 1100;
+                tryCompare(conversation, "isSinglePane", false);
+                verify(waitForRendering(detailsButton));
+                mouseClick(detailsButton);
+                tryVerify(() => findChild(conversation, "circleDetailsPanel") !== null);
+                sidebar.showConversations();
+                tryVerify(() => findChild(conversation, "circleDetailsPanel") === null);
+            } finally {
+                wrapper.width = 1100;
+                const studio = model.circles.find(circle => circle.name === "Studio");
+                if (studio)
+                    model.selectCircle(studio.id);
+                verify(model.leaveCircle(), model.error);
+                sidebar.showConversations();
+            }
         }
     }
 }

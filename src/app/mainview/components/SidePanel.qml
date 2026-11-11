@@ -40,7 +40,6 @@ SidePanelBase {
     readonly property alias circleModel: circles
     readonly property bool inCircle: circles.circleId !== ""
     property string channelFilter: ""
-    property bool showArchivedChannels: false
 
     readonly property real sidePanelIslandsMargin: viewCoordinator && viewCoordinator.isInSinglePaneMode ? JamiTheme.sidePanelIslandsSinglePaneModePadding : JamiTheme.sidePanelIslandsPadding
 
@@ -67,6 +66,20 @@ SidePanelBase {
         circles.selectCircle("");
         if (viewCoordinator)
             viewCoordinator.present(CurrentConversation.id ? "ConversationView" : "WelcomePage");
+    }
+
+    function showCircleDetails() {
+        if (!viewCoordinator)
+            return;
+        viewCoordinator.present("ConversationView");
+        viewCoordinator.getView("ConversationView").showCircleDetails();
+    }
+
+    function showChannelDetails() {
+        if (!viewCoordinator)
+            return;
+        viewCoordinator.present("ConversationView");
+        viewCoordinator.getView("ConversationView").showChannelDetails();
     }
 
     CircleDialog {
@@ -813,6 +826,14 @@ SidePanelBase {
                                 }
                             }
                             NewIconButton {
+                                objectName: "circleDetailsButton"
+                                iconSize: 24
+                                iconSource: JamiResources.informations_black_24dp_svg
+                                toolTipText: qsTr("Circle details")
+                                onClicked: root.showCircleDetails()
+                                QWKSetParentHitTestVisible {}
+                            }
+                            NewIconButton {
                                 objectName: "createCircleChannelButton"
                                 iconSize: 24
                                 iconSource: JamiResources.add_24dp_svg
@@ -831,6 +852,10 @@ SidePanelBase {
                                 Menu {
                                     id: circleMenu
                                     MenuItem {
+                                        text: qsTr("Circle details")
+                                        onTriggered: root.showCircleDetails()
+                                    }
+                                    MenuItem {
                                         text: qsTr("Members")
                                         onTriggered: circleDialog.prepare("members", "")
                                     }
@@ -843,17 +868,6 @@ SidePanelBase {
                                         text: qsTr("Circle profile")
                                         enabled: circles.permissions.includes("update-profile")
                                         onTriggered: circleDialog.prepare("rename", "")
-                                    }
-                                    MenuItem {
-                                        text: qsTr("Channel profile")
-                                        enabled: circles.channelPermissions.includes("manage-channels")
-                                        onTriggered: circleDialog.prepare("renameChannel", circles.channelId)
-                                    }
-                                    MenuItem {
-                                        text: qsTr("Archive channel")
-                                        enabled: circles.channelPermissions.includes("manage-channels")
-                                                 && (circles.channels.find(channel => channel.id === circles.channelId) || {}).archived !== "true"
-                                        onTriggered: circleDialog.prepare("archive", circles.channelId)
                                     }
                                     MenuSeparator {}
                                     MenuItem {
@@ -883,8 +897,7 @@ SidePanelBase {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             clip: true
-                            spacing: 4
-                            model: circles.channels.filter(channel => (root.showArchivedChannels || channel.archived !== "true")
+                            model: circles.channels.filter(channel => channel.archived !== "true"
                                    && channel.name.toLowerCase().includes(root.channelFilter.toLowerCase()))
                             delegate: ItemDelegate {
                                 id: channelRow
@@ -938,6 +951,33 @@ SidePanelBase {
                                     if (viewCoordinator)
                                         viewCoordinator.present("ConversationView");
                                 }
+                                TapHandler {
+                                    acceptedButtons: Qt.RightButton
+                                    onTapped: {
+                                        circles.selectChannel(channelRow.modelData.id);
+                                        channelMenu.popup();
+                                    }
+                                }
+                                Menu {
+                                    id: channelMenu
+                                    objectName: "circleChannelContextMenu"
+                                    MenuItem {
+                                        text: qsTr("Channel details")
+                                        onTriggered: root.showChannelDetails()
+                                    }
+                                    MenuItem {
+                                        objectName: "editChannelProfileAction"
+                                        text: qsTr("Channel profile")
+                                        enabled: circles.channelPermissions.includes("manage-channels")
+                                        onTriggered: circleDialog.prepare("renameChannel", channelRow.modelData.id)
+                                    }
+                                    MenuSeparator {}
+                                    MenuItem {
+                                        text: qsTr("Archive channel")
+                                        enabled: circles.channelPermissions.includes("manage-channels")
+                                        onTriggered: circleDialog.prepare("archive", channelRow.modelData.id)
+                                    }
+                                }
                             }
                         }
 
@@ -949,11 +989,6 @@ SidePanelBase {
                             color: JamiTheme.textColor
                         }
 
-                        CheckBox {
-                            text: qsTr("Archived channels")
-                            checked: root.showArchivedChannels
-                            onToggled: root.showArchivedChannels = checked
-                        }
                     }
                 }
 
