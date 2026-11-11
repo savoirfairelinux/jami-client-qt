@@ -92,21 +92,6 @@ void macutils::setToolBar(QWindow* window) {
         // Hide the window title text
         [nativeWindow setTitleVisibility:NSWindowTitleHidden];
 
-        // Create or get the toolbar and set it to unified style
-        // - Windows with toolbars get larger corner radius (~26pt)
-        // - Title-bar-only windows get smaller radius (~16pt)
-        NSToolbar* toolbar = [nativeWindow toolbar];
-        if (!toolbar) {
-            toolbar = [[NSToolbar alloc] initWithIdentifier:@"roundedCornersToolbar"];
-            [toolbar setDisplayMode:NSToolbarDisplayModeIconOnly];
-            [toolbar setSizeMode:NSToolbarSizeModeSmall];
-            [toolbar setAllowsUserCustomization:NO];
-            [toolbar setAutosavesConfiguration:NO];
-            [nativeWindow setToolbar:toolbar];
-        }
-
-        [nativeWindow setToolbarStyle:NSWindowToolbarStyleUnified];
-
         if (![nativeWindow.delegate isKindOfClass:[JamiWindowDelegateProxy class]]) {
             JamiWindowDelegateProxy* proxy = [[JamiWindowDelegateProxy alloc]
                                                   initWithQtDelegate:nativeWindow.delegate];
