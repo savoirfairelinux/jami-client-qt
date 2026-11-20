@@ -99,6 +99,19 @@ public:
             linked.endResetModel();
     }
 
+    // Keep the daemon's order, but only list accounts that were actually loaded,
+    // so every id returned by getAccountList() resolves with getAccountInfo().
+    void setAccountIdList(const QList<QString>& ids)
+    {
+        accountIdList.clear();
+        for (const auto& id : ids) {
+            if (accounts.find(id) != accounts.end())
+                accountIdList.append(id);
+            else
+                qWarning() << "Account" << id << "could not be loaded";
+        }
+    }
+
     /**
      * Add the profile information from an account to the db then add it to accounts.
      * @param accountId
@@ -303,8 +316,12 @@ AccountModel::getAccountCount() const
 void
 AccountModel::setAccountEnabled(const QString& accountId, bool enabled) const
 {
-    auto& accountInfo = pimpl_->getAccountInfo(accountId);
-    accountInfo.enabled = enabled;
+    auto it = pimpl_->accounts.find(accountId);
+    if (it == pimpl_->accounts.end()) {
+        qWarning() << "Unable to enable/disable unknown account" << accountId;
+        return;
+    }
+    it->second.first.enabled = enabled;
     ConfigurationManager::instance().sendRegister(accountId, enabled);
 }
 
@@ -490,12 +507,15 @@ AccountModelPimpl::AccountModelPimpl(AccountModel& linked,
     for (const auto& id : accountIdList)
         if (id.indexOf(" ") != -1) {
             qWarning() << "Invalid dbus answer. Daemon not running";
+            accountIdList.clear();
             return;
         }
 
-    for (const auto& id : accountIdList) {
+    const auto daemonIds = accountIdList;
+    for (const auto& id : daemonIds) {
         addToAccounts(id);
     }
+    setAccountIdList(daemonIds);
 
     connect(&callbacksHandler, &CallbacksHandler::accountsChanged, this, &AccountModelPimpl::updateAccounts);
     connect(&callbacksHandler,
@@ -532,13 +552,33 @@ AccountModelPimpl::~AccountModelPimpl() {}
 void
 AccountModelPimpl::updateAccounts()
 {
-    ConfigurationManagerInterface& configurationManager = ConfigurationManager::instance();
-    const auto previousAccountIdListSize = accountIdList.size();
-    accountIdList = configurationManager.getAccountList();
+    const auto daemonIds = ConfigurationManager::instance().getAccountList();
+
+    // If the daemon is down but dbus answered, ids can contain error messages such as
+    // "Remote peer disconnected". Keep the current accounts rather than dropping them all.
+    for (const auto& id : daemonIds) {
+        if (id.indexOf(" ") != -1) {
+            qWarning() << "Invalid dbus answer. Daemon not running";
+            return;
+        }
+    }
+
+    QStringList toBeRemoved;
+    for (const auto& it : accounts) {
+        if (!daemonIds.contains(it.first))
+            toBeRemoved.push_back(it.first);
+    }
+    QStringList toBeAdded;
+    for (const auto& id : daemonIds) {
+        if (accounts.find(id) == accounts.end() && !id.isEmpty())
+            toBeAdded.push_back(id);
+    }
+
+    beginAccountsReset();
 
     // If this is just a reordering of the accounts, just notify the view.
-    if (accountIdList.size() == previousAccountIdListSize) {
-        beginAccountsReset();
+    if (toBeRemoved.isEmpty() && toBeAdded.isEmpty()) {
+        setAccountIdList(daemonIds);
         endAccountsReset();
         Q_EMIT linked.accountsReordered();
         return;
@@ -546,40 +586,21 @@ AccountModelPimpl::updateAccounts()
 
     LC_DBG << "Syncing account list";
 
-    beginAccountsReset();
-
-    // Detect removed accounts
-    QStringList toBeRemoved;
-    for (auto& it : accounts) {
-        auto& accountInfo = it.second.first;
-        if (!accountIdList.contains(accountInfo.id)) {
-            qDebug() << QString("detected account removal %1").arg(accountInfo.id);
-            toBeRemoved.push_back(accountInfo.id);
-        }
+    for (const auto& id : toBeRemoved) {
+        qDebug() << QString("detected account removal %1").arg(id);
+        removeFromAccounts(id);
     }
 
-    for (auto it = toBeRemoved.begin(); it != toBeRemoved.end(); ++it) {
-        removeFromAccounts(*it);
+    for (const auto& id : toBeAdded) {
+        qDebug() << QString("detected new account %1").arg(id);
+        addToAccounts(id);
     }
+    setAccountIdList(daemonIds);
 
-    // Detect new accounts
-    for (auto& id : accountIdList) {
+    for (const auto& id : toBeAdded) {
         auto account = accounts.find(id);
-        // NOTE: If the daemon is down, but dbus answered, id can contains
-        // "Remote peer disconnected", "The name is not activable", etc.
-        // So avoid to create useless directories.
-        if (account == accounts.end() && !id.isEmpty() && id.indexOf(" ") == -1) {
-            qDebug() << QString("detected new account %1").arg(id);
-            addToAccounts(id);
-            auto updatedAccount = accounts.find(id);
-            if (updatedAccount == accounts.end()) {
-                endAccountsReset();
-                return;
-            }
-            if (updatedAccount->second.first.profileInfo.type == profile::Type::SIP) {
-                Q_EMIT linked.accountAdded(id);
-            }
-        }
+        if (account != accounts.end() && account->second.first.profileInfo.type == profile::Type::SIP)
+            Q_EMIT linked.accountAdded(id);
     }
 
     endAccountsReset();
@@ -799,7 +820,7 @@ AccountModelPimpl::slotMigrationEnded(const QString& accountId, bool ok)
     if (ok) {
         auto it = accounts.find(accountId);
         if (it == accounts.end()) {
-            addToAccounts(accountId);
+            updateAccounts();
             return;
         }
         auto& accountInfo = it->second.first;
