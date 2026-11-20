@@ -230,27 +230,39 @@ LRCInstance::getCallInfoForConversation(const conversation::Info& convInfo, bool
     }
 }
 
+ConversationModel*
+LRCInstance::conversationModelFor(const QString& accountId)
+{
+    const auto& id = !accountId.isEmpty() ? accountId : get_currentAccountId();
+    if (!accountModel().hasAccount(id))
+        return nullptr;
+    return accountModel().getAccountInfo(id).conversationModel.get();
+}
+
 const conversation::Info&
 LRCInstance::getConversationFromConvUid(const QString& convUid, const QString& accountId)
 {
-    auto& accInfo = accountModel().getAccountInfo(!accountId.isEmpty() ? accountId : get_currentAccountId());
-    auto& convModel = accInfo.conversationModel;
+    auto* convModel = conversationModelFor(accountId);
+    if (!convModel)
+        return invalid;
     return convModel->getConversationForUid(convUid).value_or(invalid);
 }
 
 const conversation::Info&
 LRCInstance::getConversationFromPeerUri(const QString& peerUri, const QString& accountId)
 {
-    auto& accInfo = accountModel().getAccountInfo(!accountId.isEmpty() ? accountId : get_currentAccountId());
-    auto& convModel = accInfo.conversationModel;
+    auto* convModel = conversationModelFor(accountId);
+    if (!convModel)
+        return invalid;
     return convModel->getConversationForPeerUri(peerUri).value_or(invalid);
 }
 
 const conversation::Info&
 LRCInstance::getConversationFromCallId(const QString& callId, const QString& accountId)
 {
-    auto& accInfo = accountModel().getAccountInfo(!accountId.isEmpty() ? accountId : get_currentAccountId());
-    auto& convModel = accInfo.conversationModel;
+    auto* convModel = conversationModelFor(accountId);
+    if (!convModel)
+        return invalid;
     return convModel->getConversationForCallId(callId).value_or(invalid);
 }
 
@@ -319,7 +331,10 @@ LRCInstance::getCurrAccConfig()
 int
 LRCInstance::indexOf(const QString& convId)
 {
-    auto& convs = getCurrentConversationModel()->getConversations();
+    auto* convModel = getCurrentConversationModel();
+    if (!convModel)
+        return -1;
+    auto& convs = convModel->getConversations();
     auto it = std::find_if(convs.begin(), convs.end(), [convId](const lrc::api::conversation::Info& conv) {
         return conv.uid == convId;
     });
@@ -412,7 +427,10 @@ LRCInstance::selectConversation(const QString& convId, const QString& accountId)
 int
 LRCInstance::indexOfActiveCall(const QString& confId, const QString& uri, const QString& deviceId)
 {
-    if (auto optConv = getCurrentConversationModel()->getConversationForUid(selectedConvUid_)) {
+    auto* convModel = getCurrentConversationModel();
+    if (!convModel)
+        return -1;
+    if (auto optConv = convModel->getConversationForUid(selectedConvUid_)) {
         auto& convInfo = optConv->get();
         return convInfo.indexOfActiveCall(confId, uri, deviceId);
     }

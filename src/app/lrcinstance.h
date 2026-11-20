@@ -147,6 +147,9 @@ private Q_SLOTS:
     void onAccountRemoved(const QString& accountId);
 
 private:
+    // Null when the account (or the current account, if accountId is empty) is not loaded.
+    ConversationModel* conversationModelFor(const QString& accountId);
+
     std::unique_ptr<Lrc> lrc_;
     std::unique_ptr<AppVersionManager> updateManager_;
 
