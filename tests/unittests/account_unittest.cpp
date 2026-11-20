@@ -70,6 +70,21 @@ TEST_F(AccountFixture, UnknownAccountHasNoBotOwner)
     EXPECT_TRUE(utilsAdapter.getBotOwner("missing-account-id").isEmpty());
 }
 
+/*!
+ * WHEN  QML-reachable helpers target an account that is not loaded.
+ * THEN  They degrade to no-ops/invalid results instead of throwing.
+ */
+TEST_F(AccountFixture, UnknownAccountHelpersDoNotThrow)
+{
+    auto* lrc = globalEnv.lrcInstance.data();
+    const QString missing = "missing-account-id";
+
+    EXPECT_NO_THROW(lrc->accountModel().setAccountEnabled(missing, false));
+    EXPECT_TRUE(lrc->getConversationFromConvUid("conv", missing).uid.isEmpty());
+    EXPECT_TRUE(lrc->getConversationFromPeerUri("peer", missing).uid.isEmpty());
+    EXPECT_TRUE(lrc->getConversationFromCallId("call", missing).uid.isEmpty());
+}
+
 TEST_F(AccountFixture, DeviceChangesReloadDaemonDetails)
 {
     auto& accountModel = globalEnv.lrcInstance->accountModel();
