@@ -154,7 +154,6 @@ ColumnLayout {
 
                 leftPadding: 0
                 rightPadding: 0
-                ContextMenu.menu: null
 
                 text: root.textFieldContent
                 placeholderText: root.placeholderText
