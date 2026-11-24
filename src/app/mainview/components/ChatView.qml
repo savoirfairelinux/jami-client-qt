@@ -721,8 +721,6 @@ Item {
                         id: chatViewFooter
                         objectName: "chatViewFooter"
                         convContext: root.convContext
-                        enabled: !convContext.readOnly
-
                         visible: {
                             if (CurrentAccount.type === Profile.Type.SIP)
                                 return true;

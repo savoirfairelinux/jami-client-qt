@@ -54,6 +54,16 @@ TestWrapper {
             wait(0);
         }
 
+        function messageWithBody(body) {
+            const messages = MessagesAdapter.messageListModel;
+            for (let row = 0; row < messages.count; ++row) {
+                const message = messages.get(row);
+                if (message.Body === body)
+                    return message;
+            }
+            return null;
+        }
+
         function test_circleWorkflow() {
             wrapper.viewCoordinator.isTestContext = false;
             wrapper.viewCoordinator.present("WelcomePage");
@@ -70,7 +80,6 @@ TestWrapper {
             tryCompare(dialog, "visible", false);
             const model = sidebar.circleModel;
             const context = CurrentConversation;
-            const messages = MessagesAdapter.messageListModel;
             verify(model.circleId.length > 0, model.error);
             compare(model.circles[0].name, "Design studio");
             compare(model.channels.length, 1);
@@ -90,10 +99,9 @@ TestWrapper {
             composer.text = "A first circle message";
             composer.sendMessageButtonClicked();
             tryCompare(composer, "text", "");
-            tryVerify(() => messages.get(0).Body === "A first circle message");
-            tryVerify(() => messages.get(0).ParsedBody.length > 0);
+            tryVerify(() => messageWithBody("A first circle message")?.ParsedBody.length > 0);
             // The message follows the creation of the channel.
-            const list = findChild(conversation, "conversationMessages");
+            const list = findChild(conversation, "mainMessageList");
             tryCompare(list, "count", 2);
 
             composer.text = "Draft for general";
@@ -161,11 +169,12 @@ TestWrapper {
             verify(waitForRendering(dialog.contentItem));
             mouseClick(findChild(dialog, "saveCircleButton"));
             tryCompare(dialog, "visible", false);
-            tryCompare(footer, "enabled", false);
-            // The daemon refuses what a stale view would still send.
+            tryCompare(context, "readOnly", true);
+            tryCompare(composer, "canComposeText", false);
+            tryCompare(footer, "visible", false);
             composer.text = "Too late";
             composer.sendMessageButtonClicked();
-            tryVerify(() => context.errors.length > 0);
+            compare(composer.text, "Too late");
             verify(model.leaveCircle(), model.error);
             sidebar.showConversations();
         }
@@ -278,21 +287,39 @@ TestWrapper {
             verify(chat);
             const footer = findChild(chat, "chatViewFooter");
             verify(footer && footer.enabled);
-            const messages = MessagesAdapter.messageListModel;
-            footer.messageBar.text = "Sent from the existing conversation view";
+            const rootText = "Sent from the existing conversation view";
+            footer.messageBar.text = rootText;
             footer.messageBar.sendMessageButtonClicked();
             tryCompare(footer.messageBar, "text", "");
-            tryVerify(() => messages.get(0).Body === "Sent from the existing conversation view");
-            MessagesAdapter.replyToId = messages.get(0).Id;
+            tryVerify(() => messageWithBody(rootText) !== null);
+            const rootId = messageWithBody(rootText).Id;
+            MessagesAdapter.replyToId = rootId;
             compare(findChild(chat, "sendMessageButton").toolTipText, JamiStrings.reply);
             footer.messageBar.text = "A reply";
             footer.messageBar.sendMessageButtonClicked();
             compare(MessagesAdapter.replyToId, "");
-            tryVerify(() => messages.get(0).Body === "A reply" && messages.get(0).ReplyTo === messages.get(1).Id);
-            const list = findChild(chat, "conversationMessages");
+            tryVerify(() => messageWithBody("A reply")?.ReplyTo === rootId);
+            const list = findChild(chat, "mainMessageList");
             verify(list);
             tryCompare(list, "count", 3);
-            tryVerify(() => messages.get(0).ParsedBody.length > 0);
+            tryVerify(() => messageWithBody("A reply")?.ParsedBody.length > 0);
+
+            const previousThreadedView = MessagesAdapter.threadedView;
+            const thread = MessagesAdapter.threadMessageListModel;
+            try {
+                MessagesAdapter.threadedView = true;
+                thread.threadId = rootId;
+                tryVerify(() => {
+                    const panel = findChild(chat, "threadPanel");
+                    return panel !== null && panel.visible;
+                });
+                tryCompare(thread, "count", 2);
+                verify(thread.getDisplayIndex(rootId) >= 0);
+                verify(thread.getDisplayIndex(messageWithBody("A reply").Id) >= 0);
+            } finally {
+                thread.threadId = "";
+                MessagesAdapter.threadedView = previousThreadedView;
+            }
             verify(backend.leaveCircle(), backend.error);
         }
 

@@ -574,17 +574,17 @@ ConversationModel::updateSwarmMembers(conversation::Info& conversation, const Ve
 }
 
 void
-ConversationModel::setChannel(const QString& channelId,
-                              const QString& title,
-                              const QString& description,
-                              const QStringList& members,
-                              bool readOnly)
+ConversationModel::setChannel(
+    const QString& channelId, const QString& title, const QString& description, const QStringList& members, bool joined)
 {
     auto [found, added] = d_->channels.try_emplace(channelId, channelId, &owner);
     auto& channel = found->second;
     channel.isChannel = true;
     channel.mode = conversation::Mode::INVITES_ONLY;
-    channel.readOnly = readOnly;
+    channel.permissions = joined ? permissions::fromNames(
+                                       ConfigurationManager::instance().getConversationPermissions(owner.id, channelId))
+                                 : permissions::PermissionSet {};
+    channel.readOnly = !channel.isPermitted(permissions::Permission::Text);
     channel.infos = {{"title", title}, {"description", description}};
     channel.participants.clear();
     for (const auto& member : members)

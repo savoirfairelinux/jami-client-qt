@@ -216,7 +216,7 @@ CircleModel::updateChannel()
                                        displayName(channelId_, true),
                                        topic.isEmpty() ? displayName(circleId_) : topic,
                                        members,
-                                       !joined || !channelPermissions().contains("text"));
+                                       joined);
 }
 
 void

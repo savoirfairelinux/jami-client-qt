@@ -140,6 +140,8 @@ TEST(CircleModel, LocalWorkflowAndAccountIsolation)
     ASSERT_TRUE(general.has_value());
     EXPECT_TRUE(general->get().isChannel);
     EXPECT_FALSE(general->get().readOnly);
+    EXPECT_TRUE(general->get().isPermitted(lrc::api::permissions::Permission::Text));
+    EXPECT_TRUE(general->get().isPermitted(lrc::api::permissions::Permission::TextReply));
     EXPECT_EQ(conversations.title(generalId), "ideas");
     EXPECT_EQ(conversations.description(generalId), "Design studio");
     EXPECT_TRUE(model.updateProfile({{"description", "Shared ideas"}}, generalId));
@@ -176,6 +178,7 @@ TEST(CircleModel, LocalWorkflowAndAccountIsolation)
     ASSERT_TRUE(model.archiveChannel(channelId));
     EXPECT_FALSE(model.channelPermissions().contains("text"));
     EXPECT_TRUE(conversations.getConversationForUid(channelId)->get().readOnly);
+    EXPECT_FALSE(conversations.isActionPermitted(channelId, lrc::api::permissions::Permission::Text));
 
     model.setAccountId({});
     EXPECT_TRUE(model.circles().isEmpty());

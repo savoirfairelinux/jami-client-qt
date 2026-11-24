@@ -386,13 +386,13 @@ public:
      * @param title         its name
      * @param description   the name of its circle
      * @param members       the members of its circle
-     * @param readOnly      if the account is unable to write in the channel
+     * @param joined        whether the account has joined the channel
      */
     void setChannel(const QString& channelId,
                     const QString& title,
                     const QString& description,
                     const QStringList& members,
-                    bool readOnly);
+                    bool joined);
     /**
      * accept request for conversation
      * @param conversationId conversation's id
