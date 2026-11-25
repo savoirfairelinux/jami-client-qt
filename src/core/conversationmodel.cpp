@@ -170,6 +170,7 @@ ConversationModel::ConversationModel(const account::Info& owner,
             &CallbacksHandler::conversationRequestDeclined,
             this,
             &ConversationModel::slotConversationRemoved);
+    connect(&callbacksHandler, &CallbacksHandler::conversationAdded, this, &ConversationModel::slotConversationAdded);
     connect(&callbacksHandler, &CallbacksHandler::conversationReady, this, &ConversationModel::slotConversationReady);
     connect(&callbacksHandler,
             &CallbacksHandler::conversationRemoved,
@@ -240,6 +241,7 @@ ConversationModel::roleNames() const
     roles[ActiveCallsCount] = "ActiveCallsCount";
     roles[Draft] = "Draft";
     roles[IsRequest] = "IsRequest";
+    roles[NeedsSyncing] = "NeedsSyncing";
     roles[Mode] = "Mode";
     roles[Uris] = "Uris";
     roles[Monikers] = "Monikers";
@@ -298,6 +300,8 @@ ConversationModel::dataForItem(const conversation::Info& item, int role) const
         return item.activeCalls.size();
     case Role::IsRequest:
         return item.isRequest;
+    case Role::NeedsSyncing:
+        return item.needsSyncing;
     case Role::Title:
     case Role::FilterTitle:
         return title(item.uid);
@@ -345,9 +349,10 @@ ConversationModel::dataForItem(const conversation::Info& item, int role) const
     case Role::FeedAuthor: {
         if (item.mode != conversation::Mode::FEED)
             return {};
-        // Requests only know the inviter, stored as the non-invited member.
+        // Until the repository is ready, invitations only know the inviter.
         auto it = std::find_if(item.participants.cbegin(), item.participants.cend(), [&](const auto& p) {
-            return item.isRequest ? p.role == member::Role::MEMBER : p.role == member::Role::ADMIN;
+            return p.role == member::Role::ADMIN
+                   || ((item.isRequest || item.needsSyncing) && p.role == member::Role::MEMBER);
         });
         if (it == item.participants.cend())
             return {};
@@ -853,16 +858,6 @@ ConversationModel::removeConversation(const QString& uid, bool banned, bool keep
         return;
 
     auto& conversation = d_->conversations.at(conversationIdx);
-    // Remove contact from daemon
-    // NOTE: this will also remove the conversation into the database for non-swarm and remove
-    // conversation repository for one-to-one.
-    auto& peers = peersForConversationInfo(conversation);
-    if (peers.empty()) {
-        // Should not
-        qDebug() << "ConversationModel::removeConversation is unable to remove a conversation "
-                    "without a participant.";
-        return;
-    }
     if (conversation.isSwarm() && !banned && (!conversation.isCoreDialog() || keepContact)) {
         if (conversation.isRequest) {
             ConfigurationManager::instance().declineConversationRequest(owner.id, uid);
@@ -870,6 +865,12 @@ ConversationModel::removeConversation(const QString& uid, bool banned, bool keep
             ConfigurationManager::instance().removeConversation(owner.id, uid);
         }
     } else {
+        // Removing the contact also removes its legacy conversation or one-to-one repository.
+        const auto peers = peersForConversationInfo(conversation);
+        if (peers.isEmpty()) {
+            qWarning() << Q_FUNC_INFO << "Unable to remove a contact for conversation" << uid;
+            return;
+        }
         try {
             auto& contact = owner.contactModel->getContact(peers.front());
             owner.contactModel->removeContact(peers.front(), banned);
@@ -1096,6 +1097,10 @@ ConversationModel::title(const QString& conversationId) const
         return {};
     }
     auto& conversation = conversationOpt->get();
+    if (conversation.needsSyncing && conversation.participants.isEmpty()) {
+        const auto title = conversation.infos.value("title");
+        return title.isEmpty() ? tr("Conversation") : title;
+    }
     if (conversation.isCoreDialog()) {
         auto peer = peersForConversationInfo(conversation);
         if (peer.isEmpty())
@@ -1497,6 +1502,8 @@ ConversationModel::clearUnreadInteractions(const QString& convId)
     bool updated = false;
     QString lastDisplayedId;
     if (conversation.isSwarm()) {
+        if (conversation.isRequest || conversation.needsSyncing)
+            return;
         updated = true;
         conversation.interactions->withLast([&](const QString& id, interaction::Info&) { lastDisplayedId = id; });
     } else {

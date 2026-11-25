@@ -113,6 +113,7 @@ enum Role {
     FeedAuthor,
     FilterTitle,
     ContactTags,
+    NeedsSyncing,
 };
 Q_ENUM_NS(Role)
 } // namespace ConversationList
@@ -569,6 +570,11 @@ Q_SIGNALS:
      */
     void newConversation(const QString& uid) const;
     /**
+     * Emitted when a swarm is listed or replaces an invitation.
+     * Its repository may still be syncing.
+     */
+    void conversationAdded(const QString& uid) const;
+    /**
      * Emitted when a conversation has been removed
      * @param uid
      */
@@ -739,6 +745,7 @@ private Q_SLOTS:
                                      const QString& memberUri,
                                      int event);
     void slotOnConversationError(const QString& accountId, const QString& conversationId, int code, const QString& what);
+    void slotConversationAdded(const QString& accountId, const QString& conversationId);
     void slotConversationReady(const QString& accountId, const QString& conversationId);
     void slotConversationRemoved(const QString& accountId, const QString& conversationId);
     void slotConversationPreferencesUpdated(const QString& accountId,
@@ -767,6 +774,7 @@ private:
     void sendContactRequest(const QString& contactUri);
     void addConversationWith(const QString& convId, const QString& contactUri, bool isRequest);
     void addSwarmConversation(const QString& convId);
+    void updateSwarmMembers(conversation::Info& conversation, const VectorMapStringString& members);
     QString createConversationWithUid(const VectorString& participants,
                                       const MapStringString& infos,
                                       const QString& convUid);
