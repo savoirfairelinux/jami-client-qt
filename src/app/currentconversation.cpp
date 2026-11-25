@@ -131,7 +131,7 @@ CurrentConversation::updateData()
         // is consistently determined by the peer's uri being equal to
         // the conversation id.
         auto members = accInfo.conversationModel->peersForConversation(convId);
-        set_isTemporary(isCoreDialog_ ? (convId == members.at(0) || convId == "SEARCHSIP") : false);
+        set_isTemporary(isCoreDialog_ && !members.isEmpty() && (convId == members.front() || convId == "SEARCHSIP"));
 
         auto isContact {false};
         QStringList contactTags;
@@ -139,7 +139,7 @@ CurrentConversation::updateData()
             if (members.at(0) == accInfo.profileInfo.uri)
                 botOwner = accInfo.profileInfo.botOwner;
         }
-        if (isCoreDialog_)
+        if (isCoreDialog_ && !members.isEmpty())
             try {
                 auto& contact = accInfo.contactModel->getContact(members.at(0));
                 set_isBanned(contact.isBanned);
