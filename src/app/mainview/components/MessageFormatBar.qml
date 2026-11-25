@@ -608,13 +608,6 @@ Rectangle {
                 sourceModel: listActions
                 filters: [
                     FunctionFilter {
-                        enabled: !!convContext.isCircleChannel
-                        column: 0
-                        function filter(menuAction: Action): bool {
-                            return menuAction !== sendFile;
-                        }
-                    },
-                    FunctionFilter {
                         column: 0
                         function filter(menuAction: Action): bool {
                             return menuAction.show === true;
@@ -644,8 +637,8 @@ Rectangle {
                     },
                     FunctionFilter {
                         column: 0
-                        function filter(data: MenuActionFilterData): bool {
-                            return data.menuAction.needSendFile !== true;
+                        function filter(menuAction: Action): bool {
+                            return menuAction.needSendFile !== true;
                         }
                         enabled: convContext && !(replyToId || inThread ? convContext.canReplyFile : convContext.canSendFile)
                     },
@@ -661,6 +654,7 @@ Rectangle {
 
             delegate: NewIconButton {
                 id: buttonDelegate
+                objectName: modelData === sendFile ? "attachFileButton" : ""
 
                 anchors.verticalCenter: parent ? parent.verticalCenter : undefined
 

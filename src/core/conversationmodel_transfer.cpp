@@ -176,11 +176,11 @@ ConversationModel::slotTransferStatusFinished(const QString& fileId, datatransfe
     if (not usefulDataFromDataTransfer(fileId, info, interactionId, conversationId))
         return;
     // prepare interaction Info and emit signal for the client
-    auto conversationIdx = indexOf(conversationId);
-    if (conversationIdx != -1) {
+    if (const auto selected = getConversationForUid(conversationId)) {
+        const auto& conversation = selected->get();
         bool emitUpdated = false;
         auto newStatus = interaction::TransferStatus::TRANSFER_FINISHED;
-        auto& interactions = d_->conversations[conversationIdx].interactions;
+        const auto& interactions = conversation.interactions;
         interactions->with(interactionId, [&](const QString& id, interaction::Info& interaction) {
             // We need to check if current status is ONGOING as CANCELED must not be
             // transformed into FINISHED
@@ -191,7 +191,9 @@ ConversationModel::slotTransferStatusFinished(const QString& fileId, datatransfe
         });
         if (emitUpdated) {
             invalidateModel();
-            if (d_->conversations[conversationIdx].mode != conversation::Mode::NON_SWARM) {
+            if (conversation.isChannel)
+                return;
+            if (conversation.mode != conversation::Mode::NON_SWARM) {
                 if (d_->transfIdToDbIntId.find(fileId) != d_->transfIdToDbIntId.end()) {
                     auto dbIntId = d_->transfIdToDbIntId[fileId];
                     storage::updateInteractionTransferStatus(d_->db, dbIntId, newStatus);
@@ -243,11 +245,11 @@ ConversationModel::updateTransferStatus(const QString& fileId,
         return false;
     }
 
-    auto conversationIdx = indexOf(conversationId);
-    if (conversationIdx < 0) {
+    const auto selected = getConversationForUid(conversationId);
+    if (!selected) {
         return false;
     }
-    auto& conversation = d_->conversations[conversationIdx];
+    const auto& conversation = selected->get();
     if (conversation.isLegacy()) {
         storage::updateInteractionTransferStatus(d_->db, interactionId, newStatus);
     }
@@ -337,8 +339,6 @@ ConversationModel::awaitingHost(const QString& fileId, datatransfer::Info info)
     if (!intUpdated) {
         return;
     }
-    auto conversationIdx = indexOf(conversationId);
-    auto& peers = peersForConversationInfo(d_->conversations[conversationIdx]);
     handleIncomingFile(conversationId, interactionId, info.totalSize);
 }
 

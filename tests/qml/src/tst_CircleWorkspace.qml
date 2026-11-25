@@ -275,6 +275,40 @@ TestWrapper {
             }
         }
 
+        function test_channelAttachment() {
+            verify(backend.createCircle({allow: ["read-channel", "text", "file"], deny: []}), backend.error);
+            tryCompare(backend, "loading", false);
+            tryCompare(CurrentConversation, "id", backend.channelId);
+            try {
+                const chat = createTemporaryObject(sharedChatComponent, wrapper);
+                verify(chat);
+                const footer = findChild(chat, "chatViewFooter");
+                verify(footer && footer.visible);
+                const attachmentVisible = () => findChild(footer, "attachFileButton")?.visible === true;
+                tryVerify(attachmentVisible);
+                CurrentConversation.canSendFile = false;
+                tryVerify(() => !attachmentVisible());
+                CurrentConversation.canSendFile = true;
+                tryVerify(attachmentVisible);
+                footer.setFilePathsToSend([Qt.resolvedUrl("tst_CircleWorkspace.qml").toString()]);
+                const composer = footer.messageBar;
+                tryCompare(composer.fileContainer, "filesToSendCount", 1);
+                composer.sendMessageButtonClicked();
+                tryCompare(findChild(chat, "mainMessageList"), "count", 2);
+                tryVerify(() => {
+                    const messages = MessagesAdapter.messageListModel;
+                    for (let row = 0; row < messages.count; ++row) {
+                        const message = messages.get(row);
+                        if (message.TransferName === "tst_CircleWorkspace.qml")
+                            return message.Type === Interaction.Type.DATA_TRANSFER;
+                    }
+                    return false;
+                });
+            } finally {
+                verify(backend.leaveCircle(), backend.error);
+            }
+        }
+
         function test_sharedConversationChat() {
             verify(backend.createCircle({
                                             allow: ["read-channel", "text"],

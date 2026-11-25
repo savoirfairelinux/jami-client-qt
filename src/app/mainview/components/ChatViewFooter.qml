@@ -36,8 +36,7 @@ Rectangle {
     property var convContext: CurrentConversation
     // The thread panel's composer: sends reply to the open thread.
     property bool inThread: false
-    readonly property bool canAttachFiles: !convContext.isCircleChannel
-                                          && (messageBar.replyToId || inThread ? convContext.canReplyFile : convContext.canSendFile)
+    readonly property bool canAttachFiles: messageBar.replyToId || inThread ? convContext.canReplyFile : convContext.canSendFile
 
     function pasteText() {
         if (!messageBar.canComposeText)
