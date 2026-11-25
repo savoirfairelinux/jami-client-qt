@@ -357,6 +357,11 @@ CallbacksHandler::CallbacksHandler(const Lrc& parent)
             &CallbacksHandler::slotConversationRequestDeclined,
             Qt::QueuedConnection);
     connect(&ConfigurationManager::instance(),
+            &ConfigurationManagerInterface::conversationAdded,
+            this,
+            &CallbacksHandler::slotConversationAdded,
+            Qt::QueuedConnection);
+    connect(&ConfigurationManager::instance(),
             &ConfigurationManagerInterface::conversationReady,
             this,
             &CallbacksHandler::slotConversationReady,
@@ -815,6 +820,12 @@ void
 CallbacksHandler::slotConversationRequestDeclined(const QString& accountId, const QString& conversationId)
 {
     Q_EMIT conversationRequestDeclined(accountId, conversationId);
+}
+
+void
+CallbacksHandler::slotConversationAdded(const QString& accountId, const QString& conversationId)
+{
+    Q_EMIT conversationAdded(accountId, conversationId);
 }
 
 void
