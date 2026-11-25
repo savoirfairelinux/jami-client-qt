@@ -40,6 +40,13 @@ const QStringList governance {"add-member",
                               "assign-roles",
                               "moderate-conference"};
 
+QJsonObject
+defaultRule(const QJsonObject& policy, const QJsonObject& channel)
+{
+    const auto rule = channel["defaults"];
+    return rule.isObject() ? rule.toObject() : policy["defaults"].toObject();
+}
+
 QString
 json(const QJsonObject& object)
 {
@@ -137,7 +144,7 @@ CircleModel::effectivePermissions(const QJsonObject& policy, const QString& uri,
     if (uri == admin) {
         allowed = QSet<QString>(permissionNames.cbegin(), permissionNames.cend());
     } else {
-        apply(channel["defaults"].isObject() ? channel["defaults"].toObject() : policy["defaults"].toObject());
+        apply(defaultRule(policy, channel));
         const auto roles = policy["roles"].toObject();
         const auto overrides = channel["roles"].toObject();
         for (const auto& role : member["roles"].toArray()) {
@@ -199,24 +206,31 @@ CircleModel::updateChannel()
         if (member.toMap()["state"] == "active")
             members.append(member.toMap()["uri"].toString());
     }
-    const bool joined = std::any_of(channels_.cbegin(), channels_.cend(), [&](const QVariant& entry) {
-        const auto channel = entry.toMap();
-        return channel["id"] == channelId_ && channel["joined"] == "true";
-    });
     QString topic;
+    bool joined = false;
     for (const auto& entry : channels_) {
         const auto channel = entry.toMap();
         if (channel["id"] == channelId_) {
             topic = channel["description"].toString();
+            joined = channel["joined"] == "true";
             break;
         }
     }
+    // Use the shared member rule, not viewing permissions that depend on roles or archival.
+    const auto rule = defaultRule(policy_, policy_["channels"].toObject()[channelId_].toObject());
+    const auto allow = rule["allow"].toArray();
+    const auto deny = rule["deny"].toArray();
+    const auto grants = [&](const QString& permission) {
+        return allow.contains(permission) && !deny.contains(permission);
+    };
+    const bool feedLayout = grants("read-channel") && !grants("text");
     lrc_->getAccountInfo(accountId_)
         .conversationModel->setChannel(channelId_,
                                        displayName(channelId_, true),
                                        topic.isEmpty() ? displayName(circleId_) : topic,
                                        members,
-                                       joined);
+                                       joined,
+                                       feedLayout);
 }
 
 void

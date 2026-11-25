@@ -387,12 +387,14 @@ public:
      * @param description   the name of its circle
      * @param members       the members of its circle
      * @param joined        whether the account has joined the channel
+     * @param feedLayout    whether the channel uses the feed layout
      */
     void setChannel(const QString& channelId,
                     const QString& title,
                     const QString& description,
                     const QStringList& members,
-                    bool joined);
+                    bool joined,
+                    bool feedLayout);
     /**
      * accept request for conversation
      * @param conversationId conversation's id

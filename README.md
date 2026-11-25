@@ -38,6 +38,14 @@ Archived channels are hidden from the channel list.
 Permissions and membership remain enforced by the daemon. An administrator
 leaving without a successor ends the circle for all members.
 
+When creating a channel, inherit the circle's permissions, choose **Group** for
+member posting, choose **Feed** for administrator posts with member comments
+and reactions, or choose **Custom** to set the default member permissions.
+Channels use the feed layout when their default member permissions allow
+reading but not starting new posts. This applies to inherited and custom
+rules as well as the Feed preset, and is the same for administrators and
+other members. Circle channels do not support attachments.
+
 # Getting involved
 
 - Browse our [current issues](https://git.jami.net/savoirfairelinux/jami-client-qt/issues), or file an issue.

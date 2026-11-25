@@ -146,6 +146,7 @@ struct Info
     bool isRequest = false;
     // A circle channel holds messages like a conversation, but is kept out of the conversation list.
     bool isChannel = false;
+    bool channelFeedLayout = false;
     bool readOnly = false;
 };
 

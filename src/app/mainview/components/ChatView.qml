@@ -733,7 +733,8 @@ Item {
                             else if (isConversationEndedFlag)
                                 return false;
                             else if (!convContext.canSendText && !convContext.canSendFile
-                                     && !(MessagesAdapter.replyToId && (convContext.canReplyText || convContext.canReplyFile)))
+                                     && !(MessagesAdapter.replyToId && (convContext.canReplyText || convContext.canReplyFile))
+                                     && !(MessagesAdapter.editId && convContext.canEdit))
                                 return false;
                             return convContext.isSwarm || convContext.isTemporary;
                         }

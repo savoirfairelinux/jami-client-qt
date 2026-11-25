@@ -323,6 +323,51 @@ TestWrapper {
             verify(backend.leaveCircle(), backend.error);
         }
 
+        function test_circleFeedUsesSharedFeedView() {
+            verify(backend.createCircle({allow: ["read-channel", "text", "text-reply"], deny: []}));
+            const general = backend.channelId;
+            const feed = backend.createChannel({
+                defaults: {allow: ["read-channel", "text-reply"], deny: ["text"]},
+                roles: {}
+            }, "Announcements");
+            try {
+                verify(feed, backend.error);
+                tryCompare(CurrentConversation, "id", feed);
+                verify(CurrentConversation.isCircleChannel);
+                verify(CurrentConversation.canSendText);
+                tryCompare(CurrentConversation, "isFeedMode", true);
+
+                const chat = createTemporaryObject(sharedChatComponent, wrapper);
+                verify(chat);
+                const list = findChild(chat, "feedMessageList");
+                verify(list);
+                const composer = findChild(chat, "chatViewFooter").messageBar;
+                composer.text = "A circle feed post";
+                composer.sendMessageButtonClicked();
+                tryCompare(list, "count", 1);
+                const post = messageWithBody("A circle feed post");
+                verify(post);
+                MessagesAdapter.replyToId = post.Id;
+                composer.text = "A comment in the circle";
+                composer.sendMessageButtonClicked();
+                tryVerify(() => messageWithBody("A comment in the circle")?.ReplyTo === post.Id);
+                compare(list.count, 1);
+
+                verify(backend.archiveChannel(feed));
+                tryCompare(CurrentConversation, "canSendText", false);
+                verify(CurrentConversation.isFeedMode);
+                backend.selectChannel(general);
+                tryCompare(CurrentConversation, "id", general);
+                tryCompare(CurrentConversation, "isFeedMode", false);
+                verify(findChild(chat, "mainMessageList"));
+
+                verify(backend.updateDefaults({allow: ["read-channel", "text-reply"], deny: []}));
+                tryCompare(CurrentConversation, "isFeedMode", true);
+            } finally {
+                verify(backend.leaveCircle(), backend.error);
+            }
+        }
+
         function test_circleAndChannelDetails() {
             wrapper.viewCoordinator.isTestContext = false;
             wrapper.viewCoordinator.present("WelcomePage");

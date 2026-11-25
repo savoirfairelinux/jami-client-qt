@@ -90,7 +90,7 @@ CurrentConversation::updateData()
         auto& convInfo = optConv->get();
         set_lastSelfMessageId(convInfo.lastSelfMessageId);
         updatePermissions(&convInfo);
-        set_isFeedMode(convInfo.mode == conversation::Mode::FEED);
+        set_isFeedMode(convInfo.mode == conversation::Mode::FEED || convInfo.channelFeedLayout);
         set_isSwarm(convInfo.isSwarm());
         set_isLegacy(convInfo.isLegacy());
         set_isCoreDialog(convInfo.isCoreDialog());
@@ -140,7 +140,9 @@ CurrentConversation::updateData()
         set_contactTags(contactTags);
         set_botOwner(botOwner);
 
-        if (convInfo.mode == conversation::Mode::ONE_TO_ONE) {
+        if (isFeedMode_) {
+            set_modeString(tr("Feed"));
+        } else if (convInfo.mode == conversation::Mode::ONE_TO_ONE) {
             set_modeString(tr("Private"));
         } else if (convInfo.mode == conversation::Mode::ADMIN_INVITES_ONLY) {
             set_modeString(tr("Private group (restricted invites)"));
@@ -148,8 +150,6 @@ CurrentConversation::updateData()
             set_modeString(tr("Private group"));
         } else if (convInfo.mode == conversation::Mode::PUBLIC) {
             set_modeString(tr("Public group"));
-        } else if (convInfo.mode == conversation::Mode::FEED) {
-            set_modeString(tr("Feed"));
         }
 
         updateConversationPreferences(convId);

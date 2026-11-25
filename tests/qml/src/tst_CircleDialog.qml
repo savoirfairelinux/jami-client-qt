@@ -25,7 +25,13 @@ TestWrapper {
         property var channels: []
         property var lastProfile: ({})
         property string lastChannel: ""
+        property var lastAccess: ({})
         property bool updateAllowed: true
+
+        function createChannel(access, name) {
+            lastAccess = access;
+            return name;
+        }
 
         function updateProfile(fields, channel) {
             lastProfile = fields;
@@ -40,7 +46,7 @@ TestWrapper {
             return id;
         }
         function permissionOptions() {
-            return [];
+            return [{id: "reaction", label: "React to messages"}];
         }
         function acceptRequest(id) {
             pendingRequestId = id;
@@ -79,6 +85,40 @@ TestWrapper {
     TestCase {
         name: "CircleDialog"
         when: windowShown
+
+        function test_channelPresets_data() {
+            return [
+                {tag: "inherit", allow: [], deny: []},
+                {tag: "group", allow: ["read-channel", "text", "text-reply", "reaction", "edit", "delete"], deny: []},
+                {tag: "feed", allow: ["read-channel", "text-reply", "reaction", "edit", "delete"], deny: ["text"]},
+                {tag: "custom", allow: ["read-channel", "text", "text-reply", "edit", "delete"], deny: ["reaction"]}
+            ];
+        }
+
+        function test_channelPresets(data) {
+            fakeModel.circleId = "studio";
+            dialog.prepare("channel", "");
+            tryCompare(dialog, "opened", true);
+            const preset = findChild(dialog.contentItem, "circleChannelPreset");
+            verify(preset);
+            compare(preset.currentValue, "inherit");
+            preset.currentIndex = preset.indexOfValue(data.tag);
+            const reaction = findChild(dialog.contentItem, "circlePermissionChoice_reaction");
+            compare(reaction.visible, data.tag === "custom");
+            if (data.tag === "custom") {
+                reaction.currentIndex = 2;
+                reaction.activated(2);
+            }
+            findChild(dialog.contentItem, "circleNameInput").text = "announcements";
+            dialog.submit();
+            tryCompare(dialog, "visible", false);
+            if (data.tag === "inherit") {
+                compare(Object.keys(fakeModel.lastAccess).length, 0);
+            } else {
+                compare(fakeModel.lastAccess.defaults.allow, data.allow);
+                compare(fakeModel.lastAccess.defaults.deny, data.deny);
+            }
+        }
 
         function test_profileSaveReportsPermissionFailure() {
             fakeModel.circleId = "studio";

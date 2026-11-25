@@ -19,6 +19,7 @@ JamiStyle.Dialog {
                             allow: [],
                             deny: []
                         })
+    readonly property var groupPermissions: ["read-channel", "text", "text-reply", "reaction", "edit", "delete"]
     property string joiningId: ""
     property string initialAvatar: ""
     signal circleActivated(string circleId)
@@ -62,9 +63,9 @@ JamiStyle.Dialog {
         inviteInput.text = "";
         successorInput.text = "";
         customPermissions.checked = false;
+        channelPreset.currentIndex = 0;
         rule = mode === "defaults" ? circleModel.defaults : {
-                                         allow: ["read-channel", "text", "text-reply", "reaction",
-                                             "edit", "delete"],
+                                         allow: groupPermissions,
                                          deny: []
                                      };
         open();
@@ -83,6 +84,19 @@ JamiStyle.Dialog {
         };
     }
 
+    function channelAccess() {
+        switch (channelPreset.currentValue) {
+        case "group":
+            return {defaults: {allow: groupPermissions, deny: []}, roles: {}};
+        case "feed":
+            return {defaults: {allow: groupPermissions.filter(permission => permission !== "text"), deny: ["text"]}, roles: {}};
+        case "custom":
+            return {defaults: rule, roles: {}};
+        default:
+            return {};
+        }
+    }
+
     function submit() {
         let success = false;
         if (mode === "create") {
@@ -95,10 +109,7 @@ JamiStyle.Dialog {
                 success = true;
             }
         } else if (mode === "channel") {
-            const id = circleModel.createChannel(customPermissions.checked ? {
-                                                                                 defaults: rule,
-                                                                                 roles: {}
-                                                                             } : {}, nameInput.text);
+            const id = circleModel.createChannel(channelAccess(), nameInput.text);
             if (id) {
                 success = circleModel.updateProfile({description: descriptionInput.text}, id);
             }
@@ -200,14 +211,40 @@ JamiStyle.Dialog {
 
             CheckBox {
                 id: customPermissions
-                visible: root.mode === "create" || root.mode === "channel"
+                visible: root.mode === "create"
                 text: qsTr("Custom member permissions")
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                visible: root.mode === "channel"
+
+                Label {
+                    id: channelPresetLabel
+                    Layout.fillWidth: true
+                    text: qsTr("Channel permissions")
+                    color: JamiTheme.textColor
+                }
+
+                ComboBox {
+                    id: channelPreset
+                    objectName: "circleChannelPreset"
+                    Accessible.name: channelPresetLabel.text
+                    textRole: "label"
+                    valueRole: "id"
+                    model: [
+                        {id: "inherit", label: qsTr("Inherit from circle")},
+                        {id: "group", label: qsTr("Group")},
+                        {id: "feed", label: qsTr("Feed")},
+                        {id: "custom", label: qsTr("Custom")}
+                    ]
+                }
             }
 
             ColumnLayout {
                 Layout.fillWidth: true
-                visible: root.mode === "defaults" || (customPermissions.visible
-                                                      && customPermissions.checked)
+                visible: root.mode === "defaults" || (root.mode === "create" && customPermissions.checked)
+                         || (root.mode === "channel" && channelPreset.currentValue === "custom")
                 spacing: 6
                 Repeater {
                     model: root.circleModel ? root.circleModel.permissionOptions() : []
@@ -221,6 +258,7 @@ JamiStyle.Dialog {
                             color: JamiTheme.textColor
                         }
                         ComboBox {
+                            objectName: "circlePermissionChoice_" + modelData.id
                             Layout.preferredWidth: 130
                             model: [qsTr("Not granted"), qsTr("Allow"), qsTr("Deny")]
                             currentIndex: (root.rule.deny || []).includes(modelData.id) ? 2 : (
@@ -229,7 +267,7 @@ JamiStyle.Dialog {
                                                                                               modelData.id)
                                                                                           ? 1 : 0
                             Accessible.name: modelData.label
-                            onActivated: root.setPermission(modelData.id, currentIndex)
+                            onActivated: index => root.setPermission(modelData.id, index)
                         }
                     }
                 }
