@@ -20,7 +20,6 @@
 #include "utils.h"
 
 #include <QFileInfo>
-#include <QImageReader>
 
 FilesToSendListModel::FilesToSendListModel(QObject* parent)
     : QAbstractListModel(parent)
@@ -53,15 +52,18 @@ FilesToSendListModel::addToPending(QString filePath)
         return;
     }
 
-    // QImageReader will treat .gz file (Jami archive) as svgz image format
-    // so decideFormatFromContent is needed
-    QImageReader reader;
-    reader.setDecideFormatFromContent(true);
-    reader.setFileName(filePath);
-    bool isImage = reader.canRead();
+    // canRead() only checks the header; require a decodable frame so broken
+    // images fall back to plain-file handling instead of a broken preview.
+    bool isImage = Utils::isDecodableImageFile(filePath);
+    bool isAnimatedImage = isImage && Utils::isAnimatedImageFile(filePath);
 
     beginInsertRows(QModelIndex(), pendingFiles_.size(), pendingFiles_.size());
-    auto item = FilesToSend::Item(filePath, fileInfo.baseName(), fileInfo.suffix(), isImage, fileInfo.size());
+    auto item = FilesToSend::Item(filePath,
+                                  fileInfo.baseName(),
+                                  fileInfo.suffix(),
+                                  isImage,
+                                  isAnimatedImage,
+                                  fileInfo.size());
     pendingFiles_.append(item);
     endInsertRows();
 }
@@ -100,6 +102,8 @@ FilesToSendListModel::data(const QModelIndex& index, int role) const
         return QVariant(Utils::humanFileSize(item.fileSizeInByte));
     case Role::IsImage:
         return QVariant(item.isImage);
+    case Role::IsAnimatedImage:
+        return QVariant(item.isAnimatedImage);
     }
     return QVariant();
 }

@@ -27,6 +27,7 @@
 #include <QBitmap>
 #include <QErrorMessage>
 #include <QFile>
+#include <QImageReader>
 #include <QMessageBox>
 #include <QObject>
 #include <QPainter>
@@ -948,6 +949,29 @@ Utils::isImage(const QString& fileExt)
     if (fileExt == "png" || fileExt == "jpg" || fileExt == "jpeg")
         return true;
     return false;
+}
+
+bool
+Utils::isDecodableImageFile(const QString& filePath)
+{
+    // QImageReader treats .gz files (Jami archives) as svgz, so the format
+    // must be decided from content.
+    QImageReader reader(filePath);
+    reader.setDecideFormatFromContent(true);
+    return reader.canRead() && !reader.read().isNull();
+}
+
+bool
+Utils::isAnimatedImageFile(const QString& filePath)
+{
+    QImageReader reader(filePath);
+    reader.setDecideFormatFromContent(true);
+    if (!reader.canRead() || !reader.supportsAnimation() || reader.imageCount() <= 1)
+        return false;
+    // AnimatedImage restarts a finished QMovie synchronously; if the first
+    // frame can't be decoded, the movie finishes again immediately and the
+    // restart recurses until the stack overflows.
+    return !reader.read().isNull();
 }
 
 QString

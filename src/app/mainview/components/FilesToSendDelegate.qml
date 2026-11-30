@@ -55,15 +55,10 @@ Item {
                 color: JamiTheme.fileIconColor
             }
 
-            AnimatedImage {
-                id: name
+            Item {
+                id: imagePreview
 
-                anchors.fill: parent
-                cache: false
-
-                asynchronous: true
-                fillMode: Image.PreserveAspectCrop
-                source: {
+                readonly property string imageUrl: {
                     if (!IsImage)
                         return "";
 
@@ -73,6 +68,27 @@ Item {
                         return JamiQmlUtils.qmlFilePrefix + sourceUrl;
                     else
                         return "qrc" + sourceUrl;
+                }
+
+                anchors.fill: parent
+
+                // Only validated animations use AnimatedImage, as QMovie can
+                // recurse until stack overflow on undecodable images.
+                AnimatedImage {
+                    anchors.fill: parent
+                    cache: false
+                    asynchronous: true
+                    fillMode: Image.PreserveAspectCrop
+                    source: IsAnimatedImage ? imagePreview.imageUrl : ""
+                }
+
+                Image {
+                    anchors.fill: parent
+                    cache: false
+                    asynchronous: true
+                    autoTransform: true
+                    fillMode: Image.PreserveAspectCrop
+                    source: IsAnimatedImage ? "" : imagePreview.imageUrl
                 }
 
                 layer.enabled: true

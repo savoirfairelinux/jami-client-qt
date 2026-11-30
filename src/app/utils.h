@@ -109,6 +109,8 @@ QImage cropImage(const QImage& img);
 QPixmap pixmapFromSvg(const QString& svg_resource, const QSize& size);
 QImage getQRCodeImage(QString data, int margin);
 bool isImage(const QString& fileExt);
+bool isDecodableImageFile(const QString& filePath);
+bool isAnimatedImageFile(const QString& filePath);
 QString generateUid();
 
 // Misc
