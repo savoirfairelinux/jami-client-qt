@@ -33,6 +33,23 @@
       "message": "Addressed in this patchset.",
       "revId": "af5323d4e3881c502807b2699f84bb4694044761",
       "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2814a604_0a2d19b4",
+        "filename": "src/app/filestosendlistmodel.cpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 61,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-11-30T14:37:56Z",
+      "side": 1,
+      "message": "[warning] Line 61: 🟡 `isImage` is still derived from `reader.canRead()` only, while this model now also differentiates animated content. For malformed/undecodable files, `canRead()` can be true even when decoding fails, so the delegate may classify them as still images and attempt a broken preview. Use a decode-based check here as well (for example `const bool decodable \u003d reader.canRead() \u0026\u0026 !reader.read().isNull();`) and derive `isImage` from that, keeping undecodable files in the plain-file path.",
+      "revId": "af5323d4e3881c502807b2699f84bb4694044761",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
     }
   ]
 }
