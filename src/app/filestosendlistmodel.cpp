@@ -20,7 +20,6 @@
 #include "utils.h"
 
 #include <QFileInfo>
-#include <QImageReader>
 
 FilesToSendListModel::FilesToSendListModel(QObject* parent)
     : QAbstractListModel(parent)
@@ -53,12 +52,7 @@ FilesToSendListModel::addToPending(QString filePath)
         return;
     }
 
-    // QImageReader will treat .gz file (Jami archive) as svgz image format
-    // so decideFormatFromContent is needed
-    QImageReader reader;
-    reader.setDecideFormatFromContent(true);
-    reader.setFileName(filePath);
-    bool isImage = reader.canRead();
+    bool isImage = Utils::hasDecodableImage(filePath);
 
     beginInsertRows(QModelIndex(), pendingFiles_.size(), pendingFiles_.size());
     auto item = FilesToSend::Item(filePath, fileInfo.baseName(), fileInfo.suffix(), isImage, fileInfo.size());

@@ -27,6 +27,10 @@
 #include <QBitmap>
 #include <QErrorMessage>
 #include <QFile>
+#include <QFileInfo>
+#include <QHash>
+#include <QImageReader>
+#include <QMutex>
 #include <QMessageBox>
 #include <QObject>
 #include <QPainter>
@@ -555,6 +559,43 @@ Utils::halfCrop(const QImage original, bool leftSide)
     painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
     painter.drawImage(0, 0, original, 0, 0);
     return target;
+}
+
+bool
+Utils::hasDecodableImage(const QString& filePath)
+{
+    // An image whose header is recognized but whose frames can't be decoded
+    // is still valid for QMovie, which then restarts it recursively in an
+    // AnimatedImage until the stack overflows.
+    const QFileInfo fileInfo(filePath);
+    if (!fileInfo.isFile())
+        return false;
+
+    static QMutex mutex;
+    static QHash<QString, bool> results;
+    const auto key = QString("%1|%2|%3")
+                         .arg(fileInfo.absoluteFilePath())
+                         .arg(fileInfo.size())
+                         .arg(fileInfo.lastModified().toMSecsSinceEpoch());
+    {
+        QMutexLocker lock(&mutex);
+        auto it = results.constFind(key);
+        if (it != results.constEnd())
+            return *it;
+    }
+
+    // QImageReader treats .gz files (Jami archives) as svgz images unless
+    // the format is decided from the content.
+    QImageReader reader;
+    reader.setDecideFormatFromContent(true);
+    reader.setFileName(filePath);
+    const bool decodable = reader.canRead() && !reader.read().isNull();
+
+    QMutexLocker lock(&mutex);
+    if (results.size() >= 1024)
+        results.clear();
+    results.insert(key, decodable);
+    return decodable;
 }
 
 QSize

@@ -21,6 +21,7 @@
 #include "qtutils.h"
 #include "messageparser.h"
 #include "previewengine.h"
+#include "utils.h"
 #include "dbus/configurationmanager.h"
 
 #include <api/datatransfermodel.h>
@@ -934,6 +935,10 @@ MessagesAdapter::getMediaInfo(const QString& msg)
     QMimeType mime = db.mimeTypeForFile(filePath);
     QVariantMap fileInfo = isLocalImage(mime.name());
     if (fileInfo["isImage"].toBool() || fileInfo["isAnimatedImage"].toBool()) {
+        // Undecodable images are shown as regular files, since an AnimatedImage
+        // would restart them recursively and overflow the stack.
+        if (!Utils::hasDecodableImage(filePath))
+            return {};
         return fileInfo;
     }
     static const QRegularExpression vPattern("(video/)(avi|mov|webm|webp|rmvb)$",

@@ -90,6 +90,8 @@ QImage conversationAvatar(LRCInstance* instance,
                           const QString& accountId = {});
 QImage getCirclePhoto(const QImage& original, int sizePhoto);
 QImage halfCrop(const QImage original, bool leftSide);
+// Whether the file holds an image of which at least one frame can be decoded.
+bool hasDecodableImage(const QString& filePath);
 QColor getAvatarColor(const QString& canonicalUri);
 QImage tempConversationAvatar(const QSize& size, AvatarFallbackKind fallbackKind = AvatarFallbackKind::Default);
 QString getTempSwarmAvatarPath();
