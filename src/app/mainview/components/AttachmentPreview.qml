@@ -71,8 +71,8 @@ Rectangle {
 
         anchors.fill: parent
         // AnimatedImage can resize frames to the exact sourceSize, distorting them before cropping.
-        source: root.mediaInfo.isAnimatedImage || (root.thumbnailSize === 0 && root.mediaInfo.isImage)
-                ? root.fileUrl : ""
+        // Only validated animations go through it; QMovie can recurse on undecodable stills.
+        source: root.mediaInfo.isAnimatedImage ? root.fileUrl : ""
         asynchronous: true
         cache: false
         fillMode: Image.PreserveAspectCrop
@@ -85,7 +85,7 @@ Rectangle {
         source: {
             if (root.videoStills && root.mediaInfo.isVideo)
                 return "image://videothumbnail/" + encodeURIComponent(root.filePath);
-            return root.thumbnailSize > 0 && root.mediaInfo.isImage ? root.fileUrl : "";
+            return root.mediaInfo.isImage ? root.fileUrl : "";
         }
         sourceSize: root.thumbnailSize > 0 ? Qt.size(root.thumbnailSize, root.thumbnailSize) : Qt.size(-1, -1)
         autoTransform: true
