@@ -399,7 +399,10 @@ Loader {
                             anchors.right: isOutgoing ? parent.right : undefined
                             property real minSize: 192
                             property real maxSize: 256
-                            cache: false
+                            // Uncached, a GIF whose frames fail to decode (truncated or
+                            // corrupt) makes Qt restart the finished movie recursively,
+                            // overflowing the stack. Cached frames loop without re-reading.
+                            cache: true
                             fillMode: Image.PreserveAspectCrop
                             mipmap: true
                             antialiasing: true

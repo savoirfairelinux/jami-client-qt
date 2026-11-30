@@ -74,7 +74,8 @@ Rectangle {
         source: root.mediaInfo.isAnimatedImage || (root.thumbnailSize === 0 && root.mediaInfo.isImage)
                 ? root.fileUrl : ""
         asynchronous: true
-        cache: false
+        // Uncached movies with undecodable frames restart recursively and overflow the stack.
+        cache: true
         fillMode: Image.PreserveAspectCrop
     }
 

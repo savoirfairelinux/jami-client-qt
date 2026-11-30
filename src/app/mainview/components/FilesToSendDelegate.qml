@@ -59,7 +59,8 @@ Item {
                 id: name
 
                 anchors.fill: parent
-                cache: false
+                // Uncached movies with undecodable frames restart recursively and overflow the stack.
+                cache: true
 
                 asynchronous: true
                 fillMode: Image.PreserveAspectCrop
