@@ -41,7 +41,7 @@ ListView {
     delegate: TextMessageDelegate {}
 
     TestCase {
-        name: "Link preview images are cached"
+        name: "Link preview images"
         when: windowShown
 
         function cleanup() {
@@ -91,6 +91,12 @@ ListView {
             return image
         }
 
+        function probeOf(image) {
+            const probe = findChild(image, "linkPreviewImageProbe")
+            verify(probe !== null, "The link preview image has a probe")
+            return probe
+        }
+
         // Remote images are read from sequential network devices that QMovie
         // cannot rewind, so their frames must be cached to loop safely.
         function test_remoteImageLinkIsCached() {
@@ -112,8 +118,35 @@ ListView {
                 image: "https://jami.invalid/preview.gif",
                 domain: "jami.invalid"
             })
-            compare(image.source.toString(), "https://jami.invalid/preview.gif")
+            compare(probeOf(image).source.toString(), "https://jami.invalid/preview.gif")
             verify(image.cache)
+        }
+
+        function test_decodableImageIsAnimated() {
+            const url = "qrc:/src/resources/gif_test.gif"
+            const image = addMessageWithPreview({
+                url: url,
+                title: "",
+                description: "",
+                image: null,
+                domain: ""
+            })
+            tryCompare(image, "status", Image.Ready, 5000)
+            compare(image.source.toString(), url)
+        }
+
+        // QMovie restarts a movie without any decodable frame recursively,
+        // which overflows the stack.
+        function test_imageWithoutDecodableFrameIsNotAnimated() {
+            const image = addMessageWithPreview({
+                url: "qrc:/src/resources/gif_frameless_test.gif",
+                title: "",
+                description: "",
+                image: null,
+                domain: ""
+            })
+            tryCompare(probeOf(image), "status", Image.Error, 5000)
+            compare(image.source.toString(), "")
         }
     }
 }

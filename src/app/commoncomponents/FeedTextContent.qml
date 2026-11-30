@@ -118,6 +118,8 @@ ColumnLayout {
                 spacing: 4
 
                 AnimatedImage {
+                    id: previewImage
+
                     readonly property bool hasImage: root.linkPreviewInfo.image !== null
 
                     Layout.fillWidth: true
@@ -127,7 +129,20 @@ ColumnLayout {
                     cache: true
                     asynchronous: true
                     fillMode: Image.PreserveAspectCrop
-                    source: preview.isRemoteImage ? root.linkPreviewInfo.url : (hasImage ? root.linkPreviewInfo.image : "")
+                    source: probe.status === Image.Ready ? probe.source : ""
+
+                    Image {
+                        id: probe
+
+                        // QMovie restarts a movie without any decodable frame
+                        // recursively and overflows the stack, so the first
+                        // frame must decode before the image is animated.
+                        visible: false
+                        asynchronous: true
+                        cache: false
+                        sourceSize: Qt.size(1, 1)
+                        source: preview.isRemoteImage ? root.linkPreviewInfo.url : (previewImage.hasImage ? root.linkPreviewInfo.image : "")
+                    }
                 }
 
                 Label {

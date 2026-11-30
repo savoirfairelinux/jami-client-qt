@@ -197,7 +197,7 @@ SBSMessageBase {
                     // Qt 6.12 then restarts the finished movie recursively and
                     // overflows the stack. Cached frames loop without rewinding.
                     cache: true
-                    source: isRemoteImage ? LinkPreviewInfo.url : (hasImage ? LinkPreviewInfo.image : "")
+                    source: probe.status === Image.Ready ? probe.source : ""
 
                     fillMode: Image.PreserveAspectCrop
                     mipmap: true
@@ -213,6 +213,19 @@ SBSMessageBase {
                         color: JamiTheme.previewImageBackgroundColor
                         z: -1
                         anchors.fill: parent
+                    }
+                    Image {
+                        id: probe
+                        objectName: "linkPreviewImageProbe"
+
+                        // QMovie restarts a movie without any decodable frame
+                        // recursively and overflows the stack, so the first
+                        // frame must decode before the image is animated.
+                        visible: false
+                        asynchronous: true
+                        cache: false
+                        sourceSize: Qt.size(1, 1)
+                        source: isRemoteImage ? LinkPreviewInfo.url : (img.hasImage ? LinkPreviewInfo.image : "")
                     }
                     layer.enabled: isRemoteImage
                     layer.effect: OpacityMask {

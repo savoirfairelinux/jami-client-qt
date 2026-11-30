@@ -21,6 +21,7 @@
         <file>src/tst_SettingsSidePanel.qml</file>
         <file>src/tst_WelcomePage.qml</file>
         <file>src/resources/gif_test.gif</file>
+        <file>src/resources/gif_frameless_test.gif</file>
         <file>src/resources/gz_test.gz</file>
         <file>src/resources/png_test.png</file>
         <file>src/TestWrapper.qml</file>
