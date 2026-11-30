@@ -19,6 +19,7 @@
 
 #include "appsettingsmanager.h"
 #include "qtutils.h"
+#include "utils.h"
 #include "messageparser.h"
 #include "previewengine.h"
 #include "dbus/configurationmanager.h"
@@ -933,6 +934,13 @@ MessagesAdapter::getMediaInfo(const QString& msg)
     QMimeDatabase db;
     QMimeType mime = db.mimeTypeForFile(filePath);
     QVariantMap fileInfo = isLocalImage(mime.name());
+    if (fileInfo["isAnimatedImage"].toBool() && !Utils::isAnimatedImageFile(filePath)) {
+        // Single-frame or undecodable GIFs must not reach AnimatedImage;
+        // only report a still image if a frame can actually be decoded.
+        QImageReader reader(filePath);
+        reader.setDecideFormatFromContent(true);
+        fileInfo = QVariantMap {{"isImage", reader.canRead() && !reader.read().isNull()}};
+    }
     if (fileInfo["isImage"].toBool() || fileInfo["isAnimatedImage"].toBool()) {
         return fileInfo;
     }

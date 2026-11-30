@@ -25,7 +25,8 @@
     X(FilePath) \
     X(FileSize) \
     X(FileExtension) \
-    X(IsImage)
+    X(IsImage) \
+    X(IsAnimatedImage)
 
 namespace FilesToSend {
 Q_NAMESPACE
@@ -39,11 +40,17 @@ Q_ENUM_NS(Role)
 
 struct Item
 {
-    Item(QString filePath, QString fileName, QString fileExtension, bool isImage, qint64 fileSizeInByte)
+    Item(QString filePath,
+         QString fileName,
+         QString fileExtension,
+         bool isImage,
+         bool isAnimatedImage,
+         qint64 fileSizeInByte)
         : filePath(filePath)
         , fileName(fileName)
         , fileExtension(fileExtension)
         , isImage(isImage)
+        , isAnimatedImage(isAnimatedImage)
         , fileSizeInByte(fileSizeInByte)
     {}
 
@@ -51,6 +58,7 @@ struct Item
     QString fileName;
     QString fileExtension;
     bool isImage;
+    bool isAnimatedImage;
     qint64 fileSizeInByte;
 };
 } // namespace FilesToSend
