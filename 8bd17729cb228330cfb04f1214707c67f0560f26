@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cc92779d_126b2620",
+        "filename": "src/app/mainview/components/AttachmentPreview.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 88,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-11-30T14:34:47Z",
+      "side": 1,
+      "message": "[warning] Line 88: 🟡 `Image.source` now uses only `root.mediaInfo.isImage`, so animated files can be loaded by both `AnimatedImage` and `Image` unless `isImage` is guaranteed false for animations. Make the condition explicit (`root.mediaInfo.isImage \u0026\u0026 !root.mediaInfo.isAnimatedImage`) to avoid static-frame overlays and future regressions if media flags change.",
+      "revId": "8bd17729cb228330cfb04f1214707c67f0560f26",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f176da7d_82d1cf1b",
+        "filename": "src/app/messagesadapter.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 938,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-11-30T14:34:47Z",
+      "side": 1,
+      "message": "[warning] Line 938: 🟡 In the fallback path, `isImage` is derived from `reader.canRead()`, which validates format readability but not first-frame decodability. To match the crash-avoidance intent, classify still-image fallback using an actual decode attempt (e.g., `!reader.read().isNull()`) so malformed/undecodable files become plain files instead of broken image previews.",
+      "revId": "8bd17729cb228330cfb04f1214707c67f0560f26",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
