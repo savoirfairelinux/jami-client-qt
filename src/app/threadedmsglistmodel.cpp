@@ -92,7 +92,13 @@ ThreadedMsgListModel::filterAcceptsRow(int sourceRow, const QModelIndex&) const
 {
     const auto id = idAt(sourceRow);
     const auto root = threadRootOf(id);
-    return threadId_.isEmpty() ? root.isEmpty() || root == id : root == threadId_;
+    if (!threadId_.isEmpty())
+        return root == threadId_;
+    if (root.isEmpty())
+        return true;
+    // A root that is itself a reply is a fallback root: its parent is not loaded.
+    const auto isOrphan = !sourceModel()->index(sourceRow, 0).data(MessageList::ReplyTo).toString().isEmpty();
+    return root == id && !(hideOrphanReplies_ && isOrphan);
 }
 
 QVariant
@@ -129,6 +135,23 @@ ThreadedMsgListModel::setThreadId(const QString& threadId)
     threadId_ = previousThreadId_ = threadId;
     endFilterChange(QSortFilterProxyModel::Direction::Rows);
     Q_EMIT threadIdChanged();
+}
+
+bool
+ThreadedMsgListModel::hideOrphanReplies() const
+{
+    return hideOrphanReplies_;
+}
+
+void
+ThreadedMsgListModel::setHideOrphanReplies(bool hide)
+{
+    if (hideOrphanReplies_ == hide)
+        return;
+    beginFilterChange();
+    hideOrphanReplies_ = hide;
+    endFilterChange(QSortFilterProxyModel::Direction::Rows);
+    Q_EMIT hideOrphanRepliesChanged();
 }
 
 QString

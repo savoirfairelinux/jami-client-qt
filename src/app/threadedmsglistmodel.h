@@ -24,12 +24,15 @@
 
 // Threaded projection over the displayable message list.
 // With no thread selected it shows thread roots; with one selected it shows that root and its replies.
-// A loaded, displayable reply whose parent is not loaded is its own (fallback) thread root.
+// A loaded, displayable reply whose parent is not loaded is its own (fallback) thread root,
+// shown in the root list unless hideOrphanReplies is set.
 class ThreadedMsgListModel final : public QSortFilterProxyModel
 {
     Q_OBJECT
     Q_PROPERTY(int count READ count NOTIFY countChanged)
     Q_PROPERTY(QString threadId READ threadId WRITE setThreadId NOTIFY threadIdChanged)
+    // Hides fallback roots instead, until their parent loads.
+    Q_PROPERTY(bool hideOrphanReplies READ hideOrphanReplies WRITE setHideOrphanReplies NOTIFY hideOrphanRepliesChanged)
 public:
     enum Role { ThreadRootId = lrc::api::MessageList::FilterStatus + 1, ThreadReplyCount };
     Q_ENUM(Role)
@@ -43,6 +46,8 @@ public:
 
     QString threadId() const;
     void setThreadId(const QString& threadId);
+    bool hideOrphanReplies() const;
+    void setHideOrphanReplies(bool hide);
 
     Q_INVOKABLE QString threadRootOf(const QString& id) const;
     Q_INVOKABLE int replyCountOf(const QString& rootId) const;
@@ -53,6 +58,7 @@ public:
 Q_SIGNALS:
     void countChanged();
     void threadIdChanged();
+    void hideOrphanRepliesChanged();
     // Messages changed threads, e.g. a parent loaded after its replies.
     void threadsRegrouped();
 
@@ -65,6 +71,7 @@ private:
     void merge(const QString& childId, const QString& parentId);
 
     QString threadId_;
+    bool hideOrphanReplies_ {false};
 
     // Union-find over loaded displayable messages; each set is one thread.
     mutable QHash<QString, QString> set_;   // id -> parent in the union-find forest

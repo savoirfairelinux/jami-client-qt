@@ -123,6 +123,13 @@ ListView {
         value: true
     }
 
+    // A comment is shown under its post, never on its own.
+    Binding {
+        target: MessagesAdapter.threadedMessageListModel
+        property: "hideOrphanReplies"
+        value: true
+    }
+
     Connections {
         target: CurrentConversation
 

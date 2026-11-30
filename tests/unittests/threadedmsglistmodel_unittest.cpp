@@ -146,6 +146,25 @@ TEST(ThreadedMsgListModel, ReplyWithMissingParentStaysVisibleAsRoot)
     EXPECT_EQ(f.ids(), QStringList({"x1", "x2"}));
 }
 
+TEST(ThreadedMsgListModel, HiddenOrphanRepliesAppearOnceTheirRootLoads)
+{
+    ThreadedFixture f;
+    f.threaded.setHideOrphanReplies(true);
+    f.add("other");
+    f.add("x1", "p");
+    f.add("x2", "x1");
+
+    EXPECT_EQ(f.ids(), QStringList({"other"}));
+
+    f.addOlder("p");
+    EXPECT_EQ(f.ids(), QStringList({"p", "other"}));
+    EXPECT_EQ(f.replyCount("p"), 2);
+
+    f.threaded.setHideOrphanReplies(false);
+    f.add("y", "not-loaded");
+    EXPECT_EQ(f.ids(), QStringList({"p", "other", "y"}));
+}
+
 TEST(ThreadedMsgListModel, ReplyToUndisplayableParentStaysVisibleAsRoot)
 {
     ThreadedFixture f;
