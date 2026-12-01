@@ -233,5 +233,35 @@ TestWrapper {
                 accountPendingCleanup = false;
             }
         }
+
+        TestCase {
+            name: "Import from backup failure keeps the wizard open"
+            when: windowShown
+
+            function test_importFromBackupFailure() {
+                uut.clearSignalSpy()
+
+                var importFromBackupPage = findChild(uut, "importFromBackupPage")
+                var connectBtn = findChild(importFromBackupPage, "importFromBackupPageConnectBtn")
+                var accountCount = UtilsAdapter.getAccountListSize()
+
+                WizardViewStepModel.startAccountCreationFlow(
+                            WizardViewStepModel.AccountCreationOption.ImportFromBackup)
+                importFromBackupPage.filePath = "/nonexistent/backup.jac"
+                connectBtn.clicked()
+
+                spyReportFailure.wait(10000)
+                compare(spyCloseWizardView.count, 0)
+                verify(importFromBackupPage.errorText.length > 0)
+                verify(!importFromBackupPage.spinnerTriggered)
+
+                // Let the daemon finish removing the failed account so its
+                // removal can't be taken as a failure by the next test.
+                tryVerify(function () {
+                    return UtilsAdapter.getAccountListSize() === accountCount
+                }, 10000)
+                WizardViewStepModel.previousStep()
+            }
+        }
     }
 }
