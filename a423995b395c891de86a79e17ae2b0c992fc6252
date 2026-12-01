@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "01045e26_344aa962",
+        "filename": "src/core/accountmodel.cpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 569,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-01T18:09:01Z",
+      "side": 1,
+      "message": "[warning] Line 569: 🟡 `toBeAdded` is computed before additions are applied, so duplicate IDs in `daemonIds` can be queued multiple times and trigger repeated `addToAccounts(id)` / duplicate `accountAdded` emissions. The previous single-pass logic implicitly avoided this after the first insert. Please deduplicate `daemonIds` (or `toBeAdded`) while preserving order, e.g. track a `QSet\u003cQString\u003e seen` during collection and skip already-seen IDs.",
+      "revId": "a423995b395c891de86a79e17ae2b0c992fc6252",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
