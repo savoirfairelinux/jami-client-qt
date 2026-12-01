@@ -18,6 +18,24 @@
       "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f0e94ef7_34407493",
+        "filename": "3rdparty/hunspell",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 90
+      },
+      "writtenOn": "2026-12-01T18:36:42Z",
+      "side": 1,
+      "message": "Done in PS4. The submodule pointer is back to its master commit; the symlink was a local worktree artifact.",
+      "parentUuid": "1d60c2ea_5620b9bf",
+      "revId": "be58833a1b3a341733989296cc2a2f027b82b412",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "de923692_b876880c",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-12-01T18:27:00Z",
       "side": 1,
       "message": "[error] Line 1: 🔴 This replaces the submodule with an absolute local symlink. It introduces host-specific, non-portable paths and breaks reproducible builds in CI and for other contributors. Restore the submodule gitlink (mode `160000`) instead of committing a filesystem symlink.",
+      "revId": "be58833a1b3a341733989296cc2a2f027b82b412",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d3b043f7_1c0e9ab3",
+        "filename": "3rdparty/md4c",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 90
+      },
+      "writtenOn": "2026-12-01T18:36:42Z",
+      "side": 1,
+      "message": "Done in PS4. The submodule pointer is back to its master commit; the symlink was a local worktree artifact.",
+      "parentUuid": "de923692_b876880c",
       "revId": "be58833a1b3a341733989296cc2a2f027b82b412",
       "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
     },
@@ -52,6 +88,24 @@
       "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "842ac003_4f56de99",
+        "filename": "3rdparty/tidy-html5",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 90
+      },
+      "writtenOn": "2026-12-01T18:36:42Z",
+      "side": 1,
+      "message": "Done in PS4. The submodule pointer is back to its master commit; the symlink was a local worktree artifact.",
+      "parentUuid": "1ed63f89_f157a98d",
+      "revId": "be58833a1b3a341733989296cc2a2f027b82b412",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4482d196_03351250",
@@ -69,6 +123,24 @@
       "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "82363519_8f84c7f5",
+        "filename": "3rdparty/zxing-cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 90
+      },
+      "writtenOn": "2026-12-01T18:36:42Z",
+      "side": 1,
+      "message": "Done in PS4. The submodule pointer is back to its master commit; the symlink was a local worktree artifact.",
+      "parentUuid": "4482d196_03351250",
+      "revId": "be58833a1b3a341733989296cc2a2f027b82b412",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b38e6a37_cb7b225c",
@@ -82,6 +154,24 @@
       "writtenOn": "2026-12-01T18:27:00Z",
       "side": 1,
       "message": "[error] Line 1: 🔴 The daemon submodule was replaced with an absolute local symlink (`/home/atraczyk/...`). This breaks portability and supply-chain pinning guarantees, and must not be merged. Restore the submodule entry and commit pointer.",
+      "revId": "be58833a1b3a341733989296cc2a2f027b82b412",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7a1d9584_cdc36788",
+        "filename": "daemon",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 90
+      },
+      "writtenOn": "2026-12-01T18:36:42Z",
+      "side": 1,
+      "message": "Done in PS4. The submodule pointer is back to its master commit; the symlink was a local worktree artifact.",
+      "parentUuid": "b38e6a37_cb7b225c",
       "revId": "be58833a1b3a341733989296cc2a2f027b82b412",
       "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
     },
