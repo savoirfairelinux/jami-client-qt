@@ -1,0 +1,22 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ca12c5e3_e7422afd",
+        "filename": "src/core/accountmodel.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 569,
+      "author": {
+        "id": 90
+      },
+      "writtenOn": "2026-12-01T18:25:53Z",
+      "side": 1,
+      "message": "Done. The daemon can return duplicates because getAccountList() follows the account order string, which isn\u0027t deduplicated. daemonIds.removeDuplicates() now runs before the diff, which also keeps duplicates out of accountIdList.",
+      "parentUuid": "01045e26_344aa962",
+      "revId": "be58833a1b3a341733989296cc2a2f027b82b412",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
