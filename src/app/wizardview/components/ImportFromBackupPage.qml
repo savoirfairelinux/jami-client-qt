@@ -114,6 +114,7 @@ Rectangle {
             outlinedButton: true
             text: fileImportBtnText
             toolTipText: JamiStrings.importAccountArchive
+            enabled: !root.spinnerTriggered
 
             focus: visible
 
@@ -169,6 +170,7 @@ Rectangle {
             Layout.maximumWidth: Math.min(440, root.width - JamiTheme.preferredMarginSize * 2)
 
             placeholderText: JamiStrings.enterPassword
+            enabled: !root.spinnerTriggered
 
             onModifiedTextFieldContentChanged: root.errorText = ""
         }
@@ -186,7 +188,7 @@ Rectangle {
 
             filledButton: true
             text: JamiStrings.importButton
-            enabled: !(filePath.length === 0) && errorText.length === 0
+            enabled: !(filePath.length === 0) && errorText.length === 0 && !root.spinnerTriggered
 
             onClicked: {
                 if (connectBtn.focus)
@@ -254,7 +256,7 @@ Rectangle {
         anchors.top: parent.top
         anchors.margins: 20
 
-        visible: !connectBtn.spinnerTriggered
+        visible: !root.spinnerTriggered
 
         iconSize: JamiTheme.iconButtonMedium
         iconSource: JamiResources.bidirectional_arrow_back_24dp_svg

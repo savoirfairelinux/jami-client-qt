@@ -250,6 +250,10 @@ TestWrapper {
                 importFromBackupPage.filePath = "/nonexistent/backup.jac"
                 connectBtn.clicked()
 
+                verify(importFromBackupPage.spinnerTriggered)
+                verify(!connectBtn.enabled)
+                verify(!findChild(importFromBackupPage, "importFromBackupPageBackButton").visible)
+
                 spyReportFailure.wait(10000)
                 compare(spyCloseWizardView.count, 0)
                 verify(importFromBackupPage.errorText.length > 0)
