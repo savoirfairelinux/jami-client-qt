@@ -16,6 +16,24 @@
       "message": "[warning] Line 103: 🟡 When `getCurrentContactModel()` is null, `hasBannedContacts` is left unchanged, which can preserve stale state after account removal/switch. Explicitly reset it (e.g., `set_hasBannedContacts(false)` or `0`) in the `else` path so UI state stays consistent when no current account/contact model exists.",
       "revId": "206de13f7af11ff5268a97138cdf4ed53318e14f",
       "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d3aaf189_4063e2c0",
+        "filename": "src/app/currentaccount.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 103,
+      "author": {
+        "id": 90
+      },
+      "writtenOn": "2026-12-01T17:26:18Z",
+      "side": 1,
+      "message": "Done in patchset 2: hasBannedContacts is now reset to false when there is no current contact model.",
+      "parentUuid": "83572ad4_a51acec2",
+      "revId": "206de13f7af11ff5268a97138cdf4ed53318e14f",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
     }
   ]
 }
