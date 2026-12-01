@@ -35,7 +35,7 @@ WizardViewStepModel::WizardViewStepModel(LRCInstance* lrcInstance,
         auto accountCreationOption = get_accountCreationOption();
         // JAMS/SIP/Import: close here. Jami/RendezVous: stay open on ProfileCustomization, close on nextStep.
         bool shouldClose = (accountCreationOption != AccountCreationOption::None)
-            && mainStep_ != MainSteps::ProfileCustomization;
+                           && mainStep_ != MainSteps::ProfileCustomization;
         if (shouldClose) {
             Q_EMIT closeWizardView();
             reset();
@@ -86,7 +86,8 @@ WizardViewStepModel::nextStep()
     default:
         Q_EMIT createAccountRequested(accountCreationOption_);
         if (accountCreationOption_ != AccountCreationOption::ConnectToAccountManager
-            && accountCreationOption_ != AccountCreationOption::CreateSipAccount) {
+            && accountCreationOption_ != AccountCreationOption::CreateSipAccount
+            && accountCreationOption_ != AccountCreationOption::ImportFromBackup) {
             Q_EMIT closeWizardView();
         }
         break;
