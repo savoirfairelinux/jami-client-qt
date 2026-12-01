@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "28712cf9_7c2af43a",
+        "filename": "src/core/conversationmodel_contacts.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 255,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-01T21:26:09Z",
+      "side": 1,
+      "message": "[error] Line 255: 🔴 When an existing invitation is promoted in `slotConversationAdded`, the code only clears `isRequest` and updates metadata, but does not hydrate members/permissions or trigger conversation loading when `syncing \u003d\u003d false`. If `conversationReady` is not emitted afterward (repository already ready), the conversation can remain with stale invitation-era state. After `updateSwarmInfo(conversation)`, handle the non-syncing case immediately by fetching members (`getConversationMembers`), applying `updateSwarmMembers`, and loading the conversation (or reusing the ready-path helper).",
+      "revId": "c6be7acc2da7ab331f53c45827f0d3acac86cbb3",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7be24060_074c7ec3",
+        "filename": "tests/unittests/conversationlistproxymodel_unittest.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 98,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-01T21:26:09Z",
+      "side": 1,
+      "message": "[warning] Line 98: 🟡 The new coverage only exercises the `syncing \u003d\u003d true` promotion path (inviter forced offline). Add a companion test for `syncing \u003d\u003d false` on `conversationAdded` for an existing invitation, and assert that members/state are fully refreshed (not only `isRequest`), so the ready-immediately path is protected from regressions.",
+      "revId": "c6be7acc2da7ab331f53c45827f0d3acac86cbb3",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
