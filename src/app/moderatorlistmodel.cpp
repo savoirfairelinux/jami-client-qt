@@ -39,7 +39,7 @@ int
 ModeratorListModel::rowCount(const QModelIndex& parent) const
 {
     if (!parent.isValid() && lrcInstance_) {
-        return lrcInstance_->accountModel().getDefaultModerators(lrcInstance_->getCurrentAccountInfo().id).size();
+        return lrcInstance_->accountModel().getDefaultModerators(lrcInstance_->get_currentAccountId()).size();
     }
     return 0;
 }
