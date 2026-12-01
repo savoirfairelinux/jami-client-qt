@@ -1,6 +1,91 @@
 {
   "comments": [
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "1d60c2ea_5620b9bf",
+        "filename": "3rdparty/hunspell",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-01T18:27:00Z",
+      "side": 1,
+      "message": "[error] Line 1: 🔴 This changes a git submodule entry into an absolute symlink to a local workstation path (`/home/atraczyk/...`). That path will not exist on other machines/CI, so dependency resolution becomes non-reproducible and breaks clean checkouts. Revert this to a proper gitlink (mode `160000`) pointing to the intended submodule commit.",
+      "revId": "be58833a1b3a341733989296cc2a2f027b82b412",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "de923692_b876880c",
+        "filename": "3rdparty/md4c",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-01T18:27:00Z",
+      "side": 1,
+      "message": "[error] Line 1: 🔴 This replaces the submodule with an absolute local symlink. It introduces host-specific, non-portable paths and breaks reproducible builds in CI and for other contributors. Restore the submodule gitlink (mode `160000`) instead of committing a filesystem symlink.",
+      "revId": "be58833a1b3a341733989296cc2a2f027b82b412",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1ed63f89_f157a98d",
+        "filename": "3rdparty/tidy-html5",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-01T18:27:00Z",
+      "side": 1,
+      "message": "[error] Line 1: 🔴 The file is now an absolute symlink to a developer-local directory. This is an invalid repository state for shared builds and effectively removes pinned third-party versioning. Revert to the submodule pointer commit.",
+      "revId": "be58833a1b3a341733989296cc2a2f027b82b412",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4482d196_03351250",
+        "filename": "3rdparty/zxing-cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-01T18:27:00Z",
+      "side": 1,
+      "message": "[error] Line 1: 🔴 Converting this submodule to a local absolute symlink is blocking: it cannot resolve outside the author’s machine and will fail in CI/packaging. Keep it as a submodule gitlink with a committed SHA.",
+      "revId": "be58833a1b3a341733989296cc2a2f027b82b412",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b38e6a37_cb7b225c",
+        "filename": "daemon",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-01T18:27:00Z",
+      "side": 1,
+      "message": "[error] Line 1: 🔴 The daemon submodule was replaced with an absolute local symlink (`/home/atraczyk/...`). This breaks portability and supply-chain pinning guarantees, and must not be merged. Restore the submodule entry and commit pointer.",
+      "revId": "be58833a1b3a341733989296cc2a2f027b82b412",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "ca12c5e3_e7422afd",
