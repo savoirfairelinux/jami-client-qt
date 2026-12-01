@@ -101,7 +101,8 @@ CurrentAccount::onBannedStatusChanged(const QString& contactUri, bool banned)
 {
     Q_UNUSED(contactUri)
     Q_UNUSED(banned)
-    set_hasBannedContacts(lrcInstance_->getCurrentAccountInfo().contactModel->getBannedContacts().size());
+    auto* contactModel = lrcInstance_->getCurrentContactModel();
+    set_hasBannedContacts(contactModel && !contactModel->getBannedContacts().isEmpty());
 }
 
 void
