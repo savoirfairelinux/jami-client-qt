@@ -37,15 +37,19 @@ DeviceItemListModel::DeviceItemListModel(LRCInstance* instance, QObject* parent)
 void
 DeviceItemListModel::revokeDevice(QString deviceId, QString password)
 {
-    lrcInstance_->getCurrentAccountInfo().deviceModel->revokeDevice(deviceId, password);
+    const auto accountId = lrcInstance_->get_currentAccountId();
+    if (!lrcInstance_->accountModel().hasAccount(accountId))
+        return;
+    lrcInstance_->getAccountInfo(accountId).deviceModel->revokeDevice(deviceId, password);
 }
 
 void
 DeviceItemListModel::connectAccount()
 {
-    if (lrcInstance_->get_currentAccountId().isEmpty()) {
+    const auto accountId = lrcInstance_->get_currentAccountId();
+    if (!lrcInstance_->accountModel().hasAccount(accountId)) {
         setSourceModel(nullptr);
         return;
     }
-    setSourceModel(lrcInstance_->getCurrentAccountInfo().deviceModel.get());
+    setSourceModel(lrcInstance_->getAccountInfo(accountId).deviceModel.get());
 }
