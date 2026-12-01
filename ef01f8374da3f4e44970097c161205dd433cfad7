@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "47eec3ac_8fd36505",
+        "filename": "src/core/conversationmodel_contacts.cpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 324,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-01T20:46:30Z",
+      "side": 1,
+      "message": "[error] Line 324: 🔴 `slotConversationReady` now returns immediately when `getConversationMembers()` is empty. This can leave a conversation permanently stuck in `needsSyncing` if `conversationReady` is emitted before members are populated (a race that can happen across async daemon/UI boundaries). Instead of hard-returning, keep progressing readiness (at minimum clear `needsSyncing`/refresh infos) or schedule a retry when members are still unavailable so the conversation cannot get wedged in syncing state.",
+      "revId": "ef01f8374da3f4e44970097c161205dd433cfad7",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
