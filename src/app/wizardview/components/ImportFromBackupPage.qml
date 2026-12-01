@@ -44,6 +44,7 @@ Rectangle {
 
     function errorOccurred(errorMessage) {
         errorText = errorMessage;
+        spinnerTriggered = false;
     }
 
     Connections {
@@ -168,6 +169,8 @@ Rectangle {
             Layout.maximumWidth: Math.min(440, root.width - JamiTheme.preferredMarginSize * 2)
 
             placeholderText: JamiStrings.enterPassword
+
+            onModifiedTextFieldContentChanged: root.errorText = ""
         }
 
         NewMaterialButton {
