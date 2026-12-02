@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "98e9fe76_fad27e00",
+        "filename": "src/app/currentconversation.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 132,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-02T21:54:08Z",
+      "side": 1,
+      "message": "[error] Line 132: 🔴 `members.at(0)` is now accessed without checking `members.isEmpty()`. For core dialogs that temporarily have no members (which can happen during sync/transition states), this can trigger an out-of-range access/assert and crash. Restore the emptiness guard before indexing (as in the previous logic), and keep `set_isTemporary(false)` when no member is available.",
+      "revId": "cc953087ffd7b74ff891deb2c87d4afd794722c4",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a19fb0b6_0192f75c",
+        "filename": "src/core/conversationmodel.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 523,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-02T21:54:08Z",
+      "side": 1,
+      "message": "[warning] Line 523: 🟡 In `addSwarmConversation`, `conversationUpdated`/`dataChanged` are emitted in the `syncing \u003d\u003d true` branch before `emplaceBackConversation(std::move(conversation))`. At that point `indexOf(conversation.uid)` is not valid yet, so observers can receive updates for a row that does not exist. Emit model/item update signals only after insertion (or only once from the caller after insertion).",
+      "revId": "cc953087ffd7b74ff891deb2c87d4afd794722c4",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "61ac90f9_60ac70bf",
+        "filename": "src/core/conversationmodel.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 861,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-02T21:54:08Z",
+      "side": 1,
+      "message": "[error] Line 861: 🔴 `removeConversation` now returns early when `peers` is empty **before** handling swarm removal. Syncing/request swarm conversations can legitimately have no resolved peers yet; with this change they cannot be declined/removed and become stuck in UI/state. Compute `peers` only in the non-swarm/contact-removal branch, or keep the swarm branch independent of peer availability.",
+      "revId": "cc953087ffd7b74ff891deb2c87d4afd794722c4",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
