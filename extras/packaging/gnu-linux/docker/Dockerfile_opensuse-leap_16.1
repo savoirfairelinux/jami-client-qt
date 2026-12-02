@@ -2,6 +2,10 @@ FROM opensuse/leap:16.1
 
 RUN zypper --gpg-auto-import-keys refresh
 
+# Temporary workaround for upstream repo issue
+RUN zypper --non-interactive install -y --oldpackage \
+        --from openSUSE:repo-oss curl libcurl4 '!libcurl-mini4'
+
 RUN zypper --non-interactive install -y \
         dnf \
         rpmdevtools \
