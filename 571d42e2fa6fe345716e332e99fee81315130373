@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "983fe09c_cbde9c24",
+        "filename": "extras/packaging/gnu-linux/docker/Dockerfile_opensuse-leap_16.1",
+        "patchSetId": 1
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-02T18:27:57Z",
+      "side": 1,
+      "message": "[warning] Line 5: 🟡 The workaround comment is too vague for long-term maintenance. Add a link/reference to the upstream issue and a removal condition (e.g., target repo version or bug ID) so this temporary repo override can be safely retired.",
+      "revId": "571d42e2fa6fe345716e332e99fee81315130373",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8141c6d1_44ecb1be",
+        "filename": "extras/packaging/gnu-linux/docker/Dockerfile_opensuse-leap_16.1",
+        "patchSetId": 1
+      },
+      "lineNbr": 6,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-02T18:27:57Z",
+      "side": 1,
+      "message": "[error] Line 6: 🔴 Using `--oldpackage` for `curl`/`libcurl4` without version pinning can silently downgrade to an older (potentially vulnerable) build as repository content changes. Pin explicit NEVRAs (or exact versions) and document the minimum safe version so the workaround remains deterministic and does not reintroduce known curl/libcurl CVEs.",
+      "revId": "571d42e2fa6fe345716e332e99fee81315130373",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
