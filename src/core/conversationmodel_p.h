@@ -68,6 +68,7 @@ struct ConversationModelPrivate
     QString currentFilter;
     FilterType typeFilter;
     FilterType customTypeFilter;
+    bool customFilterIncludesBanned {false};
 
     MapStringString transfIdToDbIntId;
     uint32_t mediaResearchRequestId;

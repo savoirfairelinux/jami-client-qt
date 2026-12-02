@@ -267,6 +267,67 @@ TEST(ConversationModel, ConversationAddedIgnoresMissingSwarm)
     EXPECT_FALSE(model.getConversationForUid(createdId)->get().needsSyncing);
 }
 
+TEST(ConversationModel, HidesBlockedDirectConversationWhileSyncing)
+{
+    auto& accountModel = globalEnv.lrcInstance->accountModel();
+    const auto accountId = accountModel.createNewAccount(lrc::api::profile::Type::JAMI, {});
+    auto& configuration = ConfigurationManager::instance();
+    ASSERT_FALSE(accountId.isEmpty());
+    const auto cleanup = qScopeGuard([&] {
+        accountModel.removeAccount(accountId);
+        EXPECT_TRUE(QTest::qWaitFor([&] { return !accountModel.hasAccount(accountId); }));
+    });
+    ASSERT_TRUE(QTest::qWaitFor(
+        [&] {
+            return accountModel.hasAccount(accountId)
+                   && configuration.getVolatileAccountDetails(accountId).value("Account.registrationStatus")
+                          == "REGISTERED";
+        },
+        15000));
+    const auto& account = accountModel.getAccountInfo(accountId);
+    auto& model = *account.conversationModel;
+    auto& contacts = *account.contactModel;
+    const QString peer = "1234567890123456789012345678901234567890";
+    QSignalSpy contactAdded(&contacts, &lrc::api::ContactModel::contactAdded);
+    configuration.addContact(accountId, peer);
+    ASSERT_TRUE(QTest::qWaitFor([&] { return contactAdded.count() == 1; }));
+    const auto convId = contacts.getContact(peer).conversationId;
+    ASSERT_FALSE(convId.isEmpty());
+    ASSERT_TRUE(QTest::qWaitFor([&] { return model.getConversationForUid(convId).has_value(); }));
+
+    auto& dialog = model.getConversationForUid(convId)->get();
+    ASSERT_EQ(dialog.mode, Mode::ONE_TO_ONE);
+    // Model a listed swarm whose repository hasn't been cloned on this device.
+    dialog.needsSyncing = true;
+    dialog.participants.clear();
+    ConversationListProxyModel proxy(&model);
+    ASSERT_TRUE(ids(proxy).contains(convId));
+
+    QSignalSpy bannedChanged(&contacts, &lrc::api::ContactModel::bannedStatusChanged);
+    configuration.removeContact(accountId, peer, true);
+    ASSERT_TRUE(QTest::qWaitFor([&] { return bannedChanged.count() == 1; }));
+    EXPECT_TRUE(model.dataForItem(dialog, Role::IsBanned).toBool());
+    EXPECT_FALSE(ids(proxy).contains(convId));
+    const auto inFilteredConversations = [&](bool includeBanned) {
+        const auto& conversations = model.getFilteredConversations(account.profileInfo.type, false, includeBanned);
+        return std::any_of(conversations.get().begin(), conversations.get().end(), [&](const auto& entry) {
+            return entry.get().uid == convId;
+        });
+    };
+    EXPECT_FALSE(inFilteredConversations(false));
+    EXPECT_TRUE(inFilteredConversations(true));
+    EXPECT_FALSE(inFilteredConversations(false));
+
+    proxy.setFilter(peer);
+    EXPECT_TRUE(ids(proxy).contains(convId));
+    proxy.setFilter({});
+    EXPECT_FALSE(ids(proxy).contains(convId));
+
+    configuration.addContact(accountId, peer);
+    ASSERT_TRUE(QTest::qWaitFor([&] { return bannedChanged.count() == 2; }));
+    EXPECT_TRUE(ids(proxy).contains(convId));
+}
+
 TEST(ConversationsAdapter, SelectingInvitationKeepsAllInvitationsCategory)
 {
     auto* instance = globalEnv.lrcInstance.data();

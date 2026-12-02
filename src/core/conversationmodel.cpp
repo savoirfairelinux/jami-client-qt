@@ -80,6 +80,11 @@ ConversationModel::ConversationModel(const account::Info& owner,
             this,
             &ConversationModel::slotPendingContactAccepted);
     connect(&*owner.contactModel, &ContactModel::contactRemoved, this, &ConversationModel::slotContactRemoved);
+    connect(&*owner.contactModel, &ContactModel::bannedStatusChanged, this, [this](const QString& uri) {
+        invalidateModel();
+        for (const auto row : getIndicesForContact(uri))
+            Q_EMIT dataChanged(index(row), index(row));
+    });
 
     // Messages related
     connect(&*owner.contactModel,
@@ -636,12 +641,14 @@ ConversationModel::getAllSearchResults() const
 const ConversationModel::ConversationQueueProxy&
 ConversationModel::getFilteredConversations(const FilterType& filter, bool forceUpdate, const bool includeBanned) const
 {
-    if (d_->customTypeFilter == filter && !d_->customFilteredConversations.isDirty() && !forceUpdate)
+    if (d_->customTypeFilter == filter && d_->customFilterIncludesBanned == includeBanned
+        && !d_->customFilteredConversations.isDirty() && !forceUpdate)
         return d_->customFilteredConversations;
 
     d_->customTypeFilter = filter;
+    d_->customFilterIncludesBanned = includeBanned;
     return d_->customFilteredConversations.reset(d_->conversations)
-        .filter([this, &includeBanned](const conversation::Info& entry) {
+        .filter([this, includeBanned](const conversation::Info& entry) {
             try {
                 if (entry.isLegacy()) {
                     auto& peers = peersForConversationInfo(entry);
@@ -649,9 +656,10 @@ ConversationModel::getFilteredConversations(const FilterType& filter, bool force
                         return false;
                     }
                     auto contactInfo = owner.contactModel->getContact(peers.front());
-                    // do not check blocked contacts for conversation with many participants
-                    if (!includeBanned && (contactInfo.isBanned && peers.size() == 1))
+                    if (!includeBanned && contactInfo.isBanned)
                         return false;
+                } else if (!includeBanned && dataForItem(entry, ConversationList::Role::IsBanned).toBool()) {
+                    return false;
                 }
                 switch (d_->customTypeFilter) {
                 case FilterType::JAMI:
@@ -1694,6 +1702,16 @@ const VectorString
 ConversationModel::peersForConversationInfo(const conversation::Info& conversation) const
 {
     VectorString result {};
+    if (conversation.needsSyncing && conversation.mode == conversation::Mode::ONE_TO_ONE
+        && conversation.participants.isEmpty() && !conversation.uid.isEmpty()) {
+        // The contact still links to its direct conversation before the swarm has any members.
+        const auto& contacts = owner.contactModel->getAllContacts();
+        const auto contact = std::find_if(contacts.cbegin(), contacts.cend(), [&](const auto& entry) {
+            return entry.conversationId == conversation.uid;
+        });
+        if (contact != contacts.cend())
+            return {contact.key()};
+    }
     switch (conversation.mode) {
     case conversation::Mode::NON_SWARM:
         return {conversation.participants[0].uri};

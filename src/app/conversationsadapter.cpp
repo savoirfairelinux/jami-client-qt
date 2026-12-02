@@ -555,9 +555,6 @@ ConversationsAdapter::onBannedStatusChanged(const QString& uri, bool banned)
     auto& convInfo = lrcInstance_->getConversationFromPeerUri(uri);
     if (convInfo.uid.isEmpty())
         return;
-    auto row = lrcInstance_->indexOf(convInfo.uid);
-    const auto index = lrcInstance_->getCurrentConversationModel()->index(row, 0);
-    Q_EMIT lrcInstance_->getCurrentConversationModel()->dataChanged(index, index);
     updateConversationFilterData();
     lrcInstance_->set_selectedConvUid();
 }
