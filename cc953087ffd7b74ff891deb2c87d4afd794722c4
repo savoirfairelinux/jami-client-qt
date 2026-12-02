@@ -18,6 +18,23 @@
       "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c0f89a65_7a45400f",
+        "filename": "src/app/currentconversation.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 132,
+      "author": {
+        "id": 90
+      },
+      "writtenOn": "2026-12-02T21:58:05Z",
+      "side": 1,
+      "message": "Same as the last stable release; restored by the revert. Memberless rows are filtered from the list, so this isn\u0027t reached in normal use. Hardening can be a separate change.",
+      "revId": "cc953087ffd7b74ff891deb2c87d4afd794722c4",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a19fb0b6_0192f75c",
@@ -35,6 +52,23 @@
       "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "383ee4a3_47b14223",
+        "filename": "src/core/conversationmodel.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 523,
+      "author": {
+        "id": 90
+      },
+      "writtenOn": "2026-12-02T21:58:05Z",
+      "side": 1,
+      "message": "Same as the last stable release; restored by the revert. The index is invalid at that point, so the signal is a no-op.",
+      "revId": "cc953087ffd7b74ff891deb2c87d4afd794722c4",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "61ac90f9_60ac70bf",
@@ -48,6 +82,23 @@
       "writtenOn": "2026-12-02T21:54:08Z",
       "side": 1,
       "message": "[error] Line 861: 🔴 `removeConversation` now returns early when `peers` is empty **before** handling swarm removal. Syncing/request swarm conversations can legitimately have no resolved peers yet; with this change they cannot be declined/removed and become stuck in UI/state. Compute `peers` only in the non-swarm/contact-removal branch, or keep the swarm branch independent of peer availability.",
+      "revId": "cc953087ffd7b74ff891deb2c87d4afd794722c4",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8db11a5e_cea5dd80",
+        "filename": "src/core/conversationmodel.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 861,
+      "author": {
+        "id": 90
+      },
+      "writtenOn": "2026-12-02T21:58:05Z",
+      "side": 1,
+      "message": "Same as the last stable release; restored by the revert. Out of scope here.",
       "revId": "cc953087ffd7b74ff891deb2c87d4afd794722c4",
       "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
     }
