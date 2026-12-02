@@ -394,10 +394,6 @@ public:
                 [this](const std::string& accountId, const std::string& conversationId) {
                     Q_EMIT conversationRequestDeclined(QString::fromUtf8(accountId), QString::fromUtf8(conversationId));
                 }),
-            exportable_callback<ConversationSignal::ConversationAdded>(
-                [this](const std::string& accountId, const std::string& conversationId) {
-                    Q_EMIT conversationAdded(QString::fromUtf8(accountId), QString::fromUtf8(conversationId));
-                }),
             exportable_callback<ConversationSignal::ConversationReady>(
                 [this](const std::string& accountId, const std::string& conversationId) {
                     Q_EMIT conversationReady(QString::fromUtf8(accountId), QString::fromUtf8(conversationId));
@@ -1521,7 +1517,6 @@ Q_SIGNALS: // SIGNALS
                                      const QString& conversationId,
                                      const MapStringString& metadatas);
     void conversationRequestDeclined(const QString& accountId, const QString& conversationId);
-    void conversationAdded(const QString& accountId, const QString& conversationId);
     void conversationReady(const QString& accountId, const QString& conversationId);
     void conversationRemoved(const QString& accountId, const QString& conversationId);
     void conversationMemberEvent(const QString& accountId,

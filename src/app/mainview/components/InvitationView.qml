@@ -113,8 +113,7 @@ Item {
             color: JamiTheme.textColor
             wrapMode: Text.Wrap
 
-            text: convContext.members.count === 0 ? JamiStrings.invitationViewSyncing
-                                                  : JamiStrings.invitationViewWaitingForSync.arg(convContext.title)
+            text: JamiStrings.invitationViewWaitingForSync.arg(convContext.title)
         }
 
         NewMaterialButton {

@@ -519,15 +519,6 @@ ConversationsAdapter::quickSwitcherItems() const
 }
 
 void
-ConversationsAdapter::onConversationAdded(const QString& convId)
-{
-    if (invitationsOnly_ && convId == lrcInstance_->get_selectedConvUid()) {
-        set_invitationsOnly(false);
-        convModel_->selectSourceRow(lrcInstance_->indexOf(convId));
-    }
-}
-
-void
 ConversationsAdapter::onConversationReady(const QString& convId)
 {
     auto convModel = lrcInstance_->getCurrentConversationModel();
@@ -835,7 +826,6 @@ ConversationsAdapter::connectConversationModel()
     connectObjectSignal(model, &ConversationModel::searchStatusChanged, &ConversationsAdapter::onSearchStatusChanged);
     connectObjectSignal(model, &ConversationModel::searchResultUpdated, &ConversationsAdapter::onSearchResultUpdated);
     connectObjectSignal(model, &ConversationModel::searchResultEnded, &ConversationsAdapter::onSearchResultEnded);
-    connectObjectSignal(model, &ConversationModel::conversationAdded, &ConversationsAdapter::onConversationAdded);
     connectObjectSignal(model, &ConversationModel::conversationReady, &ConversationsAdapter::onConversationReady);
 
     connectObjectSignal(lrcInstance_->getCurrentContactModel(),
