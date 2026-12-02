@@ -313,9 +313,18 @@ ConversationModel::dataForItem(const conversation::Info& item, int role) const
     case Role::UnreadMessagesCount:
         return item.unreadMessages;
     case Role::LastInteractionTimeStamp: {
-        qint32 ts = 0;
-        item.interactions->withLast(
-            [&ts](const QString&, const interaction::Info& interaction) { ts = interaction.timestamp; });
+        qint64 ts = 0;
+        bool invitationPlaceholder = false;
+        item.interactions->withLast([&](const QString& id, const interaction::Info& interaction) {
+            ts = interaction.timestamp;
+            invitationPlaceholder = id == item.uid && interaction.type == interaction::Type::INITIAL;
+        });
+        if (item.needsSyncing && (ts <= 0 || invitationPlaceholder)) {
+            if (const auto createdMs = item.infos.value("createdMs").toLongLong(); createdMs > 0)
+                return createdMs / 1000;
+            if (const auto created = item.infos.value("created").toLongLong(); created > 0)
+                return created;
+        }
         return ts;
     }
     case Role::LastInteraction: {

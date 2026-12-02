@@ -203,6 +203,12 @@ TEST(ConversationModel, ConversationAddedPromotesInvitationBeforeRepositoryIsRea
     EXPECT_TRUE(conversation.needsSyncing);
     EXPECT_EQ(conversation.mode, Mode::FEED);
     EXPECT_EQ(conversation.infos.value("syncing"), "true");
+    const auto createdMs = conversation.infos.value("createdMs").toLongLong();
+    const auto timestampFor = [&](const auto& item) {
+        return model.dataForItem(item, Role::LastInteractionTimeStamp).toLongLong();
+    };
+    EXPECT_GT(createdMs, 0);
+    EXPECT_EQ(timestampFor(conversation), createdMs / 1000);
     EXPECT_EQ(model.title(convId), title);
     EXPECT_EQ(model.peersForConversation(convId), VectorString {inviter});
     EXPECT_TRUE(ids(proxy).contains(convId));
@@ -223,9 +229,17 @@ TEST(ConversationModel, ConversationAddedPromotesInvitationBeforeRepositoryIsRea
     EXPECT_EQ(listed->get().mode, Mode::FEED);
     EXPECT_TRUE(listed->get().needsSyncing);
     EXPECT_TRUE(listed->get().participants.isEmpty());
+    EXPECT_TRUE(listed->get().interactions->empty());
+    EXPECT_EQ(timestampFor(listed->get()), createdMs / 1000);
     EXPECT_EQ(model.title(convId), title);
     EXPECT_TRUE(ids(proxy).contains(convId));
     EXPECT_EQ(newConversationSpy.count(), 1);
+
+    lrc::api::interaction::Info msg;
+    msg.type = lrc::api::interaction::Type::TEXT;
+    msg.timestamp = createdMs / 1000 - 1;
+    ASSERT_TRUE(listed->get().interactions->append("real-message", msg));
+    EXPECT_EQ(timestampFor(listed->get()), msg.timestamp);
 }
 
 TEST(ConversationModel, ConversationAddedIgnoresMissingSwarm)

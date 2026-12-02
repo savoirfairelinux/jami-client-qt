@@ -474,16 +474,6 @@ ConversationModel::addSwarmConversation(const QString& convId)
     if (!updateSwarmInfo(conversation))
         return false;
     if (conversation.needsSyncing) {
-        if (conversation.infos.contains("created")) {
-            MapStringString messageMap = {
-                {"type", "initial"},
-                {"mode", QString::number(static_cast<int>(conversation.mode))},
-                {"timestamp", conversation.infos.value("created")},
-                {"linearizedParent", ""},
-            };
-            auto msg = interaction::Info(messageMap, owner.profileInfo.uri);
-            conversation.interactions->append(convId, msg);
-        }
         emplaceBackConversation(std::move(conversation));
         return true;
     }
