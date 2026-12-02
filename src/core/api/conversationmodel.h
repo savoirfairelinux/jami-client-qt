@@ -753,6 +753,8 @@ private Q_SLOTS:
                                             const MapStringString& preferences);
 
 private:
+    friend class ConversationModel_SortsParticipantlessConversations_Test;
+
     using FilterPredicate = std::function<bool(const conversation::Info& convInfo)>;
 
     // Private helpers implemented in conversationmodel.cpp

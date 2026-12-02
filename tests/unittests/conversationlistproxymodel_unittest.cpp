@@ -95,6 +95,50 @@ ids(const ConversationListProxyModel& proxy)
 }
 } // namespace
 
+namespace lrc::api {
+TEST(ConversationModel, SortsParticipantlessConversations)
+{
+    auto& accountModel = globalEnv.lrcInstance->accountModel();
+    const auto accountId = accountModel.createNewAccount(profile::Type::SIP, {});
+    ASSERT_FALSE(accountId.isEmpty());
+    const auto cleanup = qScopeGuard([&] {
+        accountModel.removeAccount(accountId);
+        EXPECT_TRUE(QTest::qWaitFor([&] { return !accountModel.hasAccount(accountId); }));
+    });
+    ASSERT_TRUE(QTest::qWaitFor([&] { return accountModel.hasAccount(accountId); }));
+    const auto& account = accountModel.getAccountInfo(accountId);
+    auto& model = *account.conversationModel;
+
+    ConversationModel::ConversationQueue rows;
+    auto& older = rows.emplace_back("older", &account);
+    auto& first = rows.emplace_back("syncing-first", &account);
+    auto& newer = rows.emplace_back("newer", &account);
+    auto& second = rows.emplace_back("syncing-second", &account);
+    for (auto& row : rows)
+        row.mode = Mode::FEED;
+    first.needsSyncing = second.needsSyncing = true;
+    older.participants = newer.participants = {{"peer", member::Role::MEMBER}};
+    interaction::Info message;
+    message.type = interaction::Type::TEXT;
+    message.timestamp = 100;
+    ASSERT_TRUE(older.interactions->append("old-message", message));
+    message.timestamp = 200;
+    ASSERT_TRUE(newer.interactions->append("new-message", message));
+
+    ASSERT_FALSE(model.sortConversation(first, first));
+    ASSERT_FALSE(model.sortConversation(first, second));
+    ASSERT_FALSE(model.sortConversation(second, first));
+
+    ConversationModel::ConversationQueueProxy sorted;
+    sorted.bindSortCallback(&model, &ConversationModel::sortConversation);
+    sorted.reset(rows).sort();
+    EXPECT_TRUE(sorted.at(0).needsSyncing);
+    EXPECT_TRUE(sorted.at(1).needsSyncing);
+    EXPECT_EQ(sorted.at(2).uid, newer.uid);
+    EXPECT_EQ(sorted.at(3).uid, older.uid);
+}
+} // namespace lrc::api
+
 TEST(ConversationModel, ConversationAddedPromotesInvitationBeforeRepositoryIsReady)
 {
     auto* instance = globalEnv.lrcInstance.data();

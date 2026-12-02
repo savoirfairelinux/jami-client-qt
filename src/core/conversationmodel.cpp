@@ -1807,11 +1807,10 @@ ConversationModel::filterConversation(const conversation::Info& entry)
 bool
 ConversationModel::sortConversation(const conversation::Info& convA, const conversation::Info& convB)
 {
-    // A or B is a temporary contact
-    if (convA.participants.isEmpty())
-        return true;
-    if (convB.participants.isEmpty())
-        return false;
+    const bool noParticipantsA = convA.participants.isEmpty();
+    const bool noParticipantsB = convB.participants.isEmpty();
+    if (noParticipantsA || noParticipantsB)
+        return noParticipantsA && !noParticipantsB;
 
     if (convA.uid == convB.uid)
         return false;
