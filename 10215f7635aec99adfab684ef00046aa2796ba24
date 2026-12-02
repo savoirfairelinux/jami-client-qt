@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "08e6ee08_e0503be6",
+        "filename": "daemon",
+        "patchSetId": 1
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-02T15:17:43Z",
+      "side": 1,
+      "message": "[warning] Line 1: 🟡 This submodule pointer bump is opaque on its own. Please include the daemon commit range and a short changelog (or link to the corresponding daemon review/release notes) in the commit message so security/perf regressions can be audited and bisected from this change.",
+      "revId": "10215f7635aec99adfab684ef00046aa2796ba24",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
