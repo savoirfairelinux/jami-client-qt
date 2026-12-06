@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5666f1a8_534eb10e",
+        "filename": "src/app/mainview/components/SidePanel.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-06T17:30:57Z",
+      "side": 1,
+      "message": "[warning] Line 36: 🟡 In Lists mode, typing in the search bar forces `browsingLists` to false, which hides the list-name view; at the same time, the proxy requires a non-empty `contactList` to match `Lists`, so the conversation pane becomes empty when no list is selected. This creates a dead-end UI state. Keep list browsing visible while no list is selected (even when searching), or change the filtering path so search has meaningful results (e.g., filter list names or temporarily switch to a category that can match conversations).",
+      "revId": "bd0a3d3d44a02575b3568e2427e199f7ee3579c1",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "320f9b86_216effbf",
+        "filename": "src/app/mainview/components/SidePanelTabBar.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 170,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-06T17:30:57Z",
+      "side": 1,
+      "message": "[warning] Line 170: 🟡 The category-scroll chevron is always shown, even when all category buttons fit and there is no horizontal overflow. That exposes a control that does nothing and can mislead users. Make the button conditional on `categoryStrip.contentWidth \u003e categoryStrip.width` (or disable it when no overflow).",
+      "revId": "bd0a3d3d44a02575b3568e2427e199f7ee3579c1",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
