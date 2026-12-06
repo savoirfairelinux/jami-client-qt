@@ -18,6 +18,24 @@
       "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "51eb2d0b_1ebbc764",
+        "filename": "src/app/mainview/components/SidePanel.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1109
+      },
+      "writtenOn": "2026-12-06T17:49:14Z",
+      "side": 1,
+      "message": "Typing in Lists runs global search even when no list is selected, so it doesn’t create a dead end.",
+      "parentUuid": "5666f1a8_534eb10e",
+      "revId": "bd0a3d3d44a02575b3568e2427e199f7ee3579c1",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "320f9b86_216effbf",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-12-06T17:30:57Z",
       "side": 1,
       "message": "[warning] Line 170: 🟡 The category-scroll chevron is always shown, even when all category buttons fit and there is no horizontal overflow. That exposes a control that does nothing and can mislead users. Make the button conditional on `categoryStrip.contentWidth \u003e categoryStrip.width` (or disable it when no overflow).",
+      "revId": "bd0a3d3d44a02575b3568e2427e199f7ee3579c1",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ffa86fc7_2836c500",
+        "filename": "src/app/mainview/components/SidePanelTabBar.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 170,
+      "author": {
+        "id": 1109
+      },
+      "writtenOn": "2026-12-06T17:49:14Z",
+      "side": 1,
+      "message": "The bar shows four of the five tabs at a time, so the chevron is always needed.",
+      "parentUuid": "320f9b86_216effbf",
       "revId": "bd0a3d3d44a02575b3568e2427e199f7ee3579c1",
       "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
     }
