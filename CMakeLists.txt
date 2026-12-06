@@ -1175,6 +1175,14 @@ if(MSVC)
     PROPERTIES
     WIN32_EXECUTABLE TRUE)
 
+  # Reserve an 8 MiB stack (the MSVC default is 1 MiB) for the main thread
+  # and every thread created with the default size (Qt render thread, daemon
+  # threads). GPU drivers (e.g. NVIDIA's D3D11 user-mode driver) use deep
+  # call stacks and throw/unwind C++ exceptions internally; with only 1 MiB
+  # the unwinding itself overflows the stack (STATUS_STACK_OVERFLOW in
+  # __FrameHandler4::UnwindNestedFrames). This matches the Linux default.
+  target_link_options(${PROJECT_NAME} PRIVATE "/STACK:8388608")
+
   list(APPEND CLIENT_LIBS
     ${LIBJAMI_LIB}
     ${GNUTLS_LIB}
