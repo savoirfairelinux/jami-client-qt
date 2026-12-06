@@ -56,7 +56,11 @@ ConversationListProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex& s
     const auto isRequest = index.data(Role::IsRequest).toBool();
     const auto mode = static_cast<conversation::Mode>(index.data(Role::Mode).toInt());
     const bool isSearching = !rx.pattern().isEmpty();
-    const bool matchesCategory = category_ == All || categoryForMode(mode) == category_;
+    const auto modeCategory = categoryForMode(mode);
+    const bool matchesList = category_ == Lists && !contactList_.isEmpty() && modeCategory == OneToOne
+                             && !isRequest && !index.data(Role::IsBanned).toBool()
+                             && index.data(Role::ContactTags).toStringList().contains(contactList_);
+    const bool matchesCategory = category_ == All || modeCategory == category_ || matchesList;
     const bool matchesRequestFilter = category_ == Feeds || isRequest == invitationsOnly_;
     const bool feedInvitationExcludedFromAll = category_ == All && isRequest && mode == conversation::Mode::FEED;
     const bool categoryMatch = isSearching
@@ -142,6 +146,15 @@ ConversationListProxyModel::setInvitationsOnly(bool invitationsOnly)
 {
     beginFilterChange();
     invitationsOnly_ = invitationsOnly;
+    endFilterChange();
+    updateSelection();
+}
+
+void
+ConversationListProxyModel::setContactList(const QString& name)
+{
+    beginFilterChange();
+    contactList_ = name;
     endFilterChange();
     updateSelection();
 }

@@ -31,7 +31,7 @@ class ConversationListProxyModel final : public SelectableListProxyModel
     Q_OBJECT
 
 public:
-    enum Category { All, OneToOne, Groups, Feeds };
+    enum Category { All, OneToOne, Groups, Feeds, Lists };
     Q_ENUM(Category)
 
     explicit ConversationListProxyModel(QAbstractListModel* model, QObject* parent = nullptr);
@@ -41,6 +41,7 @@ public:
     static Category categoryForMode(conversation::Mode mode);
     Q_INVOKABLE void setFilter(const QString& filterString);
     void setCategory(Category category);
+    void setContactList(const QString& name);
     void setInvitationsOnly(bool invitationsOnly);
     Q_INVOKABLE void ignoreFiltering(const QStringList& highlighted)
     {
@@ -49,6 +50,7 @@ public:
 
 private:
     Category category_ {All};
+    QString contactList_;
     bool invitationsOnly_ {false};
     QStringList ignored_ {};
 };

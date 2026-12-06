@@ -32,6 +32,7 @@ struct Row
     bool request = false;
     int timestamp = 100;
     bool banned = false;
+    QStringList tags;
 };
 
 class ConversationRows : public QAbstractListModel
@@ -71,6 +72,8 @@ public:
             return row.timestamp;
         case Role::IsBanned:
             return row.banned;
+        case Role::ContactTags:
+            return row.tags;
         default:
             return {};
         }
@@ -169,6 +172,29 @@ TEST(ConversationListProxyModel, ModesMapToCategories)
     proxy.setInvitationsOnly(false);
     proxy.setCategory(ConversationListProxyModel::Groups);
     EXPECT_EQ(ids(proxy), (QStringList {"group", "admin-group", "public-group"}));
+}
+
+TEST(ConversationListProxyModel, ListsShowOnlyActiveMemberConversations)
+{
+    ConversationRows source;
+    source.rows[0].tags = {"Family"};
+    source.rows[2].tags = {"Family"};
+    source.rows[4].tags = {"Family"};
+    source.rows.append({"blocked", Mode::ONE_TO_ONE, false, 700, true, {"Family"}});
+    ConversationListProxyModel proxy(&source);
+    proxy.setCategory(ConversationListProxyModel::Lists);
+    EXPECT_TRUE(ids(proxy).isEmpty());
+
+    proxy.setContactList("Family");
+    EXPECT_EQ(ids(proxy), (QStringList {"dialog"}));
+    source.rows[1].tags = {"Family"};
+    source.changed(1);
+    EXPECT_EQ(ids(proxy), (QStringList {"dialog", "legacy"}));
+
+    proxy.setFilter("feed");
+    EXPECT_EQ(ids(proxy), (QStringList {"feed", "feed-invite"}));
+    proxy.setFilter({});
+    EXPECT_EQ(ids(proxy), (QStringList {"dialog", "legacy"}));
 }
 
 TEST(ConversationListProxyModel, FeedsKeepMembershipSectionsAndSearchRemainsGlobal)
