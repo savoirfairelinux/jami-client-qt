@@ -33,7 +33,11 @@ ColumnLayout {
     function selectCategory(category) {
         ConversationsAdapter.category = category;
         ConversationsAdapter.invitationsOnly = false;
+        if (category === ConversationListProxyModel.Lists)
+            ConversationsAdapter.contactList = "";
     }
+
+    readonly property bool showingLists: ConversationsAdapter.category === ConversationListProxyModel.Lists
 
     readonly property var categories: [
         {name: "all", label: JamiStrings.conversations,
@@ -43,62 +47,124 @@ ColumnLayout {
         {name: "groups", label: JamiStrings.groupConversations,
             icon: JamiResources.groups_24dp_svg, selectedIcon: JamiResources.groups_filled_24dp_svg},
         {name: "feeds", label: JamiStrings.feeds,
-            icon: JamiResources.feed_24dp_svg, selectedIcon: JamiResources.feed_24dp_svg}
+            icon: JamiResources.feed_24dp_svg, selectedIcon: JamiResources.feed_24dp_svg},
+        {name: "lists", label: JamiStrings.lists,
+            icon: JamiResources.bidirectional_bullet_point_black_24dp_svg,
+            selectedIcon: JamiResources.bidirectional_bullet_point_black_24dp_svg}
     ]
 
     RowLayout {
         Layout.fillWidth: true
         spacing: 4
 
-        Repeater {
-            model: root.categories
+        Flickable {
+            id: categoryStrip
 
-            delegate: NewIconButton {
-                id: categoryButton
+            Layout.fillWidth: true
+            Layout.preferredHeight: categoryButtons.implicitHeight
+            clip: true
+            contentWidth: categoryButtons.implicitWidth
+            contentHeight: height
+            flickableDirection: Flickable.HorizontalFlick
+            boundsBehavior: Flickable.StopAtBounds
 
-                required property var modelData
-                required property int index
-                readonly property int badgeCount: ConversationsAdapter.categoryBadgeCounts[index] || 0
+            function reveal(button) {
+                if (button.x < contentX)
+                    contentX = button.x;
+                else if (button.x + button.width > contentX + width)
+                    contentX = Math.max(0, button.x + button.width - width);
+            }
 
-                objectName: modelData.name + "CategoryButton"
+            WheelHandler {
+                acceptedDevices: PointerDevice.Mouse
+                onWheel: function (event) {
+                    const delta = event.angleDelta.x || event.angleDelta.y;
+                    categoryStrip.contentX = Math.max(0, Math.min(categoryStrip.contentWidth - categoryStrip.width,
+                                                                  categoryStrip.contentX - delta));
+                }
+            }
 
-                Layout.fillWidth: true
+            Row {
+                id: categoryButtons
+                spacing: 4
 
-                iconSize: JamiTheme.iconButtonMedium
-                iconSource: checked ? modelData.selectedIcon : modelData.icon
-                iconColor: JamiTheme.buttonTintedBlue
-                backgroundColor: Qt.rgba(iconColor.r, iconColor.g, iconColor.b, pressed ? 0.24 : 0.12)
-                Behavior on backgroundColor {
-                    ColorAnimation {
-                        duration: JamiTheme.shortFadeDuration
+                Repeater {
+                    id: categoryRepeater
+                    model: root.categories
+
+                    delegate: NewIconButton {
+                        id: categoryButton
+
+                        required property var modelData
+                        required property int index
+                        readonly property int badgeCount: ConversationsAdapter.categoryBadgeCounts[index] || 0
+
+                        objectName: modelData.name + "CategoryButton"
+
+                        width: Math.max(0, (categoryStrip.width - 3 * categoryButtons.spacing) / 4)
+
+                        iconSize: JamiTheme.iconButtonMedium
+                        iconSource: checked ? modelData.selectedIcon : modelData.icon
+                        iconColor: JamiTheme.buttonTintedBlue
+                        backgroundColor: Qt.rgba(iconColor.r, iconColor.g, iconColor.b, pressed ? 0.24 : 0.12)
+                        Behavior on backgroundColor {
+                            ColorAnimation {
+                                duration: JamiTheme.shortFadeDuration
+                            }
+                        }
+
+                        toolTipText: modelData.label
+
+                        checkable: true
+                        autoExclusive: true
+                        checked: ConversationsAdapter.category === index
+                        onClicked: root.selectCategory(index)
+                        onActiveFocusChanged: if (activeFocus) categoryStrip.reveal(categoryButton)
+
+                        BadgeNotifier {
+                            objectName: categoryButton.modelData.name + "CategoryBadge"
+
+                            anchors.top: parent.top
+                            anchors.right: parent.right
+
+                            size: 20
+                            count: categoryButton.badgeCount
+                            badgeColor: JamiTheme.notificationRed
+                            badgeTextColor: JamiTheme.whiteColor
+                            font.weight: Font.Normal
+                        }
+
+                        Accessible.role: Accessible.RadioButton
+                        Accessible.checkable: true
+                        Accessible.checked: checked
+                        Accessible.description: JamiStrings.unreadItemsCount.arg(badgeCount)
                     }
                 }
-
-                toolTipText: modelData.label
-
-                checkable: true
-                autoExclusive: true
-                checked: ConversationsAdapter.category === index
-                onClicked: root.selectCategory(index)
-
-                BadgeNotifier {
-                    objectName: categoryButton.modelData.name + "CategoryBadge"
-
-                    anchors.top: parent.top
-                    anchors.right: parent.right
-
-                    size: 20
-                    count: categoryButton.badgeCount
-                    badgeColor: JamiTheme.notificationRed
-                    badgeTextColor: JamiTheme.whiteColor
-                    font.weight: Font.Normal
-                }
-
-                Accessible.role: Accessible.RadioButton
-                Accessible.checkable: true
-                Accessible.checked: checked
-                Accessible.description: JamiStrings.unreadItemsCount.arg(badgeCount)
             }
+
+            function revealSelected() {
+                const button = categoryRepeater.itemAt(ConversationsAdapter.category);
+                if (button)
+                    reveal(button);
+            }
+
+            onWidthChanged: Qt.callLater(revealSelected)
+
+            Connections {
+                target: ConversationsAdapter
+                function onCategoryChanged() {
+                    Qt.callLater(categoryStrip.revealSelected);
+                }
+            }
+        }
+
+        NewIconButton {
+            iconSize: JamiTheme.iconButtonSmall
+            iconSource: categoryStrip.atXEnd ? JamiResources.bidirectional_chevron_left_black_24dp_svg :
+                                               JamiResources.bidirectional_chevron_right_black_24dp_svg
+            toolTipText: categoryStrip.atXEnd ? JamiStrings.previousConversationCategories :
+                                                JamiStrings.moreConversationCategories
+            onClicked: categoryStrip.contentX = categoryStrip.atXEnd ? 0 : Math.max(0, categoryStrip.contentWidth - categoryStrip.width)
         }
     }
 
@@ -113,8 +179,13 @@ ColumnLayout {
             objectName: "invitationsBackButton"
 
             Layout.alignment: Qt.AlignVCenter
-            visible: ConversationsAdapter.invitationsOnly
-            onClicked: ConversationsAdapter.invitationsOnly = false
+            visible: ConversationsAdapter.invitationsOnly || (root.showingLists && ConversationsAdapter.contactList !== "")
+            onClicked: {
+                if (root.showingLists)
+                    ConversationsAdapter.contactList = "";
+                else
+                    ConversationsAdapter.invitationsOnly = false;
+            }
 
             iconSize: JamiTheme.iconButtonSmall
             iconSource: JamiResources.bidirectional_arrow_back_24dp_svg
@@ -131,6 +202,7 @@ ColumnLayout {
             Layout.alignment: Qt.AlignVCenter
 
             text: ConversationsAdapter.invitationsOnly ? JamiStrings.invitations :
+                  root.showingLists && ConversationsAdapter.contactList !== "" ? ConversationsAdapter.contactList :
                   root.categories[ConversationsAdapter.category].label
             color: JamiTheme.textColor
             font.pointSize: JamiTheme.largeFontSize
@@ -160,6 +232,7 @@ ColumnLayout {
         verticalPadding: 4
 
         visible: !ConversationsAdapter.invitationsOnly &&
+                 !root.showingLists &&
                  ConversationsAdapter.category !== ConversationListProxyModel.Feeds &&
                  ConversationsAdapter.categoryInvitationCounts[ConversationsAdapter.category] > 0
 

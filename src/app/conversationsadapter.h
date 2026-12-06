@@ -35,6 +35,7 @@ class ConversationsAdapter final : public QmlAdapterBase
     QML_SINGLETON
 
     QML_PROPERTY(ConversationListProxyModel::Category, category)
+    QML_PROPERTY(QString, contactList)
     QML_PROPERTY(bool, invitationsOnly)
     QML_RO_PROPERTY(QVariantList, categoryBadgeCounts)
     QML_RO_PROPERTY(QVariantList, categoryInvitationCounts)

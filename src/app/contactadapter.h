@@ -80,6 +80,7 @@ class ContactAdapter final : public QmlAdapterBase
 {
     Q_OBJECT
     QML_SINGLETON
+    Q_PROPERTY(QStringList contactLists READ getAllContactTags NOTIFY contactListsChanged)
 
 public:
     static ContactAdapter* create(QQmlEngine*, QJSEngine*)
@@ -110,9 +111,11 @@ public:
 Q_SIGNALS:
     void bannedStatusChanged(const QString& uri, bool banned);
     void defaultModeratorsUpdated();
+    void contactListsChanged();
 
 private Q_SLOTS:
     void onModelUpdated(const QString& uri);
+    void onContactListsChanged();
 
 private:
     SmartListModel::Type listModeltype_;

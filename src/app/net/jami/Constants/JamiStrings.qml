@@ -372,6 +372,10 @@ Item {
     // Contact lists
     property string addToList: qsTr("Add to list")
     property string lists: qsTr("Lists")
+    property string noContactLists: qsTr("No lists yet")
+    property string noListConversations: qsTr("No conversations in this list")
+    property string moreConversationCategories: qsTr("More conversation categories")
+    property string previousConversationCategories: qsTr("Previous conversation categories")
     property string createList: qsTr("Create list \"%1\"")
     property string removeFromList: qsTr("Remove from \"%1\"")
     property string searchOrCreateList: qsTr("Search or create a list")

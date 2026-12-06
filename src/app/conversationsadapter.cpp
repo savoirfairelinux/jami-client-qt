@@ -68,7 +68,10 @@ ConversationsAdapter::ConversationsAdapter(SystemTray* systemTray,
     connect(this, &ConversationsAdapter::categoryChanged, [this]() {
         set_invitationsOnly(false);
         convModel_->setCategory(category_);
+        if (category_ != ConversationListProxyModel::Lists)
+            set_contactList({});
     });
+    connect(this, &ConversationsAdapter::contactListChanged, [this]() { convModel_->setContactList(contactList_); });
     connect(this, &ConversationsAdapter::invitationsOnlyChanged, [this]() {
         convModel_->setInvitationsOnly(invitationsOnly_);
     });
@@ -92,10 +95,13 @@ ConversationsAdapter::ConversationsAdapter(SystemTray* systemTray,
 
             convModel_->deselect();
             // Stay on All unless the invitation is hidden by its current filter.
-            if (category_ != ConversationListProxyModel::All
-                || (convInfo.isRequest && (!invitationsOnly_ || convInfo.mode == conversation::Mode::FEED)))
-                set_category(ConversationListProxyModel::categoryForMode(convInfo.mode));
-            set_invitationsOnly(convInfo.isRequest);
+            if (category_ != ConversationListProxyModel::Lists
+                || !convModel_->filterRegularExpression().pattern().isEmpty()) {
+                if (category_ != ConversationListProxyModel::All
+                    || (convInfo.isRequest && (!invitationsOnly_ || convInfo.mode == conversation::Mode::FEED)))
+                    set_category(ConversationListProxyModel::categoryForMode(convInfo.mode));
+                set_invitationsOnly(convInfo.isRequest);
+            }
 
             // reposition index in case of programmatic selection
             // currently, this may only occur for the conversation list

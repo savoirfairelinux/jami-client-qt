@@ -35,6 +35,18 @@ SidePanelBase {
     readonly property var viewCoordinator: appContext ? appContext.viewCoordinator : null
     property var createConversationDialog: null
     property bool isEmptyAccount: conversationListView.model && conversationListView.model.count === 0
+    readonly property bool browsingLists: !contactSearchBar.textContent &&
+                                          ConversationsAdapter.category === ConversationListProxyModel.Lists &&
+                                          !ConversationsAdapter.contactList
+
+    Connections {
+        target: ContactAdapter
+
+        function onContactListsChanged() {
+            if (ConversationsAdapter.contactList && !ContactAdapter.contactLists.includes(ConversationsAdapter.contactList))
+                ConversationsAdapter.contactList = "";
+        }
+    }
 
     readonly property real sidePanelIslandsMargin: viewCoordinator && viewCoordinator.isInSinglePaneMode ? JamiTheme.sidePanelIslandsSinglePaneModePadding : JamiTheme.sidePanelIslandsPadding
 
@@ -471,6 +483,51 @@ SidePanelBase {
                         verticalAlignment: Text.AlignVCenter
                     }
 
+                    ListView {
+                        id: contactListsView
+
+                        objectName: "sidebarContactLists"
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        visible: root.browsingLists
+                        clip: true
+                        model: visible ? ContactAdapter.contactLists : []
+                        ScrollBar.vertical: ScrollBar {}
+
+                        delegate: ItemDelegate {
+                            id: listRow
+
+                            required property string modelData
+
+                            width: ListView.view.width
+                            text: modelData
+                            onClicked: ConversationsAdapter.contactList = modelData
+
+                            contentItem: Label {
+                                text: listRow.text
+                                textFormat: Text.PlainText
+                                elide: Text.ElideRight
+                                verticalAlignment: Text.AlignVCenter
+                                font.pointSize: JamiTheme.mediumFontSize
+                                color: JamiTheme.textColor
+                            }
+
+                            background: Rectangle {
+                                radius: JamiTheme.avatarBasedRadius
+                                color: listRow.down ? JamiTheme.smartListSelectedColor :
+                                       listRow.hovered || listRow.activeFocus ? JamiTheme.smartListHoveredColor :
+                                       JamiTheme.globalIslandColor
+                            }
+                        }
+
+                        Label {
+                            anchors.centerIn: parent
+                            visible: contactListsView.count === 0
+                            text: JamiStrings.noContactLists
+                            color: JamiTheme.textColor
+                        }
+                    }
+
                     ConversationListView {
                         id: conversationListView
 
@@ -483,7 +540,7 @@ SidePanelBase {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
 
-                        visible: !root.isEmptyAccount
+                        visible: !root.browsingLists && !root.isEmptyAccount
 
                         model: ConversationsAdapter.convListProxyModel
                         headerLabel: JamiStrings.conversations
@@ -553,7 +610,7 @@ SidePanelBase {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
 
-                        visible: root.isEmptyAccount
+                        visible: !root.browsingLists && root.isEmptyAccount
 
                         ColumnLayout {
                             anchors.centerIn: parent
@@ -577,6 +634,7 @@ SidePanelBase {
 
                                 Layout.maximumWidth: conversationListRect.width - 32
                                 text: ConversationsAdapter.category === ConversationListProxyModel.Feeds ? JamiStrings.noFeeds :
+                                      ConversationsAdapter.category === ConversationListProxyModel.Lists ? JamiStrings.noListConversations :
                                       ConversationsAdapter.invitationsOnly ? JamiStrings.noInvitations :
                                       ConversationsAdapter.category === ConversationListProxyModel.Groups ? JamiStrings.noGroupConversations :
                                       JamiStrings.noConversations

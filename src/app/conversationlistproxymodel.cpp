@@ -57,8 +57,8 @@ ConversationListProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex& s
     const auto mode = static_cast<conversation::Mode>(index.data(Role::Mode).toInt());
     const bool isSearching = !rx.pattern().isEmpty();
     const auto modeCategory = categoryForMode(mode);
-    const bool matchesList = category_ == Lists && !contactList_.isEmpty() && modeCategory == OneToOne
-                             && !isRequest && !index.data(Role::IsBanned).toBool()
+    const bool matchesList = category_ == Lists && !contactList_.isEmpty() && modeCategory == OneToOne && !isRequest
+                             && !index.data(Role::IsBanned).toBool()
                              && index.data(Role::ContactTags).toStringList().contains(contactList_);
     const bool matchesCategory = category_ == All || modeCategory == category_ || matchesList;
     const bool matchesRequestFilter = category_ == Feeds || isRequest == invitationsOnly_;

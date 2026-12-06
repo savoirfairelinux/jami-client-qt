@@ -331,20 +331,30 @@ ContactAdapter::getContactTagConversations(const QString& tag) const
 void
 ContactAdapter::connectSignals()
 {
-    if (lrcInstance_->get_currentAccountId().isEmpty()) {
+    auto* model = lrcInstance_->getCurrentContactModel();
+    if (!model) {
+        Q_EMIT contactListsChanged();
         return;
     }
 
-    connect(lrcInstance_->getCurrentContactModel(),
+    connect(model, &ContactModel::bannedStatusChanged, this, &ContactAdapter::bannedStatusChanged, Qt::UniqueConnection);
+    connect(model, &ContactModel::contactAdded, this, &ContactAdapter::onModelUpdated, Qt::UniqueConnection);
+    connect(model, &ContactModel::contactAdded, this, &ContactAdapter::onContactListsChanged, Qt::UniqueConnection);
+    connect(model, &ContactModel::contactRemoved, this, &ContactAdapter::onContactListsChanged, Qt::UniqueConnection);
+    connect(model, &ContactModel::contactUpdated, this, &ContactAdapter::onContactListsChanged, Qt::UniqueConnection);
+    connect(model,
             &ContactModel::bannedStatusChanged,
             this,
-            &ContactAdapter::bannedStatusChanged,
+            &ContactAdapter::onContactListsChanged,
             Qt::UniqueConnection);
-    connect(lrcInstance_->getCurrentContactModel(),
-            &ContactModel::contactAdded,
-            this,
-            &ContactAdapter::onModelUpdated,
-            Qt::UniqueConnection);
+    Q_EMIT contactListsChanged();
+}
+
+void
+ContactAdapter::onContactListsChanged()
+{
+    if (sender() == lrcInstance_->getCurrentContactModel())
+        Q_EMIT contactListsChanged();
 }
 
 void
