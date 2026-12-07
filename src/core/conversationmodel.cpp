@@ -349,10 +349,11 @@ ConversationModel::dataForItem(const conversation::Info& item, int role) const
     case Role::FeedAuthor: {
         if (item.mode != conversation::Mode::FEED)
             return {};
-        // Until the repository is ready, invitations only know the inviter.
+        // Until the repository is ready, members have no roles; the author is the inviter.
         auto it = std::find_if(item.participants.cbegin(), item.participants.cend(), [&](const auto& p) {
             return p.role == member::Role::ADMIN
-                   || ((item.isRequest || item.needsSyncing) && p.role == member::Role::MEMBER);
+                   || ((item.isRequest || item.needsSyncing) && p.role == member::Role::MEMBER
+                       && p.uri != owner.profileInfo.uri);
         });
         if (it == item.participants.cend())
             return {};

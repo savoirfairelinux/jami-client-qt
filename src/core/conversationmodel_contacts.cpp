@@ -473,7 +473,11 @@ ConversationModel::addSwarmConversation(const QString& convId)
     conversation::Info conversation(convId, &owner);
     if (!updateSwarmInfo(conversation))
         return false;
+    const auto members = configuration.getConversationMembers(owner.id, convId);
     if (conversation.needsSyncing) {
+        // Until cloned, the daemon only knows the initial members, without roles.
+        for (const auto& member : members)
+            conversation.participants.append(member::Member {member["uri"], member::to_role(member["role"])});
         if (conversation.infos.contains("created")) {
             MapStringString messageMap = {
                 {"type", "initial"},
@@ -487,7 +491,6 @@ ConversationModel::addSwarmConversation(const QString& convId)
         emplaceBackConversation(std::move(conversation));
         return true;
     }
-    const auto members = configuration.getConversationMembers(owner.id, convId);
     if (members.isEmpty()) {
         qWarning() << Q_FUNC_INFO << "No members for ready conversation" << convId;
         return false;

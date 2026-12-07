@@ -178,7 +178,9 @@ TEST(ConversationModel, ConversationAddedPromotesInvitationBeforeRepositoryIsRea
     ASSERT_TRUE(listed);
     EXPECT_EQ(listed->get().mode, Mode::FEED);
     EXPECT_TRUE(listed->get().needsSyncing);
-    EXPECT_TRUE(listed->get().participants.isEmpty());
+    EXPECT_EQ(model.peersForConversation(convId), VectorString {inviter});
+    EXPECT_EQ(model.dataForItem(listed->get(), Role::FeedAuthor).toString(),
+              accountModel.getAccountInfo(accountId).contactModel->bestNameForContact(inviter));
     EXPECT_EQ(model.title(convId), title);
     EXPECT_TRUE(ids(proxy).contains(convId));
     EXPECT_EQ(newConversationSpy.count(), 1);
