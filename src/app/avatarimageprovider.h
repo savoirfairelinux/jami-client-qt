@@ -26,18 +26,17 @@
 
 class AsyncAvatarImageResponseRunnable : public AsyncImageResponseRunnable
 {
-    Q_OBJECT
 public:
     AsyncAvatarImageResponseRunnable(const QString& id, const QSize& requestedSize, LRCInstance* lrcInstance)
         : AsyncImageResponseRunnable(id, requestedSize, lrcInstance)
     {}
 
-    void run() override
+    QImage produceImage() override
     {
         // For avatar images, the requested size should be a square. Anything else
         // is a request made prior to an aspect ratio guard calculation.
         if (requestedSize_ == QSize(0, 0) || requestedSize_.width() != requestedSize_.height()) {
-            return;
+            return {};
         }
 
         // Fields are type, image ID, refresh UID, and an optional fallback kind.
@@ -45,13 +44,13 @@ public:
 
         if (idInfo.size() < 2) {
             qWarning() << Q_FUNC_INFO << "Missing element(s) in the image url";
-            return;
+            return {};
         }
 
         const auto& imageId = idInfo.at(1);
         if (!imageId.size()) {
             qWarning() << Q_FUNC_INFO << "Missing id in the image url";
-            return;
+            return {};
         }
 
         QImage image;
@@ -82,10 +81,10 @@ public:
             }
         } else {
             qWarning() << Q_FUNC_INFO << "Missing valid prefix in the image url";
-            return;
+            return {};
         }
 
-        Q_EMIT done(image);
+        return image;
     }
 };
 
