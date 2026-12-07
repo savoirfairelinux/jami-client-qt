@@ -89,49 +89,16 @@ ConversationModel::slotContactUpdated(const QString& uri)
 void
 ConversationModel::slotContactAdded(const QString& contactUri)
 {
-    QString convId;
-    try {
-        convId = owner.contactModel->getContact(contactUri).conversationId;
-    } catch (std::out_of_range& e) {
+    if (owner.profileInfo.type != profile::Type::SIP || !storage::getConversationsWithPeer(d_->db, contactUri).isEmpty())
         return;
-    }
-    auto isSip = owner.profileInfo.type == profile::Type::SIP;
-    auto isSwarm = !convId.isEmpty();
-    auto conv = !isSwarm ? (isSip ? storage::getConversationsWithPeer(d_->db, contactUri) : VectorString {})
-                         : VectorString {convId};
-    if (conv.isEmpty()) {
-        if (isSip) {
-            auto convId = storage::beginConversationWithPeer(d_->db,
-                                                             contactUri,
-                                                             true,
-                                                             owner.contactModel->getAddedTs(contactUri));
-            addConversationWith(convId, contactUri, false);
-            Q_EMIT conversationReady(convId, contactUri);
-            Q_EMIT newConversation(convId);
-        }
-        return;
-    }
-    convId = conv[0];
-    try {
-        auto& conversation = convForUid(convId).get();
-        MapStringString details = ConfigurationManager::instance().conversationInfos(owner.id, conversation.uid);
-        bool needsSyncing = details["syncing"] == "true";
-        if (conversation.needsSyncing != needsSyncing) {
-            conversation.isRequest = false;
-            conversation.needsSyncing = needsSyncing;
-            {
-                const auto _idx = index(indexOf(conversation.uid));
-                Q_EMIT dataChanged(_idx, _idx);
-            }
-            Q_EMIT conversationUpdated(conversation.uid);
-            invalidateModel();
-            Q_EMIT modelChanged();
-        }
-    } catch (...) {
-        if (isSwarm) {
-            addSwarmConversation(convId);
-        }
-    }
+
+    auto convId = storage::beginConversationWithPeer(d_->db,
+                                                     contactUri,
+                                                     true,
+                                                     owner.contactModel->getAddedTs(contactUri));
+    addConversationWith(convId, contactUri, false);
+    Q_EMIT conversationReady(convId, contactUri);
+    Q_EMIT newConversation(convId);
 }
 
 void
@@ -279,21 +246,47 @@ ConversationModel::slotMessagesFound(uint32_t requestId,
 }
 
 void
+ConversationModel::slotConversationAdded(const QString& accountId, const QString& conversationId)
+{
+    if (accountId != owner.id)
+        return;
+
+    if (auto existing = getConversationForUid(conversationId)) {
+        auto& conversation = existing->get();
+        if (!conversation.isRequest || !updateSwarmInfo(conversation))
+            return;
+        conversation.isRequest = false;
+        invalidateModel();
+        const auto idx = index(indexOf(conversationId));
+        Q_EMIT dataChanged(idx, idx);
+        Q_EMIT conversationUpdated(conversationId);
+    } else {
+        if (!addSwarmConversation(conversationId))
+            return;
+        invalidateModel();
+        Q_EMIT newConversation(conversationId);
+    }
+    Q_EMIT conversationAdded(conversationId);
+    Q_EMIT modelChanged();
+}
+
+void
 ConversationModel::slotConversationReady(const QString& accountId, const QString& conversationId)
 {
-    // we receive this signal after we accept or after we send a conversation request
     if (accountId != owner.id) {
         return;
     }
     // remove non swarm conversation that was added from slotContactAdded
     const VectorMapStringString& members = ConfigurationManager::instance().getConversationMembers(accountId,
                                                                                                    conversationId);
-    QVector<member::Member> participants;
+    if (members.isEmpty()) {
+        qWarning() << Q_FUNC_INFO << "No members for ready conversation" << conversationId;
+        return;
+    }
     // it means conversation with one participant. In this case we could have non swarm conversation
     bool shouldRemoveNonSwarmConversation = members.size() == 2;
-    for (const auto& member : members) {
-        participants.append({member["uri"], api::member::to_role(member["role"])});
-        if (shouldRemoveNonSwarmConversation) {
+    if (shouldRemoveNonSwarmConversation) {
+        for (const auto& member : members) {
             try {
                 auto& conversation = convForPeerUri(member["uri"]).get();
                 // remove non swarm conversation
@@ -315,7 +308,8 @@ ConversationModel::slotConversationReady(const QString& accountId, const QString
     bool conversationExists = conversationIt != d_->conversationMap.end();
 
     if (!conversationExists) {
-        addSwarmConversation(conversationId);
+        if (!addSwarmConversation(conversationId))
+            return;
         conversationIt = d_->conversationMap.find(conversationId);
         if (conversationIt == d_->conversationMap.end()) {
             return;
@@ -323,24 +317,22 @@ ConversationModel::slotConversationReady(const QString& accountId, const QString
     }
     auto& conversation = d_->conversations.at(conversationIt->second);
     if (conversationExists) {
-        // if swarm request already exists, update participnts
-        conversation.participants = participants;
         const MapStringString& details = ConfigurationManager::instance().conversationInfos(accountId, conversationId);
         conversation.infos = details;
-        const MapStringString& preferences = ConfigurationManager::instance().getConversationPreferences(accountId,
-                                                                                                         conversationId);
-        conversation.preferences = preferences;
         conversation.mode = conversation::to_mode(details["mode"].toInt());
-        conversation.permissions = permissions::fromNames(
-            ConfigurationManager::instance().getConversationPermissions(accountId, conversationId));
+        updateSwarmMembers(conversation, members);
+        const auto wasSyncing = conversation.needsSyncing;
         conversation.isRequest = false;
         conversation.needsSyncing = false;
+        invalidateModel();
         Q_EMIT conversationUpdated(conversationId);
         {
             const auto _idx = index(indexOf(conversationId));
             Q_EMIT dataChanged(_idx, _idx);
         }
         ConfigurationManager::instance().loadConversation(owner.id, conversationId, "", 0);
+        if (wasSyncing)
+            Q_EMIT modelChanged();
         auto& peers = peersForConversationInfo(conversation);
         if (peers.size() == 1)
             Q_EMIT conversationReady(conversationId, peers.front());
@@ -452,68 +444,61 @@ ConversationModel::slotConversationPreferencesUpdated(const QString& accountId,
     }
 }
 
-void
+bool
+ConversationModel::updateSwarmInfo(conversation::Info& conversation)
+{
+    auto infos = ConfigurationManager::instance().conversationInfos(owner.id, conversation.uid);
+    const auto syncing = infos.value("syncing") == "true";
+    bool hasMode = false;
+    const auto mode = infos.value("mode").toInt(&hasMode);
+    if (!hasMode && !syncing) {
+        qWarning() << Q_FUNC_INFO << "Missing swarm metadata for" << conversation.uid;
+        return false;
+    }
+
+    // Older cached invitations can omit the mode; the daemon treats them as one-to-one.
+    conversation.mode = hasMode ? conversation::to_mode(mode) : conversation::Mode::ONE_TO_ONE;
+    conversation.needsSyncing = syncing;
+    conversation.infos = std::move(infos);
+    return true;
+}
+
+bool
 ConversationModel::addSwarmConversation(const QString& convId)
 {
+    if (indexOf(convId) != -1)
+        return true;
+
+    auto& configuration = ConfigurationManager::instance();
+    conversation::Info conversation(convId, &owner);
+    if (!updateSwarmInfo(conversation))
+        return false;
+    if (conversation.needsSyncing) {
+        if (conversation.infos.contains("created")) {
+            MapStringString messageMap = {
+                {"type", "initial"},
+                {"mode", QString::number(static_cast<int>(conversation.mode))},
+                {"timestamp", conversation.infos.value("created")},
+                {"linearizedParent", ""},
+            };
+            auto msg = interaction::Info(messageMap, owner.profileInfo.uri);
+            conversation.interactions->append(convId, msg);
+        }
+        emplaceBackConversation(std::move(conversation));
+        return true;
+    }
+    const auto members = configuration.getConversationMembers(owner.id, convId);
+    if (members.isEmpty()) {
+        qWarning() << Q_FUNC_INFO << "No members for ready conversation" << convId;
+        return false;
+    }
     if (Lrc::dbusIsValid()) {
         // Because the daemon may have already loaded interactions
         // we clear them to receive all signals
-        ConfigurationManager::instance().clearCache(owner.id, convId);
+        configuration.clearCache(owner.id, convId);
     }
-    QVector<member::Member> participants;
-    const VectorMapStringString& members = ConfigurationManager::instance().getConversationMembers(owner.id, convId);
-    auto accountURI = owner.profileInfo.uri;
-    QString otherMember;
-    const MapStringString& details = ConfigurationManager::instance().conversationInfos(owner.id, convId);
-    auto mode = conversation::to_mode(details["mode"].toInt());
-    conversation::Info conversation(convId, &owner);
-    conversation.infos = details;
-    VectorMapStringString activeCalls = ConfigurationManager::instance().getActiveCalls(owner.id, convId);
-    conversation.activeCalls = activeCalls;
-    QString lastRead;
-    VectorString membersLeft;
-    for (auto& member : members) {
-        // this check should be removed once all usage of participants replaced by
-        // peersForConversation. We should have ourself in participants list
-        // Note: if members.size() == 1, it's a conv with self so we're also the peer
-        participants.append(member::Member {member["uri"], member::to_role(member["role"])});
-        if (mode == conversation::Mode::ONE_TO_ONE && member["uri"] != accountURI) {
-            otherMember = member["uri"];
-        } else if (member["uri"] == accountURI) {
-            lastRead = member["lastDisplayed"];
-        } else if (mode != conversation::Mode::ONE_TO_ONE) {
-            // Note: a conversation may be with non contacts.
-            // So, refresh bestName to be sure to get quick updates in UI
-            owner.contactModel->bestNameForContact(member["uri"]);
-        }
-        if (member["uri"] != accountURI)
-            conversation.interactions->setRead(member["uri"], member["lastDisplayed"]);
-        if (member["role"] == "left")
-            membersLeft.append(member["uri"]);
-    }
-    conversation.participants = participants;
-    conversation.mode = mode;
-    conversation.permissions = permissions::fromNames(
-        ConfigurationManager::instance().getConversationPermissions(owner.id, convId));
-    const MapStringString& preferences = ConfigurationManager::instance().getConversationPreferences(owner.id, convId);
-    conversation.preferences = preferences;
-    conversation.unreadMessages = ConfigurationManager::instance().countInteractions(owner.id,
-                                                                                     convId,
-                                                                                     lastRead,
-                                                                                     "",
-                                                                                     accountURI);
-    if (mode == conversation::Mode::ONE_TO_ONE && !otherMember.isEmpty()) {
-        try {
-            conversation.confId = owner.callModel->getConferenceFromURI(otherMember).id;
-        } catch (...) {
-            conversation.confId = "";
-        }
-        try {
-            conversation.callId = owner.callModel->getCallFromURI(otherMember, true).id;
-        } catch (...) {
-            conversation.callId = "";
-        }
-    }
+    updateSwarmMembers(conversation, members);
+
     // If conversation has only one peer it is possible that non swarm conversation was created.
     // remove non swarm conversation
     auto& peers = peersForConversationInfo(conversation);
@@ -532,25 +517,54 @@ ConversationModel::addSwarmConversation(const QString& convId)
         } catch (...) {
         }
     }
-    if (details["syncing"] == "true") {
-        MapStringString messageMap = {
-            {"type", "initial"},
-            {"mode", QString::number(static_cast<int>(conversation.mode))},
-            {"author", otherMember},
-            {"timestamp", details["created"]},
-            {"linearizedParent", ""},
-        };
-        auto msg = interaction::Info(messageMap, owner.profileInfo.uri);
-        conversation.interactions->append(convId, msg);
-        conversation.needsSyncing = true;
-        Q_EMIT conversationUpdated(conversation.uid);
-        {
-            const auto _idx = index(indexOf(conversation.uid));
-            Q_EMIT dataChanged(_idx, _idx);
+    emplaceBackConversation(std::move(conversation));
+    configuration.loadConversation(owner.id, convId, "", 1);
+    return true;
+}
+
+void
+ConversationModel::updateSwarmMembers(conversation::Info& conversation, const VectorMapStringString& members)
+{
+    auto& configuration = ConfigurationManager::instance();
+    const auto& convId = conversation.uid;
+    const auto mode = conversation.mode;
+    auto accountURI = owner.profileInfo.uri;
+    QString otherMember;
+    conversation.activeCalls = configuration.getActiveCalls(owner.id, convId);
+    QString lastRead;
+    conversation.participants.clear();
+    for (auto& member : members) {
+        // this check should be removed once all usage of participants replaced by
+        // peersForConversation. We should have ourself in participants list
+        // Note: if members.size() == 1, it's a conv with self so we're also the peer
+        conversation.participants.append(member::Member {member["uri"], member::to_role(member["role"])});
+        if (mode == conversation::Mode::ONE_TO_ONE && member["uri"] != accountURI) {
+            otherMember = member["uri"];
+        } else if (member["uri"] == accountURI) {
+            lastRead = member["lastDisplayed"];
+        } else if (mode != conversation::Mode::ONE_TO_ONE) {
+            // Note: a conversation may be with non contacts.
+            // So, refresh bestName to be sure to get quick updates in UI
+            owner.contactModel->bestNameForContact(member["uri"]);
+        }
+        if (member["uri"] != accountURI)
+            conversation.interactions->setRead(member["uri"], member["lastDisplayed"]);
+    }
+    conversation.permissions = permissions::fromNames(configuration.getConversationPermissions(owner.id, convId));
+    conversation.preferences = configuration.getConversationPreferences(owner.id, convId);
+    conversation.unreadMessages = configuration.countInteractions(owner.id, convId, lastRead, "", accountURI);
+    if (mode == conversation::Mode::ONE_TO_ONE && !otherMember.isEmpty()) {
+        try {
+            conversation.confId = owner.callModel->getConferenceFromURI(otherMember).id;
+        } catch (...) {
+            conversation.confId = "";
+        }
+        try {
+            conversation.callId = owner.callModel->getCallFromURI(otherMember, true).id;
+        } catch (...) {
+            conversation.callId = "";
         }
     }
-    emplaceBackConversation(std::move(conversation));
-    ConfigurationManager::instance().loadConversation(owner.id, convId, "", 1);
 }
 
 void
