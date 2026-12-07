@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1b558e2a_a3e766b8",
+        "filename": "translations/jami_client_qt_es.ts",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-07T07:58:12Z",
+      "side": 1,
+      "message": "[error] 🔴 Several Spanish translations use incorrect wording, e.g. `What is a feed?` → `¿Qué es un alimentar?` (`alimentar` is a verb, not a noun). This is a user-facing mistranslation and should be corrected to a natural noun form (e.g. keeping “feed” or using a proper product-approved term), then propagated consistently across all Spanish variants touched in this patch (`es`, `es_419`, `es_AR`, `es_CO`, `es_ES`, `es_MX`, `es_VE`).",
+      "revId": "d4258ebf229b0cc04eb12272120bdd9e7a27361d",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3a0c31f2_48a15253",
+        "filename": "translations/jami_client_qt_et.ts",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-07T07:58:12Z",
+      "side": 1,
+      "message": "[warning] 🟡 Typo introduced in Estonian: `Feed created` is translated as `Uusisvoog on loodud`, which appears misspelled. Please correct to the proper Estonian term (expected `Uudisvoog on loodud`) and quickly scan nearby newly-added Estonian strings for similar machine-translation artifacts.",
+      "revId": "d4258ebf229b0cc04eb12272120bdd9e7a27361d",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "29126c8d_73892b58",
+        "filename": "translations/jami_client_qt_zh_TW.ts",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-07T07:58:12Z",
+      "side": 1,
+      "message": "[error] 🔴 Traditional Chinese locale regressed to Simplified Chinese for many newly filled strings (for example `媒体库`, `正在回复 %1`, `关闭提示`). This breaks locale consistency and readability for zh_TW users. Replace these entries with Traditional Chinese equivalents and apply the same fix to related Traditional locales updated in this patch (notably `zh-Hant` and `zh_HK`).",
+      "revId": "d4258ebf229b0cc04eb12272120bdd9e7a27361d",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
