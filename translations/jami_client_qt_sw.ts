@@ -6606,17 +6606,17 @@ Tafadhali thibitisha uingizaji kwenye kifaa kipya.</translation>
         <translation>Kutafuta...</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1099"/>
+        <location filename="../src/core/contactmodel.cpp" line="1103"/>
         <source>Invalid ID</source>
         <translation>Kitambulisho kisichofaa</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1102"/>
+        <location filename="../src/core/contactmodel.cpp" line="1106"/>
         <source>Username not found</source>
         <translation>Jina la mtumiaji halikupatikana</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1105"/>
+        <location filename="../src/core/contactmodel.cpp" line="1109"/>
         <source>Unable to lookup…</source>
         <translation>Inashindwa kutafuta…</translation>
     </message>

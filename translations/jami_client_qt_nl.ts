@@ -6606,17 +6606,17 @@ Bevestig de import op het nieuwe apparaat.</translation>
         <translation>Bezig met zoeken…</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1099"/>
+        <location filename="../src/core/contactmodel.cpp" line="1103"/>
         <source>Invalid ID</source>
         <translation>Ongeldig ID</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1102"/>
+        <location filename="../src/core/contactmodel.cpp" line="1106"/>
         <source>Username not found</source>
         <translation>Gebruikersnaam niet gevonden</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1105"/>
+        <location filename="../src/core/contactmodel.cpp" line="1109"/>
         <source>Unable to lookup…</source>
         <translation>Kan niet opzoeken…</translation>
     </message>

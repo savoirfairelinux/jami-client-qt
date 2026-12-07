@@ -6595,17 +6595,17 @@ Please confirm the import on the new device.</source>
         <translation>Эзләү...</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1099"/>
+        <location filename="../src/core/contactmodel.cpp" line="1103"/>
         <source>Invalid ID</source>
         <translation>Яраксыз таныклык</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1102"/>
+        <location filename="../src/core/contactmodel.cpp" line="1106"/>
         <source>Username not found</source>
         <translation>Исем табылмады</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1105"/>
+        <location filename="../src/core/contactmodel.cpp" line="1109"/>
         <source>Unable to lookup…</source>
         <translation type="unfinished"/>
     </message>

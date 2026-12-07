@@ -272,7 +272,7 @@
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="66"/>
         <source>Media library</source>
-        <translation type="unfinished"/>
+        <translation>媒体库</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="67"/>
@@ -1561,7 +1561,7 @@
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="690"/>
         <source>Replying to %1</source>
-        <translation type="unfinished"/>
+        <translation>正在回复 %1</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="691"/>
@@ -1899,7 +1899,7 @@ to the %1 feed.</source>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1115"/>
         <source>Show homepage tips</source>
-        <translation type="unfinished"/>
+        <translation>显示主页提示</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1117"/>
@@ -1994,47 +1994,47 @@ to the %1 feed.</source>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1172"/>
         <source>Loading shared files...</source>
-        <translation type="unfinished"/>
+        <translation>正在加载共享文件…</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1173"/>
         <source>No shared files yet.</source>
-        <translation type="unfinished"/>
+        <translation>暂无共享文件。</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1174"/>
         <source>Search files or conversations</source>
-        <translation type="unfinished"/>
+        <translation>搜索文件或会话</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1175"/>
         <source>No matching files.</source>
-        <translation type="unfinished"/>
+        <translation>没有匹配的文件。</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1176"/>
         <source>Could not load shared files.</source>
-        <translation type="unfinished"/>
+        <translation>无法加载共享文件。</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1177"/>
         <source>Unnamed file</source>
-        <translation type="unfinished"/>
+        <translation>未命名文件</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1178"/>
         <source>This file is not on this device.</source>
-        <translation type="unfinished"/>
+        <translation>此文件不在本设备上。</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1179"/>
         <source>File info</source>
-        <translation type="unfinished"/>
+        <translation>文件信息</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1180"/>
         <source>&quot;%1&quot; will be deleted from this device only. Other members keep it.</source>
-        <translation type="unfinished"/>
+        <translation>&quot;%1&quot;将仅从本设备删除，其他成员仍保留该文件。</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1181"/>
@@ -2044,12 +2044,12 @@ to the %1 feed.</source>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1184"/>
         <source>Sender</source>
-        <translation type="unfinished"/>
+        <translation>发送者</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1185"/>
         <source>Shared on</source>
-        <translation type="unfinished"/>
+        <translation>共享于</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1186"/>
@@ -2059,12 +2059,12 @@ to the %1 feed.</source>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1187"/>
         <source>Dimensions</source>
-        <translation type="unfinished"/>
+        <translation>尺寸</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1188"/>
         <source>%1 × %2 pixels</source>
-        <translation type="unfinished"/>
+        <translation>%1 × %2 像素</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1190"/>
@@ -2089,27 +2089,27 @@ to the %1 feed.</source>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1196"/>
         <source>Loading documents…</source>
-        <translation type="unfinished"/>
+        <translation>正在加载文档…</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1197"/>
         <source>Unread document update</source>
-        <translation type="unfinished"/>
+        <translation>未读文档更新</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1198"/>
         <source>No collaborative documents yet.</source>
-        <translation type="unfinished"/>
+        <translation>暂无协作文档。</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1199"/>
         <source>Search documents or conversations</source>
-        <translation type="unfinished"/>
+        <translation>搜索文档或会话</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1200"/>
         <source>No matching documents.</source>
-        <translation type="unfinished"/>
+        <translation>没有匹配的文档。</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1201"/>
@@ -2494,7 +2494,7 @@ to the %1 feed.</source>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1324"/>
         <source>Disable tips</source>
-        <translation type="unfinished"/>
+        <translation>关闭提示</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1335"/>
@@ -6606,17 +6606,17 @@ Please confirm the import on the new device.</source>
         <translation>進行搜尋…</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1099"/>
+        <location filename="../src/core/contactmodel.cpp" line="1103"/>
         <source>Invalid ID</source>
         <translation>無效 ID</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1102"/>
+        <location filename="../src/core/contactmodel.cpp" line="1106"/>
         <source>Username not found</source>
         <translation>找無使用者名稱</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1105"/>
+        <location filename="../src/core/contactmodel.cpp" line="1109"/>
         <source>Unable to lookup…</source>
         <translation>無法查詢…</translation>
     </message>

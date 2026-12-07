@@ -6606,17 +6606,17 @@ Please confirm the import on the new device.</source>
         <translation>Փնտրում եմ...</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1099"/>
+        <location filename="../src/core/contactmodel.cpp" line="1103"/>
         <source>Invalid ID</source>
         <translation>Անավերժ ID</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1102"/>
+        <location filename="../src/core/contactmodel.cpp" line="1106"/>
         <source>Username not found</source>
         <translation>Օգտագործողի անունը չի գտնվել</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1105"/>
+        <location filename="../src/core/contactmodel.cpp" line="1109"/>
         <source>Unable to lookup…</source>
         <translation>Հնարավոր չէ որոնել…</translation>
     </message>

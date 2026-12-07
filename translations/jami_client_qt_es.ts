@@ -37,7 +37,7 @@
     <message>
         <location filename="../src/app/commoncomponents/CollabNewDocPopup.qml" line="96"/>
         <source>Could not create the collaborative document.</source>
-        <translation type="unfinished"/>
+        <translation>No se pudo crear el documento colaborativo.</translation>
     </message>
 </context>
 <context>
@@ -45,12 +45,12 @@
     <message>
         <location filename="../src/app/mainview/components/ConversationPicker.qml" line="46"/>
         <source>What is a feed?</source>
-        <translation type="unfinished"/>
+        <translation>¿Qué es un alimento?</translation>
     </message>
     <message>
         <location filename="../src/app/mainview/components/ConversationPicker.qml" line="46"/>
         <source>What is a group?</source>
-        <translation type="unfinished"/>
+        <translation>¿Qué es un grupo?</translation>
     </message>
 </context>
 <context>
@@ -81,32 +81,32 @@
     <message>
         <location filename="../src/app/commoncomponents/ConversationTypeInfoPopup.qml" line="45"/>
         <source>A feed is a conversation for sharing updates with its members.</source>
-        <translation type="unfinished"/>
+        <translation>Un alimento es una conversación para compartir actualizaciones con sus miembros.</translation>
     </message>
     <message>
         <location filename="../src/app/commoncomponents/ConversationTypeInfoPopup.qml" line="46"/>
         <source>A group is a conversation for multiple people.</source>
-        <translation type="unfinished"/>
+        <translation>Un grupo es una conversación para varias personas.</translation>
     </message>
     <message>
         <location filename="../src/app/commoncomponents/ConversationTypeInfoPopup.qml" line="55"/>
         <source>Only you can send new messages.</source>
-        <translation type="unfinished"/>
+        <translation>Sólo tu puedes enviar nuevos mensajes.</translation>
     </message>
     <message>
         <location filename="../src/app/commoncomponents/ConversationTypeInfoPopup.qml" line="56"/>
         <source>Members can send messages and share files with each other.</source>
-        <translation type="unfinished"/>
+        <translation>Los miembros pueden enviar mensajes y compartir archivos entre sí.</translation>
     </message>
     <message>
         <location filename="../src/app/commoncomponents/ConversationTypeInfoPopup.qml" line="65"/>
         <source>Members can reply and react to messages you send.</source>
-        <translation type="unfinished"/>
+        <translation>Los miembros pueden responder y reaccionar a los mensajes que envías.</translation>
     </message>
     <message>
         <location filename="../src/app/commoncomponents/ConversationTypeInfoPopup.qml" line="66"/>
         <source>Choose the people you want to invite when creating the group. You can add more members later.</source>
-        <translation type="unfinished"/>
+        <translation>Elige a las personas que quieras invitar al crear el grupo. Puedes añadir más miembros posteriormente.</translation>
     </message>
 </context>
 <context>
@@ -165,7 +165,7 @@
     <message>
         <location filename="../src/app/currentconversation.cpp" line="165"/>
         <source>Feed</source>
-        <translation type="unfinished"/>
+        <translation>Alimentación</translation>
     </message>
     <message>
         <location filename="../src/app/currentconversation.cpp" line="384"/>
@@ -198,7 +198,7 @@
     <message>
         <location filename="../src/app/mainview/components/InviteMembersDialog.qml" line="103"/>
         <source>Invite members (%1)</source>
-        <translation type="unfinished"/>
+        <translation>Invitar a miembros (%1)</translation>
     </message>
 </context>
 <context>
@@ -247,12 +247,12 @@
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="37"/>
         <source>Create new feed</source>
-        <translation type="unfinished"/>
+        <translation>Crear nueva alimentación</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="39"/>
         <source>%1 pending invitations</source>
-        <translation type="unfinished"/>
+        <translation>%1 invitaciones pendientes</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="43"/>
@@ -267,12 +267,12 @@
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="65"/>
         <source>Documents</source>
-        <translation type="unfinished"/>
+        <translation>Documentos</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="66"/>
         <source>Media library</source>
-        <translation type="unfinished"/>
+        <translation>Galería de medios</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="67"/>
@@ -1260,32 +1260,32 @@ ID de cuenta:  ```%2```</translation>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="373"/>
         <source>Add to list</source>
-        <translation type="unfinished"/>
+        <translation>Añadir a la lista</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="374"/>
         <source>Lists</source>
-        <translation type="unfinished"/>
+        <translation>Listas</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="375"/>
         <source>Create list &quot;%1&quot;</source>
-        <translation type="unfinished"/>
+        <translation>Crear lista &quot;%1&quot;</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="376"/>
         <source>Remove from &quot;%1&quot;</source>
-        <translation type="unfinished"/>
+        <translation>Eliminar de &quot;%1&quot;</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="377"/>
         <source>Search or create a list</source>
-        <translation type="unfinished"/>
+        <translation>Buscar o crear una lista</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="378"/>
         <source>No lists yet. Type a name to create one.</source>
-        <translation type="unfinished"/>
+        <translation>Todavía no hay listas. Escribe un nombre para crear una.</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="379"/>
@@ -1311,7 +1311,7 @@ ID de cuenta:  ```%2```</translation>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="425"/>
         <source>Feed details</source>
-        <translation type="unfinished"/>
+        <translation>Detalles alimentación</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="440"/>
@@ -1566,7 +1566,7 @@ ID de cuenta:  ```%2```</translation>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="691"/>
         <source>Download</source>
-        <translation type="unfinished"/>
+        <translation>Descargar</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="692"/>
@@ -1656,7 +1656,7 @@ ID de cuenta:  ```%2```</translation>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="899"/>
         <source>Feeds</source>
-        <translation type="unfinished"/>
+        <translation>Feeds</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="900"/>
@@ -1812,7 +1812,7 @@ to the %1 feed.</source>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1029"/>
         <source>Feed name</source>
-        <translation type="unfinished"/>
+        <translation>Nombre alimentación</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1035"/>
@@ -2053,7 +2053,7 @@ to the %1 feed.</source>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1186"/>
         <source>Size</source>
-        <translation type="unfinished"/>
+        <translation>Tamaño</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1187"/>
@@ -2493,7 +2493,7 @@ to the %1 feed.</source>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1324"/>
         <source>Disable tips</source>
-        <translation type="unfinished"/>
+        <translation>Consejos para deshabilitar</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1335"/>
@@ -5870,7 +5870,7 @@ Confirmar la importación en el nuevo dispositivo.</translation>
     <message>
         <location filename="../src/core/interaction.cpp" line="91"/>
         <source>Feed created</source>
-        <translation type="unfinished"/>
+        <translation>Alimentación creada</translation>
     </message>
     <message>
         <location filename="../src/core/interaction.cpp" line="93"/>
@@ -6607,17 +6607,17 @@ Confirmar la importación en el nuevo dispositivo.</translation>
         <translation>Buscando</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1099"/>
+        <location filename="../src/core/contactmodel.cpp" line="1103"/>
         <source>Invalid ID</source>
         <translation>ID inválida</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1102"/>
+        <location filename="../src/core/contactmodel.cpp" line="1106"/>
         <source>Username not found</source>
         <translation>Nombre de usuario no encontrado</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1105"/>
+        <location filename="../src/core/contactmodel.cpp" line="1109"/>
         <source>Unable to lookup…</source>
         <translation>Incapaz de buscar…</translation>
     </message>

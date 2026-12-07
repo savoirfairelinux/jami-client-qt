@@ -267,7 +267,7 @@
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="65"/>
         <source>Documents</source>
-        <translation type="unfinished"/>
+        <translation>Documentu</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="66"/>
@@ -1565,7 +1565,7 @@
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="691"/>
         <source>Download</source>
-        <translation type="unfinished"/>
+        <translation>Descargar</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="692"/>
@@ -2037,7 +2037,7 @@ to the %1 feed.</source>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1181"/>
         <source>Unknown</source>
-        <translation type="unfinished"/>
+        <translation>Nun se sabe</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1184"/>
@@ -6595,17 +6595,17 @@ Please confirm the import on the new device.</source>
         <translation>Buscando...</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1099"/>
+        <location filename="../src/core/contactmodel.cpp" line="1103"/>
         <source>Invalid ID</source>
         <translation>Identificación inválidu</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1102"/>
+        <location filename="../src/core/contactmodel.cpp" line="1106"/>
         <source>Username not found</source>
         <translation>Nómase d&apos;usuariu non atopáu</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1105"/>
+        <location filename="../src/core/contactmodel.cpp" line="1109"/>
         <source>Unable to lookup…</source>
         <translation type="unfinished"/>
     </message>

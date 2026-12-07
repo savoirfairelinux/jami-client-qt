@@ -2053,7 +2053,7 @@ to the %1 feed.</source>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1186"/>
         <source>Size</source>
-        <translation type="unfinished"/>
+        <translation>Koko</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1187"/>
@@ -2493,7 +2493,7 @@ to the %1 feed.</source>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1324"/>
         <source>Disable tips</source>
-        <translation type="unfinished"/>
+        <translation>Poista vihjeet</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1335"/>
@@ -6606,17 +6606,17 @@ Vahvista tuonti uudella laitteella.</translation>
         <translation>Haetaan…</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1099"/>
+        <location filename="../src/core/contactmodel.cpp" line="1103"/>
         <source>Invalid ID</source>
         <translation>Virheellinen id</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1102"/>
+        <location filename="../src/core/contactmodel.cpp" line="1106"/>
         <source>Username not found</source>
         <translation>Käyttäjää ei löydy</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1105"/>
+        <location filename="../src/core/contactmodel.cpp" line="1109"/>
         <source>Unable to lookup…</source>
         <translation>Ei voi hakea…</translation>
     </message>

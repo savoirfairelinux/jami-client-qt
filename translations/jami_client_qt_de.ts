@@ -267,12 +267,12 @@
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="65"/>
         <source>Documents</source>
-        <translation type="unfinished"/>
+        <translation>Dokumente</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="66"/>
         <source>Media library</source>
-        <translation type="unfinished"/>
+        <translation>Medienbibliothek</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="67"/>
@@ -1561,12 +1561,12 @@ Account-ID: ```%2```</translation>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="690"/>
         <source>Replying to %1</source>
-        <translation type="unfinished"/>
+        <translation>Antwortet auf %1</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="691"/>
         <source>Download</source>
-        <translation type="unfinished"/>
+        <translation>Herunterladen</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="692"/>
@@ -1899,7 +1899,7 @@ Feed „%1“ abonniert.</translation>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1115"/>
         <source>Show homepage tips</source>
-        <translation type="unfinished"/>
+        <translation>Tipps auf der Startseite anzeigen</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1117"/>
@@ -1994,47 +1994,47 @@ Feed „%1“ abonniert.</translation>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1172"/>
         <source>Loading shared files...</source>
-        <translation type="unfinished"/>
+        <translation>Geteilte Dateien werden geladen...</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1173"/>
         <source>No shared files yet.</source>
-        <translation type="unfinished"/>
+        <translation>Noch keine geteilten Dateien.</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1174"/>
         <source>Search files or conversations</source>
-        <translation type="unfinished"/>
+        <translation>Dateien oder Unterhaltungen suchen</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1175"/>
         <source>No matching files.</source>
-        <translation type="unfinished"/>
+        <translation>Keine passenden Dateien.</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1176"/>
         <source>Could not load shared files.</source>
-        <translation type="unfinished"/>
+        <translation>Geteilte Dateien konnten nicht geladen werden.</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1177"/>
         <source>Unnamed file</source>
-        <translation type="unfinished"/>
+        <translation>Unbenannte Datei</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1178"/>
         <source>This file is not on this device.</source>
-        <translation type="unfinished"/>
+        <translation>Diese Datei ist nicht auf diesem Gerät.</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1179"/>
         <source>File info</source>
-        <translation type="unfinished"/>
+        <translation>Dateiinformationen</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1180"/>
         <source>&quot;%1&quot; will be deleted from this device only. Other members keep it.</source>
-        <translation type="unfinished"/>
+        <translation>„%1“ wird nur von diesem Gerät gelöscht. Für andere Mitglieder bleibt die Datei erhalten.</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1181"/>
@@ -2044,27 +2044,27 @@ Feed „%1“ abonniert.</translation>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1184"/>
         <source>Sender</source>
-        <translation type="unfinished"/>
+        <translation>Absender</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1185"/>
         <source>Shared on</source>
-        <translation type="unfinished"/>
+        <translation>Geteilt am</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1186"/>
         <source>Size</source>
-        <translation type="unfinished"/>
+        <translation>Größe</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1187"/>
         <source>Dimensions</source>
-        <translation type="unfinished"/>
+        <translation>Abmessungen</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1188"/>
         <source>%1 × %2 pixels</source>
-        <translation type="unfinished"/>
+        <translation>%1 × %2 Pixel</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1190"/>
@@ -2089,27 +2089,27 @@ Feed „%1“ abonniert.</translation>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1196"/>
         <source>Loading documents…</source>
-        <translation type="unfinished"/>
+        <translation>Dokumente werden geladen…</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1197"/>
         <source>Unread document update</source>
-        <translation type="unfinished"/>
+        <translation>Ungelesene Dokumentaktualisierung</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1198"/>
         <source>No collaborative documents yet.</source>
-        <translation type="unfinished"/>
+        <translation>Noch keine gemeinsamen Dokumente.</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1199"/>
         <source>Search documents or conversations</source>
-        <translation type="unfinished"/>
+        <translation>Dokumente oder Unterhaltungen suchen</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1200"/>
         <source>No matching documents.</source>
-        <translation type="unfinished"/>
+        <translation>Keine passenden Dokumente.</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1201"/>
@@ -2494,7 +2494,7 @@ Feed „%1“ abonniert.</translation>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1324"/>
         <source>Disable tips</source>
-        <translation type="unfinished"/>
+        <translation>Tipps deaktivieren</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1335"/>
@@ -6606,17 +6606,17 @@ Bitte bestätigen Sie den Import auf dem neuen Gerät.</translation>
         <translation>Suche läuft…</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1099"/>
+        <location filename="../src/core/contactmodel.cpp" line="1103"/>
         <source>Invalid ID</source>
         <translation>Ungültige ID</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1102"/>
+        <location filename="../src/core/contactmodel.cpp" line="1106"/>
         <source>Username not found</source>
         <translation>Benutzername nicht gefunden</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1105"/>
+        <location filename="../src/core/contactmodel.cpp" line="1109"/>
         <source>Unable to lookup…</source>
         <translation>Suche nicht möglich…</translation>
     </message>

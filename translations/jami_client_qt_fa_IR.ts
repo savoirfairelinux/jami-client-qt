@@ -2052,7 +2052,7 @@ to the %1 feed.</source>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1186"/>
         <source>Size</source>
-        <translation type="unfinished"/>
+        <translation>اندازه</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1187"/>
@@ -6606,17 +6606,17 @@ Please confirm the import on the new device.</source>
         <translation>در حال جستجو...</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1099"/>
+        <location filename="../src/core/contactmodel.cpp" line="1103"/>
         <source>Invalid ID</source>
         <translation>شناسهٔ نامعتبر</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1102"/>
+        <location filename="../src/core/contactmodel.cpp" line="1106"/>
         <source>Username not found</source>
         <translation>نام کاربری پیدا نشد</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1105"/>
+        <location filename="../src/core/contactmodel.cpp" line="1109"/>
         <source>Unable to lookup…</source>
         <translation>امکان جستجو وجود ندارد…</translation>
     </message>

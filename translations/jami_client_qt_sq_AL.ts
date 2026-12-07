@@ -272,7 +272,7 @@
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="66"/>
         <source>Media library</source>
-        <translation type="unfinished"/>
+        <translation>Mediatekë</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="67"/>
@@ -1561,7 +1561,7 @@
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="690"/>
         <source>Replying to %1</source>
-        <translation type="unfinished"/>
+        <translation>Në përgjigje të %1</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="691"/>
@@ -1899,7 +1899,7 @@ nga prurja %1.</translation>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1115"/>
         <source>Show homepage tips</source>
-        <translation type="unfinished"/>
+        <translation>Shfaq ndihmëza faqeje hyrëse</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1117"/>
@@ -1994,47 +1994,47 @@ nga prurja %1.</translation>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1172"/>
         <source>Loading shared files...</source>
-        <translation type="unfinished"/>
+        <translation>Po ngarkohen kartelat e ndara</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1173"/>
         <source>No shared files yet.</source>
-        <translation type="unfinished"/>
+        <translation>Ende pa kartela të ndara</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1174"/>
         <source>Search files or conversations</source>
-        <translation type="unfinished"/>
+        <translation>Kërkoni në kartela ose biseda</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1175"/>
         <source>No matching files.</source>
-        <translation type="unfinished"/>
+        <translation>S’ka kartela me përkim</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1176"/>
         <source>Could not load shared files.</source>
-        <translation type="unfinished"/>
+        <translation>S’u ngarkuan dot kartela e ndara.</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1177"/>
         <source>Unnamed file</source>
-        <translation type="unfinished"/>
+        <translation>Kartelë pa emër</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1178"/>
         <source>This file is not on this device.</source>
-        <translation type="unfinished"/>
+        <translation>Kjo kartelë s’gjenden në këtë pajisje.</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1179"/>
         <source>File info</source>
-        <translation type="unfinished"/>
+        <translation>Hollësi kartele</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1180"/>
         <source>&quot;%1&quot; will be deleted from this device only. Other members keep it.</source>
-        <translation type="unfinished"/>
+        <translation>“%1” do të fshihet vetëm nga kjo pajisje. Anëtarë të tjerë e mbajnë.</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1181"/>
@@ -2044,12 +2044,12 @@ nga prurja %1.</translation>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1184"/>
         <source>Sender</source>
-        <translation type="unfinished"/>
+        <translation>Dërgues</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1185"/>
         <source>Shared on</source>
-        <translation type="unfinished"/>
+        <translation>Ndarë më</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1186"/>
@@ -2059,12 +2059,12 @@ nga prurja %1.</translation>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1187"/>
         <source>Dimensions</source>
-        <translation type="unfinished"/>
+        <translation>Përmasa</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1188"/>
         <source>%1 × %2 pixels</source>
-        <translation type="unfinished"/>
+        <translation>%1 × %2 piksela</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1190"/>
@@ -2089,27 +2089,27 @@ nga prurja %1.</translation>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1196"/>
         <source>Loading documents…</source>
-        <translation type="unfinished"/>
+        <translation>Po ngarkohen dokumente…</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1197"/>
         <source>Unread document update</source>
-        <translation type="unfinished"/>
+        <translation>Përditësim dokumenti të palexuar</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1198"/>
         <source>No collaborative documents yet.</source>
-        <translation type="unfinished"/>
+        <translation>Ende pa dokumente me bashkëpunim</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1199"/>
         <source>Search documents or conversations</source>
-        <translation type="unfinished"/>
+        <translation>Kërkoni në dokumente ose biseda</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1200"/>
         <source>No matching documents.</source>
-        <translation type="unfinished"/>
+        <translation>S’ka dokumente me përkim.</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1201"/>
@@ -6608,17 +6608,17 @@ Ju lutemi, ripohoni importimin te pajisja e re.</translation>
         <translation>Po kërkohet…</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1099"/>
+        <location filename="../src/core/contactmodel.cpp" line="1103"/>
         <source>Invalid ID</source>
         <translation>ID e pavlefshme</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1102"/>
+        <location filename="../src/core/contactmodel.cpp" line="1106"/>
         <source>Username not found</source>
         <translation>S’u gjet emër përdoruesi</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1105"/>
+        <location filename="../src/core/contactmodel.cpp" line="1109"/>
         <source>Unable to lookup…</source>
         <translation>S’arrihet të bëhet kërkim…</translation>
     </message>

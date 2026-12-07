@@ -165,7 +165,7 @@
     <message>
         <location filename="../src/app/currentconversation.cpp" line="165"/>
         <source>Feed</source>
-        <translation type="unfinished"/>
+        <translation>Uudisvoog</translation>
     </message>
     <message>
         <location filename="../src/app/currentconversation.cpp" line="384"/>
@@ -1311,7 +1311,7 @@ Kasutajakonto tunnus: ```%2```</translation>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="425"/>
         <source>Feed details</source>
-        <translation type="unfinished"/>
+        <translation>Uudisvoo üksikasjad</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="440"/>
@@ -1536,27 +1536,27 @@ Kasutajakonto tunnus: ```%2```</translation>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="685"/>
         <source>Open thread</source>
-        <translation type="unfinished"/>
+        <translation>Ava jutulõng</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="686"/>
         <source>1 reply</source>
-        <translation type="unfinished"/>
+        <translation>1 vastus</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="687"/>
         <source>%1 replies</source>
-        <translation type="unfinished"/>
+        <translation>%1 vastust</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="688"/>
         <source>1 comment</source>
-        <translation type="unfinished"/>
+        <translation>1 kommentaar</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="689"/>
         <source>%1 comments</source>
-        <translation type="unfinished"/>
+        <translation>%1 kommentaari</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="690"/>
@@ -1656,7 +1656,7 @@ Kasutajakonto tunnus: ```%2```</translation>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="899"/>
         <source>Feeds</source>
-        <translation type="unfinished"/>
+        <translation>Uudisvood</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="900"/>
@@ -1807,12 +1807,12 @@ to the %1 feed.</source>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1026"/>
         <source>%L1 member</source>
-        <translation type="unfinished"/>
+        <translation>%L1 liiget</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1029"/>
         <source>Feed name</source>
-        <translation type="unfinished"/>
+        <translation>Uudisvoo nimi</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1035"/>
@@ -1838,7 +1838,7 @@ to the %1 feed.</source>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1053"/>
         <source>%1 (%L2)</source>
         <extracomment>%1 is a button label such as &quot;New group&quot;; %L2 is the number of participants.</extracomment>
-        <translation type="unfinished"/>
+        <translation>%1 (%L2)</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1054"/>
@@ -1853,7 +1853,7 @@ to the %1 feed.</source>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1056"/>
         <source>All contacts</source>
-        <translation type="unfinished"/>
+        <translation>Kõik kontaktid</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1057"/>
@@ -2043,7 +2043,7 @@ to the %1 feed.</source>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1184"/>
         <source>Sender</source>
-        <translation type="unfinished"/>
+        <translation>Saatja</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1185"/>
@@ -2053,7 +2053,7 @@ to the %1 feed.</source>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1186"/>
         <source>Size</source>
-        <translation type="unfinished"/>
+        <translation>Suurus</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1187"/>
@@ -2493,7 +2493,7 @@ to the %1 feed.</source>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1324"/>
         <source>Disable tips</source>
-        <translation type="unfinished"/>
+        <translation>Lülita kohtvihjed välja</translation>
     </message>
     <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="1335"/>
@@ -5870,7 +5870,7 @@ Jätkamiseks palun kinnita importimine uues seadmes.</translation>
     <message>
         <location filename="../src/core/interaction.cpp" line="91"/>
         <source>Feed created</source>
-        <translation type="unfinished"/>
+        <translation>Uusisvoog on loodud</translation>
     </message>
     <message>
         <location filename="../src/core/interaction.cpp" line="93"/>
@@ -6607,17 +6607,17 @@ Jätkamiseks palun kinnita importimine uues seadmes.</translation>
         <translation>Otsime...</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1099"/>
+        <location filename="../src/core/contactmodel.cpp" line="1103"/>
         <source>Invalid ID</source>
         <translation>Vigane tunnus</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1102"/>
+        <location filename="../src/core/contactmodel.cpp" line="1106"/>
         <source>Username not found</source>
         <translation>Kasutajanime ei leidu</translation>
     </message>
     <message>
-        <location filename="../src/core/contactmodel.cpp" line="1105"/>
+        <location filename="../src/core/contactmodel.cpp" line="1109"/>
         <source>Unable to lookup…</source>
         <translation>Teatmeotsing ei õnnestu…</translation>
     </message>
