@@ -17,7 +17,10 @@
 
 #include "conversationlistproxymodel.h"
 #include "conversationsadapter.h"
+#include "dbus/configurationmanager.h"
 #include "globaltestenvironment.h"
+
+#include <QScopeGuard>
 
 #include <gtest/gtest.h>
 
@@ -91,6 +94,134 @@ ids(const ConversationListProxyModel& proxy)
     return result;
 }
 } // namespace
+
+TEST(ConversationModel, ConversationAddedPromotesInvitationBeforeRepositoryIsReady)
+{
+    auto* instance = globalEnv.lrcInstance.data();
+    auto& accountModel = instance->accountModel();
+    const auto accountId = accountModel.createNewAccount(lrc::api::profile::Type::JAMI, {{"alias", "Swarm list test"}});
+    const auto inviterId = accountModel.createNewAccount(lrc::api::profile::Type::JAMI, {{"alias", "Swarm inviter"}});
+    const auto cleanup = qScopeGuard([&] {
+        accountModel.removeAccount(accountId);
+        accountModel.removeAccount(inviterId);
+        EXPECT_TRUE(QTest::qWaitFor(
+            [&] { return !accountModel.hasAccount(accountId) && !accountModel.hasAccount(inviterId); }));
+    });
+    auto& configuration = ConfigurationManager::instance();
+    ASSERT_TRUE(QTest::qWaitFor(
+        [&] {
+            return accountModel.hasAccount(accountId) && accountModel.hasAccount(inviterId)
+                   && configuration.getVolatileAccountDetails(accountId).value("Account.deviceAnnounced") == "true"
+                   && configuration.getVolatileAccountDetails(inviterId).value("Account.deviceAnnounced") == "true";
+        },
+        15000));
+    instance->set_currentAccountId(accountId);
+
+    auto& model = *accountModel.getAccountInfo(accountId).conversationModel;
+    ConversationListProxyModel proxy(&model);
+    SelectableListProxyModel searchProxy(nullptr);
+    ConversationsAdapter adapter(globalEnv.systemTray.data(), instance, &proxy, &searchProxy);
+    const auto recipient = accountModel.getAccountInfo(accountId).profileInfo.uri;
+    const auto inviter = accountModel.getAccountInfo(inviterId).profileInfo.uri;
+    configuration.sendTrustRequest(inviterId, recipient, {});
+    ASSERT_TRUE(QTest::qWaitFor([&] { return !configuration.getTrustRequests(accountId).isEmpty(); }, 15000));
+    const auto dialogId = configuration.getTrustRequests(accountId).front().value("conversationId");
+    ASSERT_FALSE(dialogId.isEmpty());
+    configuration.acceptConversationRequest(accountId, dialogId);
+    ASSERT_TRUE(QTest::qWaitFor(
+        [&] {
+            return configuration.conversationInfos(accountId, dialogId).value("mode") == "0"
+                   && !configuration.getConversationMembers(accountId, dialogId).isEmpty();
+        },
+        15000));
+    const QString title = "Offline feed";
+    const auto convId = configuration.startFeedConversation(inviterId, {{"title", title}}, false);
+    ASSERT_FALSE(convId.isEmpty());
+    configuration.addConversationMember(inviterId, convId, recipient);
+    ASSERT_TRUE(QTest::qWaitFor([&] { return model.getConversationForUid(convId).has_value(); }, 15000));
+    ASSERT_TRUE(model.getConversationForUid(convId)->get().isRequest);
+    ASSERT_FALSE(ids(proxy).contains(convId));
+    instance->set_selectedConvUid(convId);
+
+    configuration.sendRegister(inviterId, false);
+    ASSERT_TRUE(QTest::qWaitFor([&] {
+        return configuration.getVolatileAccountDetails(inviterId).value("Account.registrationStatus") == "UNREGISTERED";
+    }));
+
+    QSignalSpy newConversationSpy(&model, &ConversationModel::newConversation);
+    QSignalSpy addedSpy(&model, &ConversationModel::conversationAdded);
+    model.acceptConversationRequest(convId);
+    ASSERT_TRUE(QTest::qWaitFor([&] { return addedSpy.count() == 1; }));
+
+    ASSERT_TRUE(model.getConversationForUid(convId));
+    const auto& conversation = model.getConversationForUid(convId)->get();
+    EXPECT_FALSE(conversation.isRequest);
+    EXPECT_TRUE(conversation.needsSyncing);
+    EXPECT_EQ(conversation.mode, Mode::FEED);
+    EXPECT_EQ(conversation.infos.value("syncing"), "true");
+    EXPECT_EQ(model.title(convId), title);
+    EXPECT_EQ(model.peersForConversation(convId), VectorString {inviter});
+    EXPECT_TRUE(ids(proxy).contains(convId));
+    EXPECT_FALSE(adapter.get_invitationsOnly());
+    EXPECT_EQ(instance->get_selectedConvUid(), convId);
+    EXPECT_EQ(newConversationSpy.count(), 0);
+
+    // Replay the addition without a client-side invitation, using the same offline daemon entry.
+    Q_EMIT configuration.conversationRemoved(accountId, convId);
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::MetaCall);
+    ASSERT_FALSE(model.getConversationForUid(convId));
+    Q_EMIT configuration.conversationAdded(accountId, convId);
+    Q_EMIT configuration.conversationAdded(accountId, convId);
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::MetaCall);
+
+    const auto listed = model.getConversationForUid(convId);
+    ASSERT_TRUE(listed);
+    EXPECT_EQ(listed->get().mode, Mode::FEED);
+    EXPECT_TRUE(listed->get().needsSyncing);
+    EXPECT_TRUE(listed->get().participants.isEmpty());
+    EXPECT_EQ(model.title(convId), title);
+    EXPECT_TRUE(ids(proxy).contains(convId));
+    EXPECT_EQ(newConversationSpy.count(), 1);
+}
+
+TEST(ConversationModel, ConversationAddedIgnoresMissingSwarm)
+{
+    auto& accountModel = globalEnv.lrcInstance->accountModel();
+    const auto accountId = accountModel.createNewAccount(lrc::api::profile::Type::JAMI, {{"alias", "Swarm sync test"}});
+    const auto cleanup = qScopeGuard([&] {
+        accountModel.removeAccount(accountId);
+        EXPECT_TRUE(QTest::qWaitFor([&] { return !accountModel.hasAccount(accountId); }));
+    });
+    ASSERT_TRUE(QTest::qWaitFor([&] { return accountModel.hasAccount(accountId); }));
+
+    auto& model = *accountModel.getAccountInfo(accountId).conversationModel;
+    ConversationListProxyModel proxy(&model);
+    auto& configuration = ConfigurationManager::instance();
+    const QString convId = "missing-swarm";
+    QSignalSpy newConversationSpy(&model, &ConversationModel::newConversation);
+    Q_EMIT configuration.conversationAdded(accountId, convId);
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::MetaCall);
+    EXPECT_FALSE(model.getConversationForUid(convId));
+    EXPECT_FALSE(ids(proxy).contains(convId));
+    EXPECT_EQ(newConversationSpy.count(), 0);
+
+    QStringList events;
+    QObject::connect(&model, &ConversationModel::conversationAdded, &proxy, [&](const QString& id) {
+        events.append("added:" + id);
+    });
+    QObject::connect(&model, &ConversationModel::conversationReady, &proxy, [&](const QString& id) {
+        events.append("ready:" + id);
+    });
+    QString createdId;
+    ASSERT_TRUE(QTest::qWaitFor([&] {
+        createdId = configuration.startConversation(accountId);
+        return !createdId.isEmpty();
+    }));
+    ASSERT_TRUE(QTest::qWaitFor([&] { return events.size() >= 2; }));
+    EXPECT_EQ(events, (QStringList {"added:" + createdId, "ready:" + createdId}));
+    ASSERT_TRUE(model.getConversationForUid(createdId));
+    EXPECT_FALSE(model.getConversationForUid(createdId)->get().needsSyncing);
+}
 
 TEST(ConversationsAdapter, SelectingInvitationKeepsAllInvitationsCategory)
 {

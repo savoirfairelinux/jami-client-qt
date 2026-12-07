@@ -1020,6 +1020,7 @@ Item {
     property string ignore: qsTr("Ignore")
     property string invitationViewAcceptedConversation: qsTr("You have accepted\nthe conversation invitation.")
     property string invitationViewWaitingForSync: qsTr("Waiting for %1\nto connect to synchronize the conversation…")
+    property string invitationViewSyncing: qsTr("Waiting to synchronize the conversation…")
 
     // SwarmDetailsPanel (group conversation panel)
     property string members: qsTr("%L1 members")
