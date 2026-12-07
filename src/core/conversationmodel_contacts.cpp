@@ -488,19 +488,18 @@ ConversationModel::addSwarmConversation(const QString& convId)
             auto msg = interaction::Info(messageMap, owner.profileInfo.uri);
             conversation.interactions->append(convId, msg);
         }
-        emplaceBackConversation(std::move(conversation));
-        return true;
+    } else {
+        if (members.isEmpty()) {
+            qWarning() << Q_FUNC_INFO << "No members for ready conversation" << convId;
+            return false;
+        }
+        if (Lrc::dbusIsValid()) {
+            // Because the daemon may have already loaded interactions
+            // we clear them to receive all signals
+            configuration.clearCache(owner.id, convId);
+        }
+        updateSwarmMembers(conversation, members);
     }
-    if (members.isEmpty()) {
-        qWarning() << Q_FUNC_INFO << "No members for ready conversation" << convId;
-        return false;
-    }
-    if (Lrc::dbusIsValid()) {
-        // Because the daemon may have already loaded interactions
-        // we clear them to receive all signals
-        configuration.clearCache(owner.id, convId);
-    }
-    updateSwarmMembers(conversation, members);
 
     // If conversation has only one peer it is possible that non swarm conversation was created.
     // remove non swarm conversation
@@ -520,8 +519,10 @@ ConversationModel::addSwarmConversation(const QString& convId)
         } catch (...) {
         }
     }
+    const auto syncing = conversation.needsSyncing;
     emplaceBackConversation(std::move(conversation));
-    configuration.loadConversation(owner.id, convId, "", 1);
+    if (!syncing)
+        configuration.loadConversation(owner.id, convId, "", 1);
     return true;
 }
 

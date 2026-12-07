@@ -189,6 +189,65 @@ TEST(ConversationModel, ConversationAddedPromotesInvitationBeforeRepositoryIsRea
     EXPECT_EQ(newConversationSpy.count(), 1);
 }
 
+TEST(ConversationModel, ConversationAddedReplacesLegacyEntryWhileSyncing)
+{
+    auto& accountModel = globalEnv.lrcInstance->accountModel();
+    const auto accountId = accountModel.createNewAccount(lrc::api::profile::Type::JAMI, {{"alias", "Legacy test"}});
+    const auto peerId = accountModel.createNewAccount(lrc::api::profile::Type::JAMI, {{"alias", "Legacy peer"}});
+    const auto cleanup = qScopeGuard([&] {
+        accountModel.removeAccount(accountId);
+        accountModel.removeAccount(peerId);
+        EXPECT_TRUE(
+            QTest::qWaitFor([&] { return !accountModel.hasAccount(accountId) && !accountModel.hasAccount(peerId); }));
+    });
+    auto& configuration = ConfigurationManager::instance();
+    ASSERT_TRUE(QTest::qWaitFor(
+        [&] {
+            return accountModel.hasAccount(accountId) && accountModel.hasAccount(peerId)
+                   && configuration.getVolatileAccountDetails(accountId).value("Account.deviceAnnounced") == "true"
+                   && configuration.getVolatileAccountDetails(peerId).value("Account.deviceAnnounced") == "true";
+        },
+        networkTimeout));
+
+    const auto& account = accountModel.getAccountInfo(accountId);
+    auto& model = *account.conversationModel;
+    ConversationListProxyModel proxy(&model);
+    const auto self = account.profileInfo.uri;
+    const auto peer = accountModel.getAccountInfo(peerId).profileInfo.uri;
+    configuration.sendTrustRequest(peerId, self, {});
+    ASSERT_TRUE(QTest::qWaitFor([&] { return !configuration.getTrustRequests(accountId).isEmpty(); }, networkTimeout));
+    const auto convId = configuration.getTrustRequests(accountId).front().value("conversationId");
+    ASSERT_FALSE(convId.isEmpty());
+
+    // Accept while the peer is offline so the conversation stays uncloned.
+    configuration.sendRegister(peerId, false);
+    ASSERT_TRUE(QTest::qWaitFor([&] {
+        return configuration.getVolatileAccountDetails(peerId).value("Account.registrationStatus") == "UNREGISTERED";
+    }));
+    configuration.acceptConversationRequest(accountId, convId);
+    ASSERT_TRUE(QTest::qWaitFor([&] { return configuration.getConversations(accountId).contains(convId); }, 15000));
+    ASSERT_EQ(configuration.conversationInfos(accountId, convId).value("syncing"), "true");
+
+    // As on a linked device: a call from the peer left a non-swarm entry, then sync lists the swarm.
+    Q_EMIT configuration.conversationRemoved(accountId, convId);
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::MetaCall);
+    ASSERT_FALSE(model.getConversationForUid(convId));
+    Q_EMIT account.contactModel->newCall(peer, "legacy-call", false, self);
+    ASSERT_TRUE(model.getConversationForUid(peer));
+    ASSERT_EQ(model.getConversationForUid(peer)->get().mode, Mode::NON_SWARM);
+
+    Q_EMIT configuration.conversationAdded(accountId, convId);
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::MetaCall);
+
+    ASSERT_TRUE(model.getConversationForUid(convId));
+    EXPECT_TRUE(model.getConversationForUid(convId)->get().needsSyncing);
+    EXPECT_FALSE(model.getConversationForUid(peer));
+    proxy.setInvitationsOnly(false);
+    EXPECT_EQ(ids(proxy), QStringList {convId});
+    proxy.setInvitationsOnly(true);
+    EXPECT_TRUE(ids(proxy).isEmpty());
+}
+
 TEST(ConversationModel, ConversationAddedIgnoresMissingSwarm)
 {
     auto& accountModel = globalEnv.lrcInstance->accountModel();
