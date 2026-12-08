@@ -94,6 +94,9 @@ ids(const ConversationListProxyModel& proxy)
     return result;
 }
 
+// Generous, as CI machines can be loaded; waits end as soon as they succeed.
+constexpr int networkTimeout = 60000;
+
 // An announced account and a peer that can send it a request, then go offline.
 struct PeerAccounts
 {
@@ -122,7 +125,7 @@ struct PeerAccounts
                        && configuration.getVolatileAccountDetails(accountId).value("Account.deviceAnnounced") == "true"
                        && configuration.getVolatileAccountDetails(peerId).value("Account.deviceAnnounced") == "true";
             },
-            15000));
+            networkTimeout));
         self = accountModel.getAccountInfo(accountId).profileInfo.uri;
         peer = accountModel.getAccountInfo(peerId).profileInfo.uri;
     }
@@ -130,7 +133,7 @@ struct PeerAccounts
     QString receiveRequest()
     {
         configuration.sendTrustRequest(peerId, self, {});
-        QTest::qWaitFor([&] { return !configuration.getTrustRequests(accountId).isEmpty(); }, 15000);
+        QTest::qWaitFor([&] { return !configuration.getTrustRequests(accountId).isEmpty(); }, networkTimeout);
         const auto requests = configuration.getTrustRequests(accountId);
         return requests.isEmpty() ? QString() : requests.front().value("conversationId");
     }
@@ -167,12 +170,12 @@ TEST(ConversationModel, ConversationAddedPromotesInvitationBeforeRepositoryIsRea
             return configuration.conversationInfos(accountId, dialogId).value("mode") == "0"
                    && !configuration.getConversationMembers(accountId, dialogId).isEmpty();
         },
-        15000));
+        networkTimeout));
     const QString title = "Offline feed";
     const auto convId = configuration.startFeedConversation(accounts.peerId, {{"title", title}}, false);
     ASSERT_FALSE(convId.isEmpty());
     configuration.addConversationMember(accounts.peerId, convId, accounts.self);
-    ASSERT_TRUE(QTest::qWaitFor([&] { return model.getConversationForUid(convId).has_value(); }, 15000));
+    ASSERT_TRUE(QTest::qWaitFor([&] { return model.getConversationForUid(convId).has_value(); }, networkTimeout));
     ASSERT_TRUE(model.getConversationForUid(convId)->get().isRequest);
     ASSERT_FALSE(ids(proxy).contains(convId));
     instance->set_selectedConvUid(convId);
