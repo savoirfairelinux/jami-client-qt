@@ -101,14 +101,18 @@ pipeline {
 
                             def dockerTopDir = '/foo/'
                             ansiColor('css') {
-                                exec_cmd("""
-                                    cmake -B ${dockerTopDir}/build ${dockerTopDir} \\
-                                        -DCMAKE_BUILD_TYPE=Release \\
-                                        -DCMAKE_INSTALL_PREFIX=${dockerTopDir}/install \\
-                                        -DBUILD_TESTING=On \\
-                                        -DCMAKE_PREFIX_PATH=/usr/lib/libqt-jami/
-                                    cmake --build ${dockerTopDir}/build -j${cpuCount}
-                                """)
+                                // Each build uses every core, so concurrent builds on this
+                                // node only compete, and can run out of memory.
+                                lock('jami-buildmachine-04-build') {
+                                    exec_cmd("""
+                                        cmake -B ${dockerTopDir}/build ${dockerTopDir} \\
+                                            -DCMAKE_BUILD_TYPE=Release \\
+                                            -DCMAKE_INSTALL_PREFIX=${dockerTopDir}/install \\
+                                            -DBUILD_TESTING=On \\
+                                            -DCMAKE_PREFIX_PATH=/usr/lib/libqt-jami/
+                                        cmake --build ${dockerTopDir}/build -j${cpuCount}
+                                    """)
+                                }
                                 // Run tests sequentially: both test suites share the same
                                 // jami temp directory (/tmp/jami_test/) and both wipe it at
                                 // startup, so parallel execution causes a SEGFAULT when the
