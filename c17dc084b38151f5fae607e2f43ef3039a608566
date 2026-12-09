@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "de3c4c30_ecbe863b",
+        "filename": "tests/unittests/conversationlistproxymodel_unittest.cpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 196,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-09T20:31:16Z",
+      "side": 1,
+      "message": "[warning] Line 196: 🟡 This `QTest::qWaitFor` in the cleanup path still uses the default timeout. In slow CI, account removal can exceed the default and make teardown flaky; pass `networkTimeout` explicitly here (as done in the rest of this test) so teardown uses the same stability budget.",
+      "revId": "c17dc084b38151f5fae607e2f43ef3039a608566",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
