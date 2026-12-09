@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e6f648bb_b1b02cb3",
+        "filename": "tests/unittests/conversationlistproxymodel_unittest.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 134,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-09T19:58:25Z",
+      "side": 1,
+      "message": "[warning] Line 134: 🟡 `receiveRequest()` no longer asserts that `QTest::qWaitFor(...)` succeeded before reading trust requests. This weakens failure diagnostics and can hide timeout root causes behind a later `convId.isEmpty()` assertion. Restore an `ASSERT_TRUE(QTest::qWaitFor(..., networkTimeout))` (as in the previous version) so the test fails at the actual synchronization point.",
+      "revId": "cf8055b3391b5eb16fee393dd98464ec40971cc3",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
