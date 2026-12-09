@@ -16,6 +16,24 @@
       "message": "[warning] Line 224: 🟡 This `QTest::qWaitFor` call relies on the default timeout, while this file otherwise uses `networkTimeout` explicitly for loaded CI environments. Use `networkTimeout` here too so this offline-registration wait has the same flake-resistant budget as the surrounding assertions.",
       "revId": "005b6707349d191eec78fd4807f534880ed6ddf9",
       "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5361b054_8d47dfb6",
+        "filename": "tests/unittests/conversationlistproxymodel_unittest.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 224,
+      "author": {
+        "id": 90
+      },
+      "writtenOn": "2026-12-09T20:30:19Z",
+      "side": 1,
+      "message": "Done: uses networkTimeout.",
+      "parentUuid": "6acabf88_93bd503c",
+      "revId": "005b6707349d191eec78fd4807f534880ed6ddf9",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
     }
   ]
 }
