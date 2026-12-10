@@ -16,9 +16,9 @@
  */
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.impl
 import QtQuick.Layouts
 import net.jami.Constants 1.1
-import "../"
 
 // General menu item.
 // Can control top, bottom, left, right border width.
@@ -32,63 +32,100 @@ MenuItem {
     property string iconSource: ""
     property bool canTrigger: true
     property bool dangerous: false
+    property bool addMenuSeparatorBefore: false
     property string content: ""
+    property var shortcutSequence: action ? action.shortcut : ""
     property BaseContextMenu parentMenu
-    property int itemRealWidth: implicitWidth
+    property int itemPreferredHeight: JamiTheme.generalMenuItemHeight
     property alias isActif: root.enabled
 
-    height: JamiTheme.generalMenuItemHeight
+    readonly property bool emphasized: enabled && (hovered || activeFocus)
+    readonly property color labelColor: dangerous && emphasized ? JamiTheme.generalMenuItemDangerColor : JamiTheme.textColor
+    readonly property color glyphColor: dangerous && emphasized ? labelColor : JamiTheme.iconButtonNeutralColor
 
-    indicator: Button {
-        anchors.left: root.left
-        anchors.leftMargin: JamiTheme.generalMenuItemPadding
-        anchors.verticalCenter: root.verticalCenter
+    text: itemName
+    implicitHeight: itemPreferredHeight
+    horizontalPadding: JamiTheme.menuBorderPreferredHeight + JamiTheme.generalMenuItemPadding
+    topPadding: 0
+    bottomPadding: 0
 
-        icon.width: JamiTheme.iconButtonMedium
-        icon.height: JamiTheme.iconButtonMedium
-        icon.source: iconSource
-        icon.color: JamiTheme.textColor
+    indicator: null
+    arrow: null
 
+    Shortcut {
+        id: shortcutHint
+
+        sequences: root.shortcutSequence ? [root.shortcutSequence] : []
         enabled: false
+    }
 
-        opacity: root.hovered ? 1.0 : 0.6
+    contentItem: RowLayout {
+        spacing: 10
+        opacity: root.enabled ? 1 : 0.55
 
-        Behavior on opacity {
-            NumberAnimation {
-                duration: JamiTheme.shortFadeDuration
-            }
+        IconImage {
+            visible: root.iconSource.length > 0 || (root.parentMenu !== null && root.parentMenu.alignItemIcons)
+            Layout.preferredWidth: JamiTheme.generalMenuItemIconSize
+            Layout.preferredHeight: JamiTheme.generalMenuItemIconSize
+            source: root.iconSource
+            sourceSize.width: JamiTheme.generalMenuItemIconSize
+            sourceSize.height: JamiTheme.generalMenuItemIconSize
+            color: root.glyphColor
         }
 
-        // We dont want a background for the button itself
-        background.visible: false
+        Text {
+            Layout.fillWidth: true
+            text: root.text
+            elide: Text.ElideRight
+            font.pointSize: JamiTheme.textFontSize
+            font.bold: root.bold
+            color: root.labelColor
+        }
 
-        visible: iconSource.length > 0
+        Text {
+            visible: text.length > 0
+            text: shortcutHint.nativeText
+            elide: Text.ElideRight
+            font.pointSize: JamiTheme.textFontSize
+            color: JamiTheme.iconButtonNeutralColor
+        }
+
+        IconImage {
+            visible: root.checkable
+            opacity: root.checked ? 1 : 0
+            Layout.preferredWidth: JamiTheme.generalMenuItemIconSize
+            Layout.preferredHeight: JamiTheme.generalMenuItemIconSize
+            source: root.checkable ? JamiResources.check_black_24dp_svg : ""
+            color: root.glyphColor
+        }
+
+        IconImage {
+            visible: root.subMenu !== null
+            Layout.preferredWidth: JamiTheme.generalMenuItemIconSize
+            Layout.preferredHeight: JamiTheme.generalMenuItemIconSize
+            source: root.subMenu ? JamiResources.bidirectional_chevron_right_black_24dp_svg : ""
+            mirror: root.mirrored
+            color: root.glyphColor
+        }
     }
-
-    contentItem: Text {
-        anchors.left: root.indicator.visible ? root.indicator.right : root.background.left
-        anchors.right: root.background.right
-        anchors.leftMargin: root.indicator.visible ? JamiTheme.generalMenuItemPadding / 2 : background.radius
-        anchors.rightMargin: JamiTheme.generalMenuItemPadding / 2
-        anchors.verticalCenter: root.verticalCenter
-
-        text: itemName
-        elide: Text.ElideRight
-        font.pointSize: JamiTheme.textFontSize
-        font.bold: root.bold
-        verticalAlignment: Text.AlignVCenter
-        color: dangerous ? JamiTheme.redColor : JamiTheme.textColor
-    }
-
-    highlighted: true
 
     background: Rectangle {
         anchors.fill: root
-        anchors.leftMargin: JamiTheme.generalMenuItemPadding
-        anchors.rightMargin: JamiTheme.generalMenuItemPadding
+        anchors.leftMargin: JamiTheme.menuBorderPreferredHeight
+        anchors.rightMargin: JamiTheme.menuBorderPreferredHeight
 
         radius: JamiTheme.generalMenuItemRadius
-        color: root.hovered || root.activeFocus ? JamiTheme.hoveredButtonColor : JamiTheme.globalIslandColor
+        border.width: root.enabled && root.visualFocus ? 1 : 0
+        border.color: root.dangerous ? JamiTheme.generalMenuItemDangerColor : JamiTheme.buttonTintedBlue
+        color: {
+            if (!root.emphasized)
+                return "transparent";
+            if (root.dangerous) {
+                const danger = JamiTheme.generalMenuItemDangerColor;
+                return Qt.rgba(danger.r, danger.g, danger.b, 0.08);
+            }
+            return JamiTheme.iconButtonHoverBackgroundColor;
+        }
 
         Behavior on color {
             ColorAnimation {

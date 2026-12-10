@@ -204,6 +204,7 @@ ColumnLayout {
                 tryVerify(() => feedRequestContextMenuUut.item !== null, 2000);
 
                 const menu = feedRequestContextMenuUut.item;
+                compare(menu.count, 2, "Related actions should not have a divider between them");
                 const itemNames = [];
                 for (let i = 0; i < menu.count; ++i) {
                     const menuItem = menu.itemAt(i);
@@ -240,6 +241,12 @@ ColumnLayout {
                                          .find(item => item.objectName === "contactDetails");
                 verify(detailsItem);
                 compare(detailsItem.itemName, JamiStrings.convDetails);
+
+                const items = Array.from({length: menu.count}, (_, i) => menu.itemAt(i));
+                const removeIndex = items.findIndex(item => item.objectName === "removeConversation");
+                verify(removeIndex > 0);
+                compare(items[removeIndex - 2], detailsItem);
+                compare(items[removeIndex - 1].itemName, undefined, "Destructive actions should follow a divider");
 
                 contextMenuUut.mode = Conversation.Mode.FEED;
                 tryCompare(detailsItem, "itemName", JamiStrings.feedDetails);

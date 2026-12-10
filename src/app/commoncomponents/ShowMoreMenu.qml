@@ -134,7 +134,6 @@ BaseContextMenu {
             itemName: JamiStrings.copy
             addMenuSeparatorAfter: true
             messageId: msgId
-            itemRealWidth: JamiTheme.menuItemsPreferredWidth
         },
         GeneralMenuItem {
             id: saveFile

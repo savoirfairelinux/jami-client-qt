@@ -400,12 +400,8 @@ Item {
     property real avatarPresenceRatio: 0.26
     property int avatarReadReceiptSize: 15
 
-    property int menuItemsPreferredWidth: 220
-    //property int menuItemsPreferredHeight: 36
     property int menuItemsCommonBorderWidth: 1
-    // HACK: BaseContextMenu seems to have a vertical one-off pixel issue.
-    // This value should be 4 ideally
-    property int menuBorderPreferredHeight: 4
+    property int menuBorderPreferredHeight: 6
 
     property real maximumWidthSettingsView: 516
     property real settingsHeaderpreferredHeight: 64
@@ -801,14 +797,14 @@ Item {
     property real iconButtonExtraLarge: 48
 
     // GeneralMenuItem
-    property real generalMenuItemIndicatorWidth: JamiTheme.iconButtonMedium
-    property real generalMenuItemIndicatorHeight: JamiTheme.iconButtonMedium
-    property real generalMenuItemHeight: generalMenuItemIndicatorHeight + generalMenuItemPadding + 12
-    property real generalMenuItemPadding: menuBorderPreferredHeight
+    property real generalMenuItemIconSize: 20
+    property real generalMenuItemHeight: 36
+    property real generalMenuItemPadding: 8
     property real generalMenuItemRadius: generalMenuItemHeight / 2
+    property color generalMenuItemDangerColor: darkTheme ? "#FF6B7A" : "#CC0022"
 
     // Base Context Menu
-    property real baseContextMenuRadius: generalMenuItemRadius + generalMenuItemPadding
+    property real baseContextMenuRadius: generalMenuItemRadius + menuBorderPreferredHeight
 
     // General Menu Item List
     property real generalMenuItemListIconWidth: JamiTheme.iconButtonLarge

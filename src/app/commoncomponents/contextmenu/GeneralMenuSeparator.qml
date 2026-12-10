@@ -21,25 +21,13 @@ import net.jami.Constants 1.1
 MenuSeparator {
     id: menuSeparator
 
-    property int separatorPreferredWidth: JamiTheme.menuItemsPreferredWidth
-    property int separatorPreferredHeight: 5
-    property string separatorColor: JamiTheme.globalIslandColor
-
-    padding: 0
-    topPadding: 1
-    bottomPadding: 1
+    horizontalPadding: 16
+    verticalPadding: 4
 
     contentItem: Rectangle {
-        implicitWidth: separatorPreferredWidth
-        implicitHeight: separatorPreferredHeight
-        color: separatorColor
-        radius: 5
+        implicitHeight: 1
+        color: JamiTheme.menuSeparatorColor
     }
 
-    background: Rectangle {
-        width: parent.width - 10
-        anchors.horizontalCenter: parent.horizontalCenter
-        color: separatorColor
-        radius: 5
-    }
+    background: null
 }

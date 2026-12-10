@@ -55,6 +55,7 @@ ContextMenuAutoLoader {
 
             canTrigger: root.selectionStart !== root.selectionEnd && !root.selectOnly
             itemName: JamiStrings.cut
+            shortcutSequence: StandardKey.Cut
             iconSource: JamiResources.content_cut_24dp_svg
             onClicked: root.lineEditObj.cut()
         },
@@ -63,6 +64,7 @@ ContextMenuAutoLoader {
 
             canTrigger: root.selectionStart !== root.selectionEnd
             itemName: JamiStrings.copy
+            shortcutSequence: StandardKey.Copy
             iconSource: JamiResources.content_copy_24dp_svg
             onClicked: root.lineEditObj.copy()
         },
@@ -72,6 +74,7 @@ ContextMenuAutoLoader {
             // Do not read the clipboard just to show the menu; the paste handler decides what to insert.
             canTrigger: !root.selectOnly && !!root.lineEditObj && !root.lineEditObj.readOnly
             itemName: JamiStrings.paste
+            shortcutSequence: StandardKey.Paste
             iconSource: JamiResources.content_paste_24dp_svg
             onClicked: {
                 if (root.customizePaste)

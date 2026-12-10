@@ -91,6 +91,8 @@ ContextMenuAutoLoader {
             id: deleteConversation
 
             canTrigger: mode === Conversation.Mode.NON_SWARM && !isInCall && !root.isBanned
+            dangerous: true
+            addMenuSeparatorBefore: true
             itemName: JamiStrings.deleteConversation
             iconSource: JamiResources.clear_24dp_svg
             onClicked: MessagesAdapter.clearConversationHistory(responsibleAccountId, responsibleConvUid)
@@ -100,6 +102,8 @@ ContextMenuAutoLoader {
             objectName: "removeConversation"
 
             canTrigger: !isFeedRequest && !isInCall && !root.isBanned
+            dangerous: true
+            addMenuSeparatorBefore: !deleteConversation.canTrigger
             itemName: mode === Conversation.Mode.ONE_TO_ONE ? JamiStrings.removeConversation
                       : mode === Conversation.Mode.FEED ? JamiStrings.unsubscribeFeed : JamiStrings.leaveGroup
             iconSource: mode === Conversation.Mode.FEED ? JamiResources.notification_remove_24dp_svg
@@ -121,6 +125,8 @@ ContextMenuAutoLoader {
             id: removeContact
 
             canTrigger: !isInCall && !root.isBanned && mode === Conversation.Mode.ONE_TO_ONE
+            dangerous: true
+            addMenuSeparatorBefore: !removeConversation.canTrigger && !deleteConversation.canTrigger
             itemName: JamiStrings.removeContact
             iconSource: JamiResources.kick_member_24dp_svg
             onClicked: {
@@ -172,6 +178,8 @@ ContextMenuAutoLoader {
             id: blockContact
 
             canTrigger: !isInCall && contactType !== Profile.Type.SIP && !root.isBanned && isCoreDialog && root.idText !== CurrentAccount.uri
+            dangerous: true
+            addMenuSeparatorBefore: !removeContact.canTrigger && !removeConversation.canTrigger && !deleteConversation.canTrigger
             itemName: JamiStrings.blockContact
             iconSource: JamiResources.block_black_24dp_svg
             onClicked: {
@@ -216,5 +224,5 @@ ContextMenuAutoLoader {
         }
     ]
 
-    Component.onCompleted: menuItemsToLoad = menuItems
+    Component.onCompleted: menuItemsToLoad = menuItems.filter(item => !item.dangerous).concat(menuItems.filter(item => item.dangerous))
 }

@@ -127,36 +127,5 @@ BaseContextMenu {
         }
     ]
 
-    Component.onCompleted: {
-        root.loadMenuItems(menuItems);
-        const createActionSeparator = root.generalMenuSeparatorList[0];
-        const audioMessageSeparator = root.generalMenuSeparatorList[1];
-        const videoMessageSeparator = root.generalMenuSeparatorList[2];
-
-        createActionSeparator.visible = Qt.binding(() => newEditableDocument.visible
-                                                             && (audioMessage.visible || videoMessage.visible || shareLocation.visible));
-        createActionSeparator.implicitHeight = Qt.binding(() => createActionSeparator.visible
-                                                                   ? createActionSeparator.contentItem.implicitHeight
-                                                                         + createActionSeparator.topPadding
-                                                                         + createActionSeparator.bottomPadding
-                                                                   : 0);
-        createActionSeparator.height = Qt.binding(() => createActionSeparator.implicitHeight);
-
-        audioMessageSeparator.visible = Qt.binding(() => audioMessage.visible
-                                                             && (videoMessage.visible || shareLocation.visible));
-        audioMessageSeparator.implicitHeight = Qt.binding(() => audioMessageSeparator.visible
-                                                                   ? audioMessageSeparator.contentItem.implicitHeight
-                                                                         + audioMessageSeparator.topPadding
-                                                                         + audioMessageSeparator.bottomPadding
-                                                                   : 0);
-        audioMessageSeparator.height = Qt.binding(() => audioMessageSeparator.implicitHeight);
-
-        videoMessageSeparator.visible = Qt.binding(() => videoMessage.visible && shareLocation.visible);
-        videoMessageSeparator.implicitHeight = Qt.binding(() => videoMessageSeparator.visible
-                                                                   ? videoMessageSeparator.contentItem.implicitHeight
-                                                                         + videoMessageSeparator.topPadding
-                                                                         + videoMessageSeparator.bottomPadding
-                                                                   : 0);
-        videoMessageSeparator.height = Qt.binding(() => videoMessageSeparator.implicitHeight);
-    }
+    Component.onCompleted: root.loadMenuItems(menuItems)
 }

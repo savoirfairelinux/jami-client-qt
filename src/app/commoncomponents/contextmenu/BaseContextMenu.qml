@@ -24,68 +24,64 @@ Menu {
 
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside | Popup.CloseOnPressOutsideParent
 
-    property int menuPreferredWidth: 0
     property int menuItemsPreferredHeight: 0
     property int menuSeparatorPreferredHeight: 0
+
+    implicitWidth: {
+        let widestRow = 0;
+        for (let i = 0; i < root.count; ++i) {
+            const item = root.itemAt(i);
+            // Closed popups hide every row, but still need a width before opening.
+            if (item && (!root.visible || item.visible))
+                widestRow = Math.max(widestRow, item.implicitWidth);
+        }
+
+        const preferred = Math.ceil(widestRow + leftPadding + rightPadding);
+        const window = root.parent ? root.parent.Window.window : null;
+        if (!window)
+            return preferred;
+        const available = window.width - Math.max(0, leftMargin) - Math.max(0, rightMargin);
+        return Math.max(0, Math.min(preferred, available));
+    }
 
     topPadding: JamiTheme.menuBorderPreferredHeight
     bottomPadding: JamiTheme.menuBorderPreferredHeight
 
-    property var generalMenuSeparatorList: []
+    property bool alignItemIcons: false
+
+    Component {
+        id: separatorComponent
+
+        GeneralMenuSeparator {}
+    }
 
     function loadMenuItems(menuItems) {
         var visibleItems = menuItems.filter(item => item.canTrigger);
-
-        // Establish the preferred width of the menu by taking the maximum width of the items
-        for (var j = 0; j < visibleItems.length; ++j) {
-            var currentItemWidth = visibleItems[j].itemPreferredWidth;
-            if (currentItemWidth !== JamiTheme.menuItemsPreferredWidth && currentItemWidth > menuPreferredWidth)
-                menuPreferredWidth = currentItemWidth;
-        }
+        alignItemIcons = visibleItems.some(item => item instanceof GeneralMenuItem && item.iconSource.length > 0);
 
         // Add the items to the menu
         for (var i = 0; i < visibleItems.length; ++i) {
-            visibleItems[i].parentMenu = root;
-            root.addItem(visibleItems[i]);
-            if (menuPreferredWidth)
-                visibleItems[i].itemRealWidth = menuPreferredWidth;
+            const item = visibleItems[i];
+            if (i > 0 && (visibleItems[i - 1].addMenuSeparatorAfter || item.addMenuSeparatorBefore))
+                root.addItem(separatorComponent.createObject());
+            item.parentMenu = root;
+            root.addItem(item);
             if (menuItemsPreferredHeight)
-                visibleItems[i].itemPreferredHeight = menuItemsPreferredHeight;
-            var menuSeparatorComponent, menuSeparatorComponentObj;
-            if (i !== visibleItems.length - 1) {
-                menuSeparatorComponent = Qt.createComponent("GeneralMenuSeparator.qml", Component.PreferSynchronous, root);
-                menuSeparatorComponentObj = menuSeparatorComponent.createObject();
-                generalMenuSeparatorList.push(menuSeparatorComponentObj);
-                root.addItem(menuSeparatorComponentObj);
-            }
-            if (visibleItems[i].addMenuSeparatorAfter) {
-                menuSeparatorComponent = Qt.createComponent("GeneralMenuSeparator.qml", Component.PreferSynchronous, root);
-                menuSeparatorComponentObj = menuSeparatorComponent.createObject(null, {
-                    "separatorColor": JamiTheme.menuSeparatorColor,
-                    "separatorPreferredHeight": 0
-                });
-                generalMenuSeparatorList.push(menuSeparatorComponentObj);
-                root.addItem(menuSeparatorComponentObj);
-                menuSeparatorComponentObj = menuSeparatorComponent.createObject();
-                generalMenuSeparatorList.push(menuSeparatorComponentObj);
-                root.addItem(menuSeparatorComponentObj);
-            }
+                item.itemPreferredHeight = menuItemsPreferredHeight;
         }
     }
 
     font.pointSize: JamiTheme.menuFontSize
 
     background: Rectangle {
-        implicitWidth: menuPreferredWidth ? menuPreferredWidth : JamiTheme.menuItemsPreferredWidth
-
         color: JamiTheme.globalIslandColor
         radius: JamiTheme.baseContextMenuRadius
         layer.enabled: true
         layer.effect: DropShadow {
             z: -1
-            horizontalOffset: 0.0
+            horizontalOffset: 3.0
             verticalOffset: 3.0
-            radius: 6
+            radius: 7
             color: "#29000000"
             transparentBorder: true
             samples: radius + 1

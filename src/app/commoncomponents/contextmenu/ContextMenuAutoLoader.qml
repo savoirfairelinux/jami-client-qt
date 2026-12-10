@@ -23,7 +23,6 @@ Loader {
     // Cannot have menuItemsToLoad directly assigned as list<GeneralMenuItem>
     // https://stackoverflow.com/questions/26733011/how-to-declare-list-property-in-qml
     property var menuItemsToLoad
-    property int contextMenuItemPreferredWidth: 0
     property int contextMenuItemPreferredHeight: 0
     property int contextMenuSeparatorPreferredHeight: 0
 
@@ -54,7 +53,6 @@ Loader {
             id: contextMenu
 
             Component.onCompleted: {
-                contextMenu.menuPreferredWidth = contextMenuItemPreferredWidth;
                 contextMenu.menuItemsPreferredHeight = contextMenuItemPreferredHeight;
                 contextMenu.menuSeparatorPreferredHeight = contextMenuSeparatorPreferredHeight;
                 contextMenu.loadMenuItems(menuItemsToLoad);

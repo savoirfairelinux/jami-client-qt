@@ -42,16 +42,14 @@ MenuItem {
 
     signal addMoreEmoji
 
-    property int itemPreferredWidth: 207
-    property int itemRealWidth: itemPreferredWidth
-    property int itemPreferredHeight: JamiTheme.generalMenuItemHeight
+    property int itemPreferredHeight: JamiTheme.generalMenuItemListIconHeight + 4
     property int leftBorderWidth: JamiTheme.menuItemsCommonBorderWidth
     property int rightBorderWidth: JamiTheme.menuItemsCommonBorderWidth
 
     property int itemImageLeftMargin: 18
 
-    width: itemRealWidth
-    height: JamiTheme.generalMenuItemHeight
+    implicitWidth: reactionRow.implicitWidth
+    height: itemPreferredHeight
 
     contentItem: Item {
         id: menuItemContentRect
@@ -59,6 +57,8 @@ MenuItem {
         anchors.fill: parent
 
         RowLayout {
+            id: reactionRow
+
             spacing: 0
 
             anchors.fill: menuItemContentRect
@@ -67,8 +67,8 @@ MenuItem {
                 id: contextMenuItemImage
                 Layout.alignment: Qt.AlignVCenter | Qt.AlignLeft
                 Layout.leftMargin: itemImageLeftMargin
-                height: JamiTheme.generalMenuItemListIconWidth
-                width: JamiTheme.generalMenuItemListIconHeight
+                Layout.preferredWidth: JamiTheme.generalMenuItemListIconWidth
+                Layout.preferredHeight: JamiTheme.generalMenuItemListIconHeight
                 color: emojiReplied.includes(modelList[0]) ? JamiTheme.hoveredButtonColor : JamiTheme.transparentColor
                 radius: JamiTheme.generalMenuItemListIconRadius
                 Behavior on color {
@@ -107,8 +107,8 @@ MenuItem {
                 id: contextMenuItemImage2
                 Layout.alignment: Qt.AlignVCenter | Qt.AlignLeft
                 Layout.leftMargin: itemImageLeftMargin / 2
-                height: JamiTheme.generalMenuItemListIconWidth
-                width: JamiTheme.generalMenuItemListIconHeight
+                Layout.preferredWidth: JamiTheme.generalMenuItemListIconWidth
+                Layout.preferredHeight: JamiTheme.generalMenuItemListIconHeight
                 color: emojiReplied.includes(modelList[1]) ? JamiTheme.hoveredButtonColor : JamiTheme.transparentColor
                 radius: JamiTheme.generalMenuItemListIconRadius
                 Behavior on color {
@@ -147,8 +147,8 @@ MenuItem {
                 id: contextMenuItemImage3
                 Layout.alignment: Qt.AlignVCenter | Qt.AlignLeft
                 Layout.leftMargin: itemImageLeftMargin / 2
-                height: JamiTheme.generalMenuItemListIconWidth
-                width: JamiTheme.generalMenuItemListIconHeight
+                Layout.preferredWidth: JamiTheme.generalMenuItemListIconWidth
+                Layout.preferredHeight: JamiTheme.generalMenuItemListIconHeight
                 color: emojiReplied.includes(modelList[2]) ? JamiTheme.hoveredButtonColor : JamiTheme.transparentColor
                 radius: JamiTheme.generalMenuItemListIconRadius
                 Behavior on color {
@@ -213,7 +213,6 @@ MenuItem {
         color: JamiTheme.globalIslandColor
         radius: JamiTheme.generalMenuItemRadius
 
-        implicitWidth: itemRealWidth
         implicitHeight: itemPreferredHeight
 
         CustomBorder {
