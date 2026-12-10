@@ -66,8 +66,14 @@ ColumnLayout {
 
                 iconSize: JamiTheme.iconButtonMedium
                 iconSource: checked ? modelData.selectedIcon : modelData.icon
-                iconColor: JamiTheme.buttonTintedBlue
-                backgroundColor: Qt.rgba(iconColor.r, iconColor.g, iconColor.b, pressed ? 0.24 : checked ? 0.12 : 0.06)
+                iconColor: checked ? JamiTheme.buttonTintedBlue : JamiTheme.iconButtonNeutralColor
+                backgroundColor: {
+                    if (checked) {
+                        const accent = JamiTheme.buttonTintedBlue;
+                        return Qt.rgba(accent.r, accent.g, accent.b, pressed ? 0.24 : 0.12);
+                    }
+                    return pressed ? JamiTheme.iconButtonPressedBackgroundColor : JamiTheme.iconButtonHoverBackgroundColor;
+                }
                 Behavior on backgroundColor {
                     ColorAnimation {
                         duration: JamiTheme.shortFadeDuration
