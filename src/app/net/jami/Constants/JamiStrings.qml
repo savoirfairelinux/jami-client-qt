@@ -1038,6 +1038,7 @@ Item {
 
     property string muteConversation: qsTr("Mute conversation")
     property string unmuteConversation: qsTr("Unmute conversation")
+    property string markAsRead: qsTr("Mark as read")
     property string muteFeed: qsTr("Mute Feed")
     property string unmuteFeed: qsTr("Unmute Feed")
     property string ignoreNotificationsTooltip: qsTr("Ignore all notifications from this conversation")

@@ -73,6 +73,16 @@ class Setup : public QObject
     Q_OBJECT
 
 public:
+    Q_INVOKABLE bool seedConversationUnreadCount(const QString& accountId, const QString& convId)
+    {
+        const auto& account = lrcInstance_->accountModel().getAccountInfo(accountId);
+        const auto conversation = account.conversationModel->getConversationForUid(convId);
+        if (!conversation)
+            return false;
+        conversation->get().unreadMessages = 1;
+        return true;
+    }
+
     Q_INVOKABLE bool copyRemoteTestImage()
     {
         if (!pasteImageServer_) {

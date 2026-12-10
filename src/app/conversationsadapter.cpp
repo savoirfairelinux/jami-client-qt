@@ -684,6 +684,53 @@ ConversationsAdapter::getConvInfoMap(const QString& convId)
             {"callStackViewShouldShow", callStackViewShouldShow}};
 }
 
+ConversationModel*
+ConversationsAdapter::conversationModelForAccount(const QString& accountId) const
+{
+    const auto& accounts = lrcInstance_->accountModel();
+    if (!accounts.getAccountList().contains(accountId))
+        return nullptr;
+    return accounts.getAccountInfo(accountId).conversationModel.get();
+}
+
+QVariantMap
+ConversationsAdapter::conversationMenuState(const QString& accountId, const QString& convId) const
+{
+    auto* model = conversationModelForAccount(accountId);
+    const auto conversation = model ? model->getConversationForUid(convId) : std::nullopt;
+    if (!conversation || conversation->get().isRequest)
+        return {};
+
+    const auto& info = conversation->get();
+    const bool canMute = info.isSwarm() && !info.needsSyncing;
+    return {{"canMute", canMute},
+            {"muted", canMute && model->getConversationPreferences(convId).value("ignoreNotifications") == "true"},
+            {"hasUnreadMessages", info.unreadMessages > 0}};
+}
+
+void
+ConversationsAdapter::setConversationMuted(const QString& accountId, const QString& convId, bool muted)
+{
+    auto* model = conversationModelForAccount(accountId);
+    const auto conversation = model ? model->getConversationForUid(convId) : std::nullopt;
+    if (!conversation || conversation->get().isRequest || !conversation->get().isSwarm()
+        || conversation->get().needsSyncing)
+        return;
+
+    auto preferences = model->getConversationPreferences(convId);
+    preferences["ignoreNotifications"] = muted ? "true" : "false";
+    model->setConversationPreferences(convId, preferences);
+}
+
+void
+ConversationsAdapter::markConversationRead(const QString& accountId, const QString& convId)
+{
+    auto* model = conversationModelForAccount(accountId);
+    const auto conversation = model ? model->getConversationForUid(convId) : std::nullopt;
+    if (conversation && !conversation->get().isRequest && conversation->get().unreadMessages > 0)
+        model->clearUnreadInteractions(convId);
+}
+
 void
 ConversationsAdapter::restartConversation(const QString& convId)
 {

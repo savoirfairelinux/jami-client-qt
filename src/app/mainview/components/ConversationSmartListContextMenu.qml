@@ -40,11 +40,18 @@ ContextMenuAutoLoader {
     property bool readOnly: false
     property bool isRequest: false
     readonly property bool isFeedRequest: isRequest && mode === Conversation.Mode.FEED
+    property var notificationActions: ({})
 
     // For UserProfile dialog.
     property string aliasText
     property string registeredNameText
     property string idText
+
+    onOpenRequested: {
+        notificationActions = !isRequest && !isBanned
+            ? ConversationsAdapter.conversationMenuState(responsibleAccountId, responsibleConvUid)
+            : {};
+    }
 
     property list<GeneralMenuItem> menuItems: [
         GeneralMenuItem {
@@ -67,6 +74,7 @@ ContextMenuAutoLoader {
             id: startOrJoinAudioCall
 
             canTrigger: !isFeedRequest && !readOnly && !isInCall && ConversationsAdapter.canCall(responsibleConvUid)
+            addMenuSeparatorAfter: !startOrJoinVideoCall.canTrigger
             itemName: nbActiveCalls > 0 ? JamiStrings.joinWithAudio : JamiStrings.startAudioCall
             iconSource: JamiResources.start_audiocall_24dp_svg
             onClicked: {
@@ -79,6 +87,7 @@ ContextMenuAutoLoader {
 
             canTrigger: !isFeedRequest && CurrentAccount.videoEnabled_Video && !readOnly && !isInCall
                         && ConversationsAdapter.canCall(responsibleConvUid)
+            addMenuSeparatorAfter: true
             itemName: nbActiveCalls > 0 ? JamiStrings.joinWithVideo : JamiStrings.startVideoCall
             iconSource: JamiResources.videocam_24dp_svg
             onClicked: {
@@ -86,6 +95,34 @@ ContextMenuAutoLoader {
                 if (CurrentAccount.videoEnabled_Video)
                     CallAdapter.startCall();
             }
+        },
+        GeneralMenuItem {
+            id: endCall
+
+            canTrigger: isInCall
+            addMenuSeparatorAfter: true
+            itemName: JamiStrings.endCall
+            iconSource: JamiResources.call_end_white_24dp_svg
+            onClicked: CallAdapter.endCall(responsibleAccountId, responsibleConvUid)
+        },
+        GeneralMenuItem {
+            objectName: "toggleNotifications"
+
+            canTrigger: root.notificationActions.canMute === true
+            itemName: root.mode === Conversation.Mode.FEED
+                      ? (root.notificationActions.muted ? JamiStrings.unmuteFeed : JamiStrings.muteFeed)
+                      : (root.notificationActions.muted ? JamiStrings.unmuteConversation : JamiStrings.muteConversation)
+            iconSource: root.notificationActions.muted ? JamiResources.notifications_active_24dp_svg : JamiResources.notifications_off_24dp_svg
+            onClicked: ConversationsAdapter.setConversationMuted(root.responsibleAccountId, root.responsibleConvUid,
+                                                                  !root.notificationActions.muted)
+        },
+        GeneralMenuItem {
+            objectName: "markConversationRead"
+
+            canTrigger: root.notificationActions.hasUnreadMessages === true
+            itemName: JamiStrings.markAsRead
+            iconSource: JamiResources.check_black_24dp_svg
+            onClicked: ConversationsAdapter.markConversationRead(root.responsibleAccountId, root.responsibleConvUid)
         },
         GeneralMenuItem {
             id: deleteConversation
@@ -107,7 +144,7 @@ ContextMenuAutoLoader {
             itemName: mode === Conversation.Mode.ONE_TO_ONE ? JamiStrings.removeConversation
                       : mode === Conversation.Mode.FEED ? JamiStrings.unsubscribeFeed : JamiStrings.leaveGroup
             iconSource: mode === Conversation.Mode.FEED ? JamiResources.notification_remove_24dp_svg
-                                                       : JamiResources.disconnect_participant_24dp_svg
+                                                       : JamiResources.bidirectional_exit_to_app_24dp_svg
             onClicked: {
                 var dlg = viewCoordinator.presentDialog(appWindow, "commoncomponents/ConfirmDialog.qml", {
                     "titleText": JamiStrings.confirmAction,
@@ -139,14 +176,6 @@ ContextMenuAutoLoader {
                     MessagesAdapter.removeContact(responsibleConvUid);
                 });
             }
-        },
-        GeneralMenuItem {
-            id: endCall
-
-            canTrigger: isInCall
-            itemName: JamiStrings.endCall
-            iconSource: JamiResources.call_end_white_24dp_svg
-            onClicked: CallAdapter.endCall(responsibleAccountId, responsibleConvUid)
         },
         GeneralMenuItem {
             id: acceptContactRequest

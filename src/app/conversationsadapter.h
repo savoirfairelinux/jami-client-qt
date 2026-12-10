@@ -29,6 +29,10 @@
 
 class SystemTray;
 
+namespace lrc::api {
+class ConversationModel;
+}
+
 class ConversationsAdapter final : public QmlAdapterBase
 {
     Q_OBJECT
@@ -86,6 +90,9 @@ public:
     Q_INVOKABLE void ignoreFiltering(const QVariant& hightlighted);
     Q_INVOKABLE QVariantList quickSwitcherItems() const;
     Q_INVOKABLE QVariantMap getConvInfoMap(const QString& convId);
+    Q_INVOKABLE QVariantMap conversationMenuState(const QString& accountId, const QString& convId) const;
+    Q_INVOKABLE void setConversationMuted(const QString& accountId, const QString& convId, bool muted);
+    Q_INVOKABLE void markConversationRead(const QString& accountId, const QString& convId);
     Q_INVOKABLE void restartConversation(const QString& convId);
     Q_INVOKABLE void updateConversationTitle(const QString& convId, const QString& newTitle);
     Q_INVOKABLE void popFrontError(const QString& convId);
@@ -135,6 +142,7 @@ private Q_SLOTS:
     void onBannedStatusChanged(const QString&, bool);
 
 private:
+    lrc::api::ConversationModel* conversationModelForAccount(const QString& accountId) const;
     std::optional<VectorString> participantsFromConversations(const QStringList& conversationIds) const;
     void updateConversation(const QString&);
     void updateConversationFilterData();

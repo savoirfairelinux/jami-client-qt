@@ -225,6 +225,82 @@ ColumnLayout {
         contactType: Profile.Type.JAMI
     }
 
+    ConversationSmartListContextMenu {
+        id: notificationMenu
+        mode: Conversation.Mode.INVITES_ONLY
+        contactType: Profile.Type.JAMI
+    }
+
+    TestCase {
+        name: "Conversation notification menu"
+        when: windowShown
+
+        function openMenu() {
+            notificationMenu.openMenu();
+            tryVerify(() => notificationMenu.item && notificationMenu.item.opened);
+        }
+
+        function findAction(name) {
+            const menu = notificationMenu.item;
+            return Array.from({length: menu.count}, (_, i) => menu.itemAt(i))
+                        .find(item => item.objectName === name);
+        }
+
+        function activateAction(item) {
+            item.forceActiveFocus(Qt.TabFocusReason);
+            tryVerify(() => item.activeFocus);
+            keyClick(Qt.Key_Return);
+            tryVerify(() => !notificationMenu.active);
+        }
+
+        function test_actionsApplyWithoutOpeningTheConversation() {
+            const selected = LRCInstance.selectedConvUid;
+            const accountId = CurrentAccount.id;
+            const convId = ConversationsAdapter.createSwarm("Context menu actions", "", "", []);
+            verify(convId && convId !== selected);
+            notificationMenu.responsibleAccountId = accountId;
+            notificationMenu.responsibleConvUid = convId;
+
+            try {
+                const state = () => ConversationsAdapter.conversationMenuState(accountId, convId);
+                tryVerify(() => state().canMute === true);
+                verify(TestInput.seedConversationUnreadCount(accountId, convId));
+
+                openMenu();
+                const markRead = findAction("markConversationRead");
+                verify(markRead);
+                activateAction(markRead);
+                compare(state().hasUnreadMessages, false);
+
+                notificationMenu.isInCall = true;
+                openMenu();
+                verify(!findAction("markConversationRead"));
+                const mute = findAction("toggleNotifications");
+                verify(mute);
+                compare(notificationMenu.item.itemAt(0).itemName, JamiStrings.endCall);
+                compare(notificationMenu.item.itemAt(1).itemName, undefined, "Call actions should be separated");
+                compare(notificationMenu.item.itemAt(2), mute);
+                compare(mute.itemName, JamiStrings.muteConversation);
+                activateAction(mute);
+                tryVerify(() => state().muted);
+
+                openMenu();
+                const unmute = findAction("toggleNotifications");
+                verify(unmute);
+                compare(unmute.itemName, JamiStrings.unmuteConversation);
+                activateAction(unmute);
+                tryVerify(() => !state().muted);
+                compare(LRCInstance.selectedConvUid, selected);
+            } finally {
+                if (notificationMenu.item)
+                    notificationMenu.item.close();
+                notificationMenu.active = false;
+                notificationMenu.isInCall = false;
+                MessagesAdapter.removeConversation(convId, true);
+            }
+        }
+    }
+
     TestCase {
         name: "Smartlist context menu"
         when: windowShown

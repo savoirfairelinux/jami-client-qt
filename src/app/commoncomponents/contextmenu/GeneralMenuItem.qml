@@ -33,6 +33,7 @@ MenuItem {
     property bool canTrigger: true
     property bool dangerous: false
     property bool addMenuSeparatorBefore: false
+    property bool addMenuSeparatorAfter: false
     property string content: ""
     property var shortcutSequence: action ? action.shortcut : ""
     property BaseContextMenu parentMenu
@@ -40,8 +41,7 @@ MenuItem {
     property alias isActif: root.enabled
 
     readonly property bool emphasized: enabled && (hovered || activeFocus)
-    readonly property color labelColor: dangerous && emphasized ? JamiTheme.generalMenuItemDangerColor : JamiTheme.textColor
-    readonly property color glyphColor: dangerous && emphasized ? labelColor : JamiTheme.iconButtonNeutralColor
+    readonly property color labelColor: dangerous && emphasized ? JamiTheme.generalMenuItemDangerColor : JamiTheme.generalMenuItemTextColor
 
     text: itemName
     implicitHeight: itemPreferredHeight
@@ -70,7 +70,8 @@ MenuItem {
             source: root.iconSource
             sourceSize.width: JamiTheme.generalMenuItemIconSize
             sourceSize.height: JamiTheme.generalMenuItemIconSize
-            color: root.glyphColor
+            mirror: root.mirrored && JamiResources.mirroredIcons.includes(root.iconSource)
+            color: root.labelColor
         }
 
         Text {
@@ -96,7 +97,7 @@ MenuItem {
             Layout.preferredWidth: JamiTheme.generalMenuItemIconSize
             Layout.preferredHeight: JamiTheme.generalMenuItemIconSize
             source: root.checkable ? JamiResources.check_black_24dp_svg : ""
-            color: root.glyphColor
+            color: root.labelColor
         }
 
         IconImage {
@@ -105,7 +106,7 @@ MenuItem {
             Layout.preferredHeight: JamiTheme.generalMenuItemIconSize
             source: root.subMenu ? JamiResources.bidirectional_chevron_right_black_24dp_svg : ""
             mirror: root.mirrored
-            color: root.glyphColor
+            color: root.labelColor
         }
     }
 

@@ -801,6 +801,7 @@ Item {
     property real generalMenuItemHeight: 36
     property real generalMenuItemPadding: 8
     property real generalMenuItemRadius: generalMenuItemHeight / 2
+    property color generalMenuItemTextColor: darkTheme ? "#F5F5F5" : "#1A1A1A"
     property color generalMenuItemDangerColor: darkTheme ? "#FF6B7A" : "#CC0022"
 
     // Base Context Menu
