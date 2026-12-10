@@ -458,6 +458,7 @@ SidePanelBase {
                             extraButtons.width: sendContactRequestButton.width
                         }
                         headerLabel: JamiStrings.searchResults
+                        headerIconSource: JamiResources.person_outline_black_24dp_svg
                         headerVisible: true
                     }
 
@@ -497,6 +498,7 @@ SidePanelBase {
 
                         model: ConversationsAdapter.convListProxyModel
                         headerLabel: JamiStrings.conversations
+                        headerIconSource: JamiResources.chat_24dp_svg
                         headerVisible: contactSearchBar.textContent && model.count
                         section.property: feedSections ? "IsRequest" : ""
                         section.delegate: Rectangle {

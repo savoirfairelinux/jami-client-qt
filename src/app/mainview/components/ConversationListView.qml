@@ -17,6 +17,7 @@
 
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.impl
 import net.jami.Adapters 1.1
 import net.jami.Constants 1.1
 import net.jami.Models 1.1
@@ -27,6 +28,7 @@ JamiListView {
 
     required property string headerLabel
     required property bool headerVisible
+    property url headerIconSource
 
     delegate: SmartListItemDelegate {}
     currentIndex: model && model.currentFilteredRow !== undefined ? model.currentFilteredRow : -1
@@ -49,16 +51,32 @@ JamiListView {
         visible: root.headerVisible
         width: root.width
         height: root.headerVisible ? 20 : 0
-        Text {
+        Row {
             anchors {
                 left: parent.left
                 leftMargin: 16
                 verticalCenter: parent.verticalCenter
             }
-            text: headerLabel + " (" + root.count + ")"
-            font.pointSize: JamiTheme.mediumFontSize
-            font.weight: Font.DemiBold
-            color: JamiTheme.textColor
+            spacing: 8
+
+            IconImage {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.headerIconSource.toString() !== ""
+                width: 20
+                height: 20
+                source: root.headerIconSource
+                sourceSize.width: width
+                sourceSize.height: height
+                color: JamiTheme.iconButtonNeutralColor
+            }
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.headerLabel + " (" + root.count + ")"
+                font.pointSize: JamiTheme.mediumFontSize
+                font.weight: Font.DemiBold
+                color: JamiTheme.iconButtonNeutralColor
+            }
         }
     }
 
