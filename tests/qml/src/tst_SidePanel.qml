@@ -42,18 +42,21 @@ TestWrapper {
             function test_feedSectionsOnlyApplyOutsideSearch() {
                 const previousCategory = ConversationsAdapter.category;
                 const list = findChild(uut, "sidebarConversationList");
+                const categoryHeading = findChild(uut, "conversationSectionTitle");
                 verify(list);
+                verify(categoryHeading);
                 try {
                     ConversationsAdapter.category = ConversationListProxyModel.Feeds;
+                    verify(!categoryHeading.visible, "Feeds should only have list section headings");
                     compare(list.section.property, "IsRequest");
-                    const joinedHeader = list.section.delegate.createObject(uut, {section: "false"});
-                    const invitedHeader = list.section.delegate.createObject(uut, {section: "true"});
+                    const joinedHeader = createTemporaryObject(list.section.delegate, uut, {section: "false"});
+                    const invitedHeader = createTemporaryObject(list.section.delegate, uut, {section: "true"});
                     verify(joinedHeader);
                     verify(invitedHeader);
+                    verify(joinedHeader.visible);
+                    verify(invitedHeader.visible);
                     compare(joinedHeader.children[0].text, JamiStrings.feeds);
                     compare(invitedHeader.children[0].text, JamiStrings.feedInvitations);
-                    joinedHeader.destroy();
-                    invitedHeader.destroy();
                     ConversationsAdapter.setFilter("feed");
                     compare(list.section.property, "");
                     ConversationsAdapter.setFilter("");

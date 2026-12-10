@@ -20,6 +20,7 @@ import QtQuick.Controls
 import QtQuick.Controls.impl
 import QtQuick.Layouts
 import QtQuick.Effects
+import Qt5Compat.GraphicalEffects
 import net.jami.Adapters 1.1
 import net.jami.Constants 1.1
 import net.jami.Enums 1.1
@@ -74,9 +75,9 @@ SidePanelBase {
         if (createConversationDialog)
             return;
         createConversationDialog = viewCoordinator.presentDialog(appWindow.contentItem, "mainview/components/CreateConversationDialog.qml", {
-            "viewCoordinator": viewCoordinator,
-            "isFeed": isFeed
-        }, true);
+                                                                     "viewCoordinator": viewCoordinator,
+                                                                     "isFeed": isFeed
+                                                                 }, true);
         if (!createConversationDialog)
             return;
         createConversationDialog.canceled.connect(() => newConversationTypeButton.forceActiveFocus());
@@ -192,7 +193,7 @@ SidePanelBase {
                             return JamiQmlUtils.isMacOS26OrLater ? basePadding + macPadding : basePadding;
                         }
                         Layout.leftMargin: Qt.platform.os === "osx" ? JamiTheme.itemMarginHorizontal
-                                                                   : conversationListRect.radius - contactSearchBar.radius
+                                                                    : conversationListRect.radius - contactSearchBar.radius
                         Layout.rightMargin: Qt.platform.os === "osx" ? JamiTheme.itemMarginHorizontal : 15
                         Layout.alignment: Qt.AlignTop
 
@@ -281,8 +282,8 @@ SidePanelBase {
                             background: Rectangle {
                                 radius: height / 2
                                 color: newConversationTypeButton.down ? JamiTheme.pressedButtonColor
-                                                                 : newConversationTypeButton.hovered ? JamiTheme.hoveredButtonColor
-                                                                                                 : JamiTheme.newSwarmButtonColor
+                                                                      : newConversationTypeButton.hovered ? JamiTheme.hoveredButtonColor
+                                                                                                          : JamiTheme.newSwarmButtonColor
                             }
 
                             Popup {
@@ -561,15 +562,59 @@ SidePanelBase {
 
                             // For empty accounts, we need the parent (Item) to act as spacer,
                             // Setting the visibiltiy will allow the search results to be forced at the top
+
                             visible: contactSearchBar.textContent === ""
 
-                            NewIconButton {
+                            Image {
+                                readonly property bool monochromeIcon: ConversationsAdapter.category === ConversationListProxyModel.OneToOne ||
+                                                                       ConversationsAdapter.category === ConversationListProxyModel.Feeds
+
                                 Layout.alignment: Qt.AlignHCenter
+                                Layout.preferredWidth: {
+                                    if (ConversationsAdapter.category === ConversationListProxyModel.All)
+                                        return Math.min(200, Math.max(0, conversationListRect.width - 32));
+                                    return ConversationsAdapter.category === ConversationListProxyModel.OneToOne
+                                           ? JamiTheme.iconButtonExtraLarge : 58;
+                                }
+                                Layout.preferredHeight: ConversationsAdapter.category === ConversationListProxyModel.All
+                                                        ? Layout.preferredWidth * 156 / 554 : Layout.preferredWidth
 
-                                iconSource: JamiResources.ghost_line_24dp_svg
-                                iconSize: JamiTheme.iconButtonExtraLarge
+                                source: switch (ConversationsAdapter.category) {
+                                        case ConversationListProxyModel.All:
+                                            return JamiResources.jami_tumbleweed_svg;
+                                        case ConversationListProxyModel.OneToOne:
+                                            return JamiResources.ghost_line_24dp_svg;
+                                        case ConversationListProxyModel.Groups:
+                                            return JamiResources.no_groups_svg;
+                                        case ConversationListProxyModel.Feeds:
+                                            return JamiResources.feed_24dp_svg;
+                                        default:
+                                            return "";
+                                        }
+                                fillMode: Image.PreserveAspectFit
+                                sourceSize.width: Math.ceil(width)
+                                sourceSize.height: Math.ceil(height)
+                                opacity: 0.66
 
-                                enabled: false
+                                layer.enabled: monochromeIcon || JamiTheme.darkTheme
+                                layer.effect: monochromeIcon ? iconTint : illustrationInversion
+
+                                Component {
+                                    id: iconTint
+
+                                    ColorOverlay {
+                                        color: JamiTheme.textColor
+                                    }
+                                }
+
+                                Component {
+                                    id: illustrationInversion
+
+                                    LevelAdjust {
+                                        minimumOutput: Qt.rgba(1, 1, 1, 0)
+                                        maximumOutput: Qt.rgba(0, 0, 0, 1)
+                                    }
+                                }
                             }
 
                             Text {
@@ -577,9 +622,9 @@ SidePanelBase {
 
                                 Layout.maximumWidth: conversationListRect.width - 32
                                 text: ConversationsAdapter.category === ConversationListProxyModel.Feeds ? JamiStrings.noFeeds :
-                                      ConversationsAdapter.invitationsOnly ? JamiStrings.noInvitations :
-                                      ConversationsAdapter.category === ConversationListProxyModel.Groups ? JamiStrings.noGroupConversations :
-                                      JamiStrings.noConversations
+                                                                                                           ConversationsAdapter.invitationsOnly ? JamiStrings.noInvitations :
+                                                                                                                                                  ConversationsAdapter.category === ConversationListProxyModel.Groups ? JamiStrings.noGroupConversations :
+                                                                                                                                                                                                                        JamiStrings.noConversations
                                 color: JamiTheme.textColor
                                 elide: Text.ElideRight
                                 wrapMode: Text.WordWrap
@@ -595,11 +640,29 @@ SidePanelBase {
 
                                 filledButton: true
                                 color: JamiTheme.buttonTintedBlue
-                                iconSource: JamiResources.add_24dp_svg
-                                text: JamiStrings.addAContact
-                                visible: !ConversationsAdapter.invitationsOnly &&
-                                         (ConversationsAdapter.category === ConversationListProxyModel.All ||
-                                          ConversationsAdapter.category === ConversationListProxyModel.OneToOne)
+                                iconSource: switch (ConversationsAdapter.category) {
+                                            case ConversationListProxyModel.All:
+                                            case ConversationListProxyModel.OneToOne:
+                                                return JamiResources.add_24dp_svg ;
+                                            case ConversationListProxyModel.Groups:
+                                                return JamiResources.add_people_24dp_svg;
+                                            case ConversationListProxyModel.Feeds:
+                                                return JamiResources.create_feed_24dp_svg;
+                                            default:
+                                                return "";
+                                            }
+                                text: switch (ConversationsAdapter.category) {
+                                      case ConversationListProxyModel.All:
+                                      case ConversationListProxyModel.OneToOne:
+                                          return JamiStrings.addAContact;
+                                      case ConversationListProxyModel.Groups:
+                                          return JamiStrings.createAGroup;
+                                      case ConversationListProxyModel.Feeds:
+                                          return JamiStrings.createAFeed;
+                                      default:
+                                          return "";
+                                      }
+                                visible: !ConversationsAdapter.invitationsOnly
 
                                 onClicked: {
                                     contactSearchBar.forceActiveFocus();

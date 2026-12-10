@@ -897,6 +897,7 @@ Item {
     property string contacts: qsTr("Contacts")
     property string groupConversations: qsTr("Groups")
     property string feeds: qsTr("Feeds")
+    property string myFeeds: qsTr("My Feeds")
     property string feedInvitations: qsTr("Joinable Feeds")
     property string unreadItemsCount: qsTr("Unread items: %1")
     property string noGroupConversations: qsTr("No group conversations found.")
@@ -1286,6 +1287,8 @@ Item {
 
     // Side panel
     property string addAContact: qsTr("Add contact")
+    property string createAGroup: qsTr("Create a group")
+    property string createAFeed: qsTr("Create a feed")
     property string noConversations: qsTr("No conversations found.")
     property string noContactsToChooseFrom: qsTr("No contacts found.")
 
