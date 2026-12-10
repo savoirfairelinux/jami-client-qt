@@ -276,14 +276,23 @@ SidePanelBase {
                                 sourceSize.width: 20
                                 sourceSize.height: 20
 
-                                color: JamiTheme.textColor
+                                color: JamiTheme.primaryTextColor
                             }
 
                             background: Rectangle {
                                 radius: height / 2
-                                color: newConversationTypeButton.down ? JamiTheme.pressedButtonColor
-                                                                      : newConversationTypeButton.hovered ? JamiTheme.hoveredButtonColor
-                                                                                                          : JamiTheme.newSwarmButtonColor
+                                color: {
+                                    if (newConversationTypeButton.down)
+                                        return JamiTheme.buttonTintedBluePressed;
+                                    if (newConversationTypeButton.hovered)
+                                        return JamiTheme.buttonTintedBlueHovered;
+                                    return JamiTheme.buttonTintedBlue;
+                                }
+                                Behavior on color {
+                                    ColorAnimation {
+                                        duration: JamiTheme.shortFadeDuration
+                                    }
+                                }
                             }
 
                             Popup {
