@@ -840,12 +840,12 @@ Item {
     property real filterTabButtonVerticalPadding: 12
 
     // New Material Button
-    property real newMaterialButtonHeight: 40
-    property real newMaterialButtonSettingsHeight: 48
+    property real newMaterialButtonHeight: 35
     property real newMaterialButtonSetupHeight: 48
-    property real newMaterialButtonPadding: 8
-    property real newMaterialButtonHorizontalPadding: newMaterialButtonPadding + 12
-    property real newMaterialButtonSpacing: 12
+    property real newMaterialButtonPadding: 6
+    property real newMaterialButtonHorizontalPadding: 16
+    property real newMaterialButtonSpacing: 8
+    property real newMaterialButtonIconSize: 20
 
     // Welcome Page
     property real welcomePageFastBlurRadius: 32

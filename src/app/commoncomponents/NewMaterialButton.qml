@@ -58,8 +58,8 @@ T.Button {
     spacing: JamiTheme.newMaterialButtonSpacing
 
     icon.source: root.iconSource
-    icon.width: JamiTheme.iconButtonMedium
-    icon.height: JamiTheme.iconButtonMedium
+    icon.width: JamiTheme.newMaterialButtonIconSize
+    icon.height: JamiTheme.newMaterialButtonIconSize
     icon.color: {
         if (root.enabled && (root.hovered || (root.activeFocus && validFocusReason))) {
             if (root.filledButton)
