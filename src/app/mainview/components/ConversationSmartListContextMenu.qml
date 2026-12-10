@@ -243,7 +243,6 @@ ContextMenuAutoLoader {
                     viewCoordinator.presentDialog(appWindow, "mainview/components/UserProfile.qml", {
                         "aliasText": aliasText,
                         "registeredNameText": registeredNameText,
-                        "idText": idText,
                         "convId": responsibleConvUid
                     });
                 } else {

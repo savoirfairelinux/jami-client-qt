@@ -37,6 +37,13 @@ ColumnLayout {
     width: 300
     height: 300
 
+    readonly property var appWindow: root.Window.window
+
+    ViewCoordinator {
+        id: viewCoordinator
+        viewManager: ViewManager {}
+    }
+
     ConversationListView {
         id: uut
 
@@ -223,6 +230,99 @@ ColumnLayout {
     ConversationSmartListContextMenu {
         id: contextMenuUut
         contactType: Profile.Type.JAMI
+    }
+
+    Component {
+        id: contactProfileComponent
+
+        UserProfile {}
+    }
+
+    Component {
+        id: clipboardReader
+
+        TextEdit {
+            visible: false
+        }
+    }
+
+    TestCase {
+        name: "ContactDetails"
+        when: windowShown
+
+        function test_editsListsFromContactDetails() {
+            const convId = LRCInstance.selectedConvUid;
+            const originalTags = Array.from(ContactAdapter.getContactTags(convId));
+            const tag = "Contact details test";
+            verify(ContactAdapter.canTagContact(convId));
+
+            const profile = createTemporaryObject(contactProfileComponent, root, {convId: convId});
+            verify(profile);
+            profile.open();
+            tryCompare(profile, "opened", true);
+            const addChip = findChild(profile.contentItem, "addToListChip");
+            verify(addChip && addChip.visible);
+            const addedDate = findChild(profile.contentItem, "contactDatesControl");
+            verify(addedDate && addedDate.visible);
+            verify(addedDate.y + addedDate.height <= addChip.y);
+            fuzzyCompare(addChip.x + addChip.width / 2, addChip.parent.width / 2, 1);
+
+            try {
+                addChip.clicked();
+                const picker = viewCoordinator.viewManager.getView("ContactListsDialog");
+                verify(picker);
+                tryCompare(picker, "opened", true);
+                picker.submitted([...originalTags, tag]);
+                tryVerify(() => !viewCoordinator.viewManager.getView("ContactListsDialog"));
+
+                const chip = findChild(profile.contentItem, "contactListChip_" + tag);
+                verify(chip && chip.visible);
+                fuzzyCompare(addChip.x + addChip.width / 2, addChip.parent.width / 2, 1);
+                chip.iconClicked();
+                compare(Array.from(ContactAdapter.getContactTags(convId)), originalTags);
+            } finally {
+                ContactAdapter.setContactTags(convId, originalTags);
+            }
+        }
+
+        function test_usesPeerFingerprintForConversation() {
+            const convId = LRCInstance.selectedConvUid;
+            const peerUri = UtilsAdapter.getPeerUri(CurrentAccount.id, convId);
+            verify(peerUri !== "" && peerUri !== convId);
+
+            const profile = createTemporaryObject(contactProfileComponent, root, {
+                convId: convId,
+                registeredNameText: "test-peer"
+            });
+            verify(profile);
+            profile.open();
+            tryCompare(profile, "opened", true);
+            compare(findChild(profile.contentItem, "contactJamiId").text, "test-peer");
+            compare(findChild(profile.contentItem, "contactFingerprint").text, peerUri);
+            const qr = findChild(profile.contentItem, "contactQrImage");
+            compare(qr.source.toString(), "image://qrimage/raw_" + peerUri);
+            tryCompare(qr, "status", Image.Ready);
+
+            findChild(profile.contentItem, "contactFingerprintCopy").clicked();
+            const clipboard = createTemporaryObject(clipboardReader, root);
+            clipboard.paste();
+            TestClipboard.clearTestClipboard();
+            compare(clipboard.text, peerUri);
+        }
+
+        function test_unnamedContactShowsFingerprintOnlyOnce() {
+            const peerUri = "581accfc568aeb20c49ed5f1fe7e78806f9c6186";
+            const profile = createTemporaryObject(contactProfileComponent, root, {
+                peerUri: peerUri,
+                registeredNameText: peerUri
+            });
+            verify(profile);
+            profile.open();
+            tryCompare(profile, "opened", true);
+            compare(findChild(profile.contentItem, "contactJamiId").text, peerUri);
+            verify(!findChild(profile.contentItem, "contactFingerprint").visible);
+            verify(!findChild(profile.contentItem, "addToListChip").visible);
+        }
     }
 
     ConversationSmartListContextMenu {

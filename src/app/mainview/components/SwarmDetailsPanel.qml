@@ -155,9 +155,6 @@ Item {
                         toolTipText: JamiStrings.contactDetails
 
                         onClicked: viewCoordinator.presentDialog(appWindow, "mainview/components/UserProfile.qml", {
-                                                                     "aliasText": CurrentConversation.title,
-                                                                     "registeredNameText": CurrentConversation.description,
-                                                                     "idText": CurrentConversation.id,
                                                                      "convId": CurrentConversation.id
                                                                  })
 

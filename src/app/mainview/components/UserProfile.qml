@@ -16,289 +16,276 @@
  */
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.impl
 import QtQuick.Layouts
 
 import net.jami.Constants 1.1
 import net.jami.Adapters 1.1
+import net.jami.Models 1.1
 import "../../commoncomponents"
 
 BaseModalDialog {
     id: root
 
     property string convId
-    property string aliasText
-    property string registeredNameText
-    property string idText
-    property bool isContact: idText !== "" && UtilsAdapter.isContact(CurrentAccount.id, idText)
+    property string peerUri: convId && CurrentAccount.id ? UtilsAdapter.getPeerUri(CurrentAccount.id, convId) : ""
+    property string aliasText: peerUri && CurrentAccount.id ? UtilsAdapter.getBestNameForUri(CurrentAccount.id, peerUri) : ""
+    property string registeredNameText: {
+        if (!peerUri || !CurrentAccount.id)
+            return "";
+        return peerUri === CurrentAccount.uri ? CurrentAccount.registeredName : UtilsAdapter.getBestIdForUri(CurrentAccount.id, peerUri);
+    }
 
-    property int preferredImgSize: 80
+    readonly property string registeredName: registeredNameText === peerUri ? "" : registeredNameText
+    readonly property bool isSip: CurrentAccount.type === Profile.Type.SIP
+    readonly property bool isContact: peerUri !== "" && UtilsAdapter.isContact(CurrentAccount.id, peerUri)
+    readonly property var addedTs: isContact ? UtilsAdapter.getContactAddedTime(CurrentAccount.id, peerUri) : 0
+    property bool canEditLists: false
+    property var contactTags: []
+    property string listError: ""
 
     titleText: JamiStrings.contactDetails
+    title: titleText
+    maximumPopupWidth: 420
+    width: Math.min(maximumPopupWidth, parent ? parent.width : maximumPopupWidth)
+    height: Math.min(implicitHeight, parent ? parent.height : implicitHeight)
 
-    popupContent: Control {
-        padding: 10
+    function refreshContactLists() {
+        canEditLists = isContact && convId !== "" && ContactAdapter.canTagContact(convId);
+        contactTags = canEditLists ? ContactAdapter.getContactTags(convId) : [];
+    }
 
-        contentItem: ColumnLayout {
-            id: userProfileDialogLayout
+    onAboutToShow: refreshContactLists()
 
-            spacing: 8
+    Connections {
+        target: LRCInstance
 
-            RowLayout {
+        function onCurrentAccountIdChanged() {
+            root.close();
+        }
+    }
+
+    component IdentityRow: ColumnLayout {
+        id: identity
+
+        required property string label
+        required property string value
+        required property string leadingIcon
+        required property string copyLabel
+        property alias valueObjectName: valueText.objectName
+        property bool monospace: false
+
+        spacing: 2
+
+        Label {
+            text: identity.label
+            color: JamiTheme.faddedFontColor
+            font.pointSize: JamiTheme.smallFontSize
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 6
+
+            IconImage {
+                Layout.preferredWidth: JamiTheme.iconButtonSmall
+                Layout.preferredHeight: JamiTheme.iconButtonSmall
+                source: identity.leadingIcon
+                color: JamiTheme.iconButtonNeutralColor
+            }
+
+            TextEdit {
+                id: valueText
+
                 Layout.fillWidth: true
-                Layout.preferredHeight: qrImageBackground.height
+                text: identity.value
+                textFormat: TextEdit.PlainText
+                wrapMode: TextEdit.WrapAnywhere
+                color: JamiTheme.textColor
+                font.family: identity.monospace ? JamiTheme.ubuntuMonoFontFamily : JamiTheme.ubuntuFontFamily
+                font.pointSize: JamiTheme.textFontSize
+                readOnly: true
+                selectByMouse: true
+                Accessible.name: identity.label
 
-                spacing: 10
-
-                Avatar {
-                    id: contactImage
-
-                    Layout.preferredWidth: preferredImgSize
-                    Layout.preferredHeight: preferredImgSize
-
-                    imageId: convId !== "" ? convId : idText
-                    showPresenceIndicator: false
-                    mode: convId !== "" ? Avatar.Mode.Conversation : Avatar.Mode.Contact
+                LineEditContextMenu {
+                    id: contextMenu
+                    lineEditObj: valueText
+                    selectOnly: true
                 }
 
-                ColumnLayout {
-                    spacing: 10
-                    Layout.alignment: Qt.AlignLeft
-
-                    Text {
-                        id: contactAlias
-
-                        Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignLeft
-
-                        text: textMetricsContactAliasText.elidedText
-                        color: JamiTheme.textColor
-                        horizontalAlignment: Text.AlignLeft
-                        verticalAlignment: Text.AlignVCenter
-
-                        font.pointSize: JamiTheme.settingsFontSize
-                        font.kerning: true
-
-                        visible: true
-                    }
-
-                    TextMetrics {
-                        id: textMetricsContactAliasText
-                        font: contactAlias.font
-                        text: aliasText
-                        elideWidth: userProfileDialogLayout.width - qrImageBackground.width - 100
-                        elide: Qt.ElideRight
-                    }
-
-                    // Visible when user name is not empty or equals to id.
-                    TextEdit {
-                        id: contactDisplayName
-
-                        Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignLeft
-
-                        text: textMetricsContactDisplayNameText.elidedText
-                        color: JamiTheme.faddedFontColor
-                        wrapMode: Text.NoWrap
-                        horizontalAlignment: Text.AlignLeft
-                        verticalAlignment: Text.AlignVCenter
-
-                        font.pointSize: JamiTheme.textFontSize
-                        font.kerning: true
-
-                        selectByMouse: true
-                        readOnly: true
-
-                        visible: registeredNameText ? (registeredNameText === aliasText ? false : true) : false
-
-                        LineEditContextMenu {
-                            id: displayNameContextMenu
-                            lineEditObj: contactDisplayName
-                            selectOnly: true
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            acceptedButtons: Qt.RightButton
-                            cursorShape: Qt.IBeamCursor
-                            onClicked: function (mouse) {
-                                displayNameContextMenu.openMenuAt(mouse);
-                            }
-                        }
-
-                        TextMetrics {
-                            id: textMetricsContactDisplayNameText
-
-                            text: registeredNameText
-                            font: contactDisplayName.font
-                            elideWidth: root.width - 200
-                            elide: Qt.ElideMiddle
-                        }
-                    }
-                }
-
-                Rectangle {
-                    id: qrImageBackground
-
-                    width: 90
-                    height: 90
-
-                    radius: 5
-
-                    Image {
-                        id: contactQrImage
-
-                        anchors.centerIn: parent
-
-                        horizontalAlignment: Image.AlignRight
-                        fillMode: Image.PreserveAspectFit
-
-                        source: convId !== "" ? "image://qrImage/contact_" + convId : "image://qrImage/contact_" + idText
-                        sourceSize.width: preferredImgSize
-                        sourceSize.height: preferredImgSize
-
-                        mipmap: false
-                        smooth: false
-                    }
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    cursorShape: Qt.IBeamCursor
+                    onClicked: mouse => contextMenu.openMenuAt(mouse)
                 }
             }
 
-            Control {
-                Layout.fillWidth: true
+            NewIconButton {
+                objectName: valueText.objectName + "Copy"
+                iconSize: JamiTheme.iconButtonSmall
+                iconSource: JamiResources.content_copy_24dp_svg
+                toolTipText: identity.copyLabel
+                Accessible.name: toolTipText
+                onClicked: UtilsAdapter.setClipboardText(identity.value)
+            }
+        }
+    }
 
-                Layout.alignment: Qt.AlignHCenter
+    popupContent: ColumnLayout {
+        id: profileContent
 
-                padding: 4
+        width: root.availableWidth
+        spacing: 12
 
-                contentItem: RowLayout {
-                    id: idLayout
+        Binding {
+            target: root.contentItem
+            property: "contentHeight"
+            value: profileContent.implicitHeight
+        }
 
-                    anchors.centerIn: parent
-                    spacing: 15
+        RowLayout {
+            id: images
 
-                    Text {
-                        id: identifierText
+            readonly property real imageSize: Math.max(0, Math.min(120, (root.availableWidth - spacing) / 2))
+            Layout.alignment: Qt.AlignHCenter
+            spacing: 16
 
-                        font.pointSize: JamiTheme.textFontSize
-                        text: JamiStrings.identifier
-                        color: JamiTheme.faddedFontColor
-
-                        horizontalAlignment: Text.AlignLeft
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.leftMargin: 10
-                    }
-
-                    TextEdit {
-                        id: contactId
-                        Layout.alignment: Qt.AlignLeft
-                        Layout.minimumWidth: 400 - identifierText.width - copyButton.width - 2 * root.popupMargins - 35
-
-                        font.family: JamiTheme.ubuntuMonoFontFamily
-                        font.pointSize: JamiTheme.textFontSize
-                        font.kerning: true
-                        color: JamiTheme.textColor
-
-                        selectByMouse: true
-                        readOnly: true
-                        text: textMetricsContacIdText.elidedText
-
-                        LineEditContextMenu {
-                            id: idContextMenu
-                            lineEditObj: contactId
-                            selectOnly: true
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            acceptedButtons: Qt.RightButton
-                            cursorShape: Qt.IBeamCursor
-                            onClicked: function (mouse) {
-                                idContextMenu.openMenuAt(mouse);
-                            }
-                        }
-
-                        TextMetrics {
-                            id: textMetricsContacIdText
-                            font: contactDisplayName.font
-                            text: idText
-                            elideWidth: root.width - identifierText.width - 2 * root.popupMargins - 60
-                            elide: Qt.ElideMiddle
-                        }
-
-                        horizontalAlignment: Text.AlignLeft
-                        verticalAlignment: Text.AlignVCenter
-                    }
-
-                    NewIconButton {
-                        id: copyButton
-
-                        iconSize: JamiTheme.iconButtonSmall
-                        iconSource: JamiResources.content_copy_24dp_svg
-                        toolTipText: JamiStrings.copy
-
-                        onClicked: {
-                            UtilsAdapter.setClipboardText(idText);
-                        }
-                    }
-                }
-
-                background: Rectangle {
-                    color: JamiTheme.globalIslandColor
-                    radius: 5
-                }
+            Avatar {
+                Layout.preferredWidth: images.imageSize
+                Layout.preferredHeight: images.imageSize
+                imageId: root.convId || root.peerUri
+                mode: root.convId ? Avatar.Mode.Conversation : Avatar.Mode.Contact
+                showPresenceIndicator: false
             }
 
-            Control {
-                id: contactDatesControl
-                objectName: "contactDatesControl"
+            Rectangle {
+                Layout.preferredWidth: images.imageSize
+                Layout.preferredHeight: images.imageSize
+                visible: root.peerUri !== ""
+                color: JamiTheme.whiteColor
+                radius: 5
 
-                Layout.fillWidth: true
-                Layout.alignment: Qt.AlignHCenter
-
-                padding: 4
-
-                property var addedTs: idText !== "" ? UtilsAdapter.getContactAddedTime(CurrentAccount.id, idText) : 0
-
-                visible: root.isContact && addedTs > 0
-
-                contentItem: ColumnLayout {
-                    spacing: 6
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 15
-                        visible: contactDatesControl.addedTs > 0
-
-                        Text {
-                            font.pointSize: JamiTheme.textFontSize
-                            text: JamiStrings.contactAddedOn
-                            color: JamiTheme.faddedFontColor
-                            horizontalAlignment: Text.AlignLeft
-                            verticalAlignment: Text.AlignVCenter
-                            Layout.leftMargin: 10
-                        }
-
-                        Text {
-                            Layout.fillWidth: true
-                            font.pointSize: JamiTheme.textFontSize
-                            text: UtilsAdapter.formatTimestamp(contactDatesControl.addedTs)
-                            color: JamiTheme.textColor
-                            horizontalAlignment: Text.AlignRight
-                            verticalAlignment: Text.AlignVCenter
-                            Layout.rightMargin: 10
-                        }
-                    }
-                }
-
-                background: Rectangle {
-                    color: JamiTheme.globalIslandColor
-                    radius: 5
+                Image {
+                    objectName: "contactQrImage"
+                    anchors.fill: parent
+                    anchors.margins: 6
+                    fillMode: Image.PreserveAspectFit
+                    smooth: false
+                    source: root.peerUri ? "image://qrImage/raw_" + root.peerUri : ""
+                    sourceSize.width: Math.max(1, width)
+                    sourceSize.height: Math.max(1, height)
                 }
             }
         }
 
-        background: Rectangle {
-            radius: 5
-            color: JamiTheme.globalBackgroundColor
+        Label {
+            Layout.fillWidth: true
+            visible: text !== "" && text !== root.peerUri && text !== root.registeredName
+            text: root.aliasText
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
+            horizontalAlignment: Text.AlignHCenter
+            color: JamiTheme.textColor
+            font.pointSize: JamiTheme.settingsFontSize
+            font.bold: true
+        }
+
+        IdentityRow {
+            Layout.fillWidth: true
+            visible: value !== ""
+            label: root.isSip ? JamiStrings.identifier : JamiStrings.jamiId
+            value: root.isSip ? root.peerUri : root.registeredName || root.peerUri
+            valueObjectName: "contactJamiId"
+            leadingIcon: root.isSip ? JamiResources.person_24dp_svg : JamiResources.jami_id_logo_new_24dp_svg
+            copyLabel: !root.isSip && root.registeredName ? JamiStrings.copyUsername : JamiStrings.copy
+            monospace: root.isSip || root.registeredName === ""
+        }
+
+        IdentityRow {
+            Layout.fillWidth: true
+            visible: !root.isSip && root.registeredName !== "" && value !== ""
+            label: JamiStrings.fingerprint
+            value: root.peerUri
+            valueObjectName: "contactFingerprint"
+            leadingIcon: JamiResources.fingerprint_24dp_svg
+            copyLabel: JamiStrings.copyFingerprint
+            monospace: true
+        }
+
+        RowLayout {
+            objectName: "contactDatesControl"
+            Layout.fillWidth: true
+            visible: root.addedTs > 0
+
+            Label {
+                Layout.fillWidth: true
+                text: JamiStrings.contactAddedOn
+                color: JamiTheme.faddedFontColor
+                font.pointSize: JamiTheme.smallFontSize
+            }
+
+            Label {
+                text: root.addedTs > 0 ? UtilsAdapter.formatTimestamp(root.addedTs) : ""
+                color: JamiTheme.textColor
+                font.pointSize: JamiTheme.smallFontSize
+            }
+        }
+
+        Flow {
+            id: contactListsFlow
+
+            Layout.fillWidth: true
+            visible: root.canEditLists && root.contactTags.length > 0
+            spacing: 6
+
+            Repeater {
+                model: root.contactTags
+
+                delegate: JamiChip {
+                    objectName: "contactListChip_" + modelData
+                    text: modelData
+                    variant: JamiChip.Variant.Filled
+                    width: Math.min(implicitWidth, contactListsFlow.width)
+                    toolTipText: text
+                    iconSource: JamiResources.cancel_24dp_svg
+                    iconButtonToolTipText: JamiStrings.removeFromList.arg(modelData)
+                    onIconClicked: {
+                        const tags = root.contactTags.filter(tag => tag !== modelData);
+                        root.listError = ContactAdapter.setContactTags(root.convId, tags) ? "" : JamiStrings.listsSaveFailed;
+                        root.refreshContactLists();
+                    }
+                }
+            }
+        }
+
+        JamiChip {
+            objectName: "addToListChip"
+            Layout.alignment: Qt.AlignHCenter
+            Layout.maximumWidth: profileContent.width
+            visible: root.canEditLists
+            text: JamiStrings.addToList
+            iconSource: JamiResources.add_24dp_svg
+            iconButtonToolTipText: text
+            clickable: true
+            variant: JamiChip.Variant.Outlined
+            onClicked: {
+                root.listError = "";
+                const picker = viewCoordinator.presentDialog(appWindow, "mainview/components/ContactListsDialog.qml", {
+                    "conversationId": root.convId
+                });
+                picker.closed.connect(root.refreshContactLists);
+            }
+            onIconClicked: clicked()
+        }
+
+        Label {
+            Layout.fillWidth: true
+            visible: text !== ""
+            text: root.listError
+            wrapMode: Text.Wrap
+            color: JamiTheme.textColor
         }
     }
 }

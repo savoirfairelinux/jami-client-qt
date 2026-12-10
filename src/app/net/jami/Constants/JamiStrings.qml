@@ -354,6 +354,8 @@ Item {
     // ContactItemDelegate
     property string name: qsTr("name")
     property string identifier: qsTr("Identifier")
+    property string jamiId: qsTr("Jami ID")
+    property string fingerprint: qsTr("Fingerprint")
     property string contactAddedOn: qsTr("Added")
     property string contactRemovedOn: qsTr("Removed")
 
