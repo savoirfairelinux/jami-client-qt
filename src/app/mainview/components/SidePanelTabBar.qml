@@ -67,7 +67,7 @@ ColumnLayout {
                 iconSize: JamiTheme.iconButtonMedium
                 iconSource: checked ? modelData.selectedIcon : modelData.icon
                 iconColor: JamiTheme.buttonTintedBlue
-                backgroundColor: Qt.rgba(iconColor.r, iconColor.g, iconColor.b, pressed ? 0.24 : 0.12)
+                backgroundColor: Qt.rgba(iconColor.r, iconColor.g, iconColor.b, pressed ? 0.24 : checked ? 0.12 : 0.06)
                 Behavior on backgroundColor {
                     ColorAnimation {
                         duration: JamiTheme.shortFadeDuration

@@ -116,6 +116,11 @@ Item {
     property color buttonTintedBlueInternalHover: Qt.rgba(0, 86, 153, 0.2)
     property color buttonTintedBluePressed: "#0071c9"
     property color buttonTintedGrey: darkTheme ? "#555" : "#999"
+    property color iconButtonNeutralColor: darkTheme ? "#B3B3B3" : "#5C5C5C"
+    property color iconButtonDisabledColor: "#7F7F7F"
+    property color iconButtonHoverBackgroundColor: darkTheme ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.04)
+    property color iconButtonCheckedBackgroundColor: darkTheme ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.12)
+    property color iconButtonPressedBackgroundColor: darkTheme ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.20)
     property color buttonTintedGreyHovered: "#777"
     property color buttonTintedGreyPressed: "#777"
     property color buttonTintedGreyInactive: darkTheme ? "#777" : "#bbb"

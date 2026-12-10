@@ -78,17 +78,7 @@ Button {
         sourceSize.width: root.iconSize
         sourceSize.height: root.iconSize
 
-        color: {
-            if (root.enabled) {
-                if (root.hovered || root.checked) {
-                    return JamiTheme.textColor;
-                } else {
-                    return JamiTheme.buttonTintedGreyHovered;
-                }
-            } else {
-                return JamiTheme.buttonTintedGreyHovered;
-            }
-        }
+        color: root.enabled ? JamiTheme.iconButtonNeutralColor : JamiTheme.iconButtonDisabledColor
 
         mirror: root.mirrored && root.canMirror
 
@@ -112,7 +102,13 @@ Button {
 
         opacity: root.hovered || root.checked ? 1.0 : 0.0
 
-        color: root.pressed ? JamiTheme.pressedButtonColor : JamiTheme.hoveredButtonColor
+        color: {
+            if (root.pressed)
+                return JamiTheme.iconButtonPressedBackgroundColor;
+            if (root.checked)
+                return JamiTheme.iconButtonCheckedBackgroundColor;
+            return JamiTheme.iconButtonHoverBackgroundColor;
+        }
 
         Behavior on opacity {
             enabled: root.enabled
