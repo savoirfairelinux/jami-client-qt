@@ -232,6 +232,37 @@ TestWrapper {
                 tryVerify(() => reactionPill(item, emoji) === null, 10000, "clicking our pill did not remove the reaction");
             }
 
+            function test_wrappedReactionsUseFullPostWidth() {
+                const originalWidth = uut.width;
+                const emojis = ["\u{1F602}", "\u{1F389}", "\u{1F431}", "\u{1F697}", "\u{1F680}"];
+                try {
+                    uut.width = 300;
+                    const item = post(olderPostId);
+                    for (const emoji of emojis) {
+                        MessagesAdapter.addEmojiReaction(CurrentConversation.id, emoji, olderPostId);
+                        tryVerify(() => !!reactionPill(item, emoji));
+                    }
+
+                    const button = findChild(item, "feedCommentsButton");
+                    const thumbsUp = reactionPill(item, "\u{1F44D}");
+                    verify(button && thumbsUp);
+                    tryVerify(() => {
+                        const start = button.mapToItem(item, 0, 0);
+                        const first = thumbsUp.mapToItem(item, 0, 0);
+                        const aligned = Math.abs(first.y + thumbsUp.height / 2 - start.y - button.height / 2) < 1;
+                        return aligned && first.x >= start.x + button.width
+                            && emojis.some(emoji => {
+                                const next = reactionPill(item, emoji).mapToItem(item, 0, 0);
+                                return next.y > start.y && next.x === start.x;
+                            });
+                    });
+                } finally {
+                    uut.width = originalWidth;
+                    for (const emoji of emojis)
+                        MessagesAdapter.removeEmojiReaction(CurrentConversation.id, emoji, olderPostId);
+                }
+            }
+
             function test_thumbsUpStaysAvailableWithoutReactions() {
                 const item = post(newerPostId);
                 const emoji = "\u{1F44D}";

@@ -39,10 +39,11 @@ Item {
     // While its comments button is in view, scroll along so it stays put and newer posts move down.
     // When shrinking, stop at the bottom of the list rather than scrolling past it.
     function keepInPlace(delta) {
-        if (delta === 0 || !listView)
+        const button = reactions.leadingItem;
+        if (delta === 0 || !listView || !button)
             return;
-        const y = commentsButton.mapToItem(listView, 0, 0).y;
-        if (y + commentsButton.height < 0 || y > listView.height)
+        const y = button.mapToItem(listView, 0, 0).y;
+        if (y + button.height < 0 || y > listView.height)
             return;
         listView.contentY -= delta > 0 ? delta : Math.max(delta, -listView.getDistanceToBottom());
     }
@@ -198,55 +199,58 @@ Item {
                 showThumbsUp: true
                 reactions: Reactions
                 msgId: Id
-            }
+                leadingAction: root.commentCount > 0 || root.canComment ? commentAction : null
 
-            AbstractButton {
-                id: commentsButton
-                objectName: "feedCommentsButton"
+                Component {
+                    id: commentAction
 
-                Layout.alignment: Qt.AlignLeft
-                visible: root.commentCount > 0 || root.canComment
-                text: root.commentCount === 0 ? JamiStrings.comment : root.commentCount === 1 ? JamiStrings.oneComment : JamiStrings.comments.arg(root.commentCount)
-                onClicked: root.expanded ? root.closeComments() : root.openComments()
+                    AbstractButton {
+                        id: commentsButton
+                        objectName: "feedCommentsButton"
 
-                padding: 6
-                leftPadding: 10
-                rightPadding: 12
-                hoverEnabled: true
+                        text: root.commentCount === 0 ? JamiStrings.comment : root.commentCount === 1 ? JamiStrings.oneComment : JamiStrings.comments.arg(root.commentCount)
+                        onClicked: root.expanded ? root.closeComments() : root.openComments()
 
-                Accessible.role: Accessible.Button
-                Accessible.name: text
+                        padding: 6
+                        leftPadding: 10
+                        rightPadding: 12
+                        hoverEnabled: true
 
-                background: Rectangle {
-                    radius: height / 2
-                    color: JamiTheme.hoveredButtonColor
-                    opacity: commentsButton.hovered || commentsButton.visualFocus ? 1.0 : 0.0
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: JamiTheme.shortFadeDuration
+                        Accessible.role: Accessible.Button
+                        Accessible.name: text
+
+                        background: Rectangle {
+                            radius: height / 2
+                            color: JamiTheme.hoveredButtonColor
+                            opacity: commentsButton.hovered || commentsButton.visualFocus ? 1.0 : 0.0
+                            Behavior on opacity {
+                                NumberAnimation {
+                                    duration: JamiTheme.shortFadeDuration
+                                }
+                            }
+                        }
+
+                        contentItem: RowLayout {
+                            spacing: 6
+
+                            ResponsiveImage {
+                                Layout.preferredWidth: 18
+                                Layout.preferredHeight: 18
+                                source: JamiResources.comment_24dp_svg
+                                color: JamiTheme.chatviewSecondaryInformationColor
+                            }
+
+                            Label {
+                                text: commentsButton.text
+                                font.pointSize: JamiTheme.smallFontSize
+                                color: JamiTheme.chatviewSecondaryInformationColor
+                            }
+                        }
+
+                        HoverHandler {
+                            cursorShape: Qt.PointingHandCursor
                         }
                     }
-                }
-
-                contentItem: RowLayout {
-                    spacing: 6
-
-                    ResponsiveImage {
-                        Layout.preferredWidth: 18
-                        Layout.preferredHeight: 18
-                        source: JamiResources.comment_24dp_svg
-                        color: JamiTheme.chatviewSecondaryInformationColor
-                    }
-
-                    Label {
-                        text: commentsButton.text
-                        font.pointSize: JamiTheme.smallFontSize
-                        color: JamiTheme.chatviewSecondaryInformationColor
-                    }
-                }
-
-                HoverHandler {
-                    cursorShape: Qt.PointingHandCursor
                 }
             }
 
