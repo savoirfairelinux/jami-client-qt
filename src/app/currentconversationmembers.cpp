@@ -17,14 +17,8 @@
 
 #include "currentconversationmembers.h"
 
-#include <QDebug>
-
-#include <algorithm>
-#include <random>
-
-CurrentConversationMembers::CurrentConversationMembers(LRCInstance* lrcInstance, QObject* parent)
+CurrentConversationMembers::CurrentConversationMembers(QObject* parent)
     : QAbstractListModel(parent)
-    , lrcInstance_(lrcInstance)
 {}
 
 int
@@ -36,11 +30,9 @@ CurrentConversationMembers::rowCount(const QModelIndex& parent) const
 }
 
 void
-CurrentConversationMembers::setMembers(const QString& accountId, const QString& convId, const QStringList& members)
+CurrentConversationMembers::setMembers(const QVector<lrc::api::member::Member>& members)
 {
     beginResetModel();
-    accountId_ = accountId;
-    convId_ = convId;
     members_ = members;
     set_count(members.size());
     endResetModel();
@@ -52,19 +44,13 @@ CurrentConversationMembers::data(const QModelIndex& index, int role) const
     if (!index.isValid())
         return QVariant();
 
-    auto member = members_.at(index.row());
+    const auto& member = members_.at(index.row());
 
     switch (role) {
     case Members::Role::MemberUri:
-        return QVariant::fromValue(member);
-    case Members::Role::MemberRole: {
-        const auto role = lrcInstance_->getAccountInfo(accountId_).conversationModel->memberRole(convId_, member);
-        if (!role) {
-            qWarning() << "Missing role for listed conversation member" << member << "in conversation" << convId_;
-            return {};
-        }
-        return QVariant::fromValue(*role);
-    }
+        return member.uri;
+    case Members::Role::MemberRole:
+        return QVariant::fromValue(member.role);
     }
     return QVariant();
 }

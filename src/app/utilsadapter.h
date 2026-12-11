@@ -147,7 +147,7 @@ public:
     // For Swarm details page
     Q_INVOKABLE int getContactPresence(const QString& accountId, const QString& uri);
     Q_INVOKABLE bool isContact(const QString& accountId, const QString& uri);
-    Q_INVOKABLE QString getContactBestName(const QString& accountId, const QString& uri);
+    Q_INVOKABLE QString getContactDisplayName(const QString& accountId, const QString& uri);
     Q_INVOKABLE QString getContactDisplayNameWithoutOverride(const QString& accountId, const QString& uri);
     Q_INVOKABLE bool hasContactDisplayNameOverride(const QString& accountId, const QString& uri);
     Q_INVOKABLE QVariant getParticipantRole(const QString& accountId, const QString& convId, const QString& uri);

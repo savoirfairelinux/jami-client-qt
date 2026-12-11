@@ -28,6 +28,7 @@ BaseModalDialog {
     id: root
 
     property string convId
+    property bool allowStartConversation: false
     property string peerUri: convId && CurrentAccount.id ? UtilsAdapter.getPeerUri(CurrentAccount.id, convId) : ""
     property string aliasText: peerUri && CurrentAccount.id ? UtilsAdapter.getBestNameForUri(CurrentAccount.id, peerUri) : ""
     property string registeredNameText: {
@@ -304,6 +305,17 @@ BaseModalDialog {
                     "conversationId": root.convId
                 });
                 picker.closed.connect(root.refreshContactLists);
+            }
+        }
+
+        NewMaterialButton {
+            Layout.alignment: Qt.AlignHCenter
+            visible: root.allowStartConversation
+            text: JamiStrings.startConversation
+            filledButton: true
+            onClicked: {
+                root.close();
+                ConversationsAdapter.setFilterAndSelect(root.peerUri);
             }
         }
 

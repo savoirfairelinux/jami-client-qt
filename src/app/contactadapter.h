@@ -96,6 +96,8 @@ public:
     Q_INVOKABLE void setSearchFilter(const QString& filter);
     Q_INVOKABLE void contactSelected(int index);
     Q_INVOKABLE void removeContact(const QString& peerUri, bool banContact);
+    Q_INVOKABLE bool isContactBlocked(const QString& peerUri) const;
+    Q_INVOKABLE void unblockContact(const QString& peerUri);
 
     // Tags are presented to users as "lists".
     Q_INVOKABLE bool canTagContact(const QString& convId) const;

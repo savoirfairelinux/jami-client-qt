@@ -16,12 +16,11 @@
  */
 #pragma once
 
-#include "lrcinstance.h"
-#include "appsettingsmanager.h"
 #include "qtutils.h"
+#include "api/member.h"
 
 #include <QAbstractListModel>
-#include <QObject>
+#include <QVector>
 
 #define MEMBERS_ROLES \
     X(MemberUri) \
@@ -44,16 +43,13 @@ class CurrentConversationMembers : public QAbstractListModel
     QML_RO_PROPERTY(int, count)
 
 public:
-    explicit CurrentConversationMembers(LRCInstance* lrcInstance, QObject* parent = nullptr);
-    void setMembers(const QString& accountId, const QString& convId, const QStringList& members);
+    explicit CurrentConversationMembers(QObject* parent = nullptr);
+    void setMembers(const QVector<lrc::api::member::Member>& members);
 
     int rowCount(const QModelIndex& parent = QModelIndex()) const override;
     QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
     QHash<int, QByteArray> roleNames() const override;
 
 private:
-    LRCInstance* lrcInstance_;
-    QString accountId_;
-    QString convId_;
-    QStringList members_;
+    QVector<lrc::api::member::Member> members_;
 };

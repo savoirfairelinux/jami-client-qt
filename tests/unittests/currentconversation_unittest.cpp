@@ -24,6 +24,22 @@
 
 #include <gtest/gtest.h>
 
+TEST(CurrentConversationMembers, PreservesBannedMemberRowsInOrder)
+{
+    using lrc::api::member::Role;
+    CurrentConversationMembers members;
+
+    members.setMembers({{"admin", Role::ADMIN},
+                        {"banned", Role::BANNED},
+                        {"invited", Role::INVITED},
+                        {"left", Role::LEFT},
+                        {"member", Role::MEMBER}});
+
+    EXPECT_EQ(members.rowCount(), 5);
+    EXPECT_EQ(members.index(1, 0).data(Members::MemberUri).toString(), "banned");
+    EXPECT_EQ(members.index(1, 0).data(Members::MemberRole).value<Role>(), Role::BANNED);
+}
+
 TEST(CurrentConversation, DeselectsConversationBeforeAccountRemoval)
 {
     QSignalSpy accountAddedSpy(&globalEnv.lrcInstance->accountModel(), &AccountModel::accountAdded);
