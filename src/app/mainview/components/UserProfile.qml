@@ -133,6 +133,10 @@ BaseModalDialog {
         }
     }
 
+    component ListChip: JamiChip {
+        chipSize: JamiChip.Size.Small
+    }
+
     popupContent: ColumnLayout {
         id: profileContent
 
@@ -238,19 +242,44 @@ BaseModalDialog {
 
             Layout.fillWidth: true
             visible: root.canEditLists && root.contactTags.length > 0
-            spacing: 6
+            spacing: 4
+
+            onPositioningComplete: {
+                // Offset each wrapped row without changing Flow's layout coordinates.
+                const chips = children.filter(child => child instanceof ListChip);
+                let first = 0;
+                while (first < chips.length) {
+                    const start = chips[first];
+                    let left = start.x;
+                    let right = start.x + start.width;
+                    let end = first + 1;
+                    while (end < chips.length) {
+                        const chip = chips[end];
+                        if (chip.y !== start.y)
+                            break;
+                        left = Math.min(left, chip.x);
+                        right = Math.max(right, chip.x + chip.width);
+                        end++;
+                    }
+                    for (let i = first; i < end; i++)
+                        chips[i].centerOffset = (width - left - right) / 2;
+                    first = end;
+                }
+            }
 
             Repeater {
                 model: root.contactTags
 
-                delegate: JamiChip {
+                delegate: ListChip {
+                    property real centerOffset: 0
+
                     objectName: "contactListChip_" + modelData
                     text: modelData
-                    variant: JamiChip.Variant.Filled
                     width: Math.min(implicitWidth, contactListsFlow.width)
                     toolTipText: text
                     iconSource: JamiResources.cancel_24dp_svg
                     iconButtonToolTipText: JamiStrings.removeFromList.arg(modelData)
+                    transform: Translate { x: centerOffset }
                     onIconClicked: {
                         const tags = root.contactTags.filter(tag => tag !== modelData);
                         root.listError = ContactAdapter.setContactTags(root.convId, tags) ? "" : JamiStrings.listsSaveFailed;
@@ -260,16 +289,15 @@ BaseModalDialog {
             }
         }
 
-        JamiChip {
+        ListChip {
             objectName: "addToListChip"
             Layout.alignment: Qt.AlignHCenter
             Layout.maximumWidth: profileContent.width
             visible: root.canEditLists
             text: JamiStrings.addToList
-            iconSource: JamiResources.add_24dp_svg
-            iconButtonToolTipText: text
+            leadingIconSource: JamiResources.add_24dp_svg
             clickable: true
-            variant: JamiChip.Variant.Outlined
+            variant: JamiChip.Variant.NeutralOutlined
             onClicked: {
                 root.listError = "";
                 const picker = viewCoordinator.presentDialog(appWindow, "mainview/components/ContactListsDialog.qml", {
@@ -277,7 +305,6 @@ BaseModalDialog {
                 });
                 picker.closed.connect(root.refreshContactLists);
             }
-            onIconClicked: clicked()
         }
 
         Label {

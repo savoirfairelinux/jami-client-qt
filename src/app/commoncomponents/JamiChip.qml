@@ -17,6 +17,7 @@
 
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.impl
 import QtQuick.Layouts
 
 import net.jami.Constants 1.1
@@ -27,16 +28,26 @@ Control {
     enum Variant {
         Filled,
         Outlined,
-        Neutral
+        Neutral,
+        NeutralOutlined
+    }
+
+    enum Size {
+        Dense,
+        Small,
+        Medium
     }
 
     property int variant: JamiChip.Variant.Filled
+    property int chipSize: JamiChip.Size.Medium
     property color color: JamiTheme.tintedBlue
+    property color filledTextColor: JamiTheme.darkTheme ? JamiTheme.blackColor : JamiTheme.whiteColor
+    property color outlineColor: withAlpha(contentColor, highlighted ? 1 : neutral ? 0.23 : 0.5)
 
     property alias text: chipText.text
-    property alias textFont: chipText.font
     property string avatarId: ""
     property alias avatarMode: avatar.mode
+    property string leadingIconSource: ""
     property string iconSource: ""
     property string toolTipText: ""
     property string iconButtonToolTipText: ""
@@ -44,33 +55,34 @@ Control {
     signal iconClicked
     signal clicked
 
-    readonly property bool neutral: variant === JamiChip.Variant.Neutral
-    readonly property bool outlined: variant === JamiChip.Variant.Outlined
-    readonly property bool highlighted: hovered || activeFocus
+    readonly property bool neutral: variant === JamiChip.Variant.Neutral || variant === JamiChip.Variant.NeutralOutlined
+    readonly property bool outlined: variant === JamiChip.Variant.Outlined || variant === JamiChip.Variant.NeutralOutlined
+    readonly property bool highlighted: activeFocus || (hovered && (clickable || iconSource !== ""))
+    readonly property bool dense: chipSize === JamiChip.Size.Dense
+    readonly property bool compact: chipSize !== JamiChip.Size.Medium
+    readonly property int iconSize: dense ? 14 : compact ? 16 : 20
+    readonly property int avatarSize: compact ? 18 : 24
     readonly property color contentColor: {
         if (neutral)
             return JamiTheme.textColor;
-        if (outlined && !highlighted)
+        if (outlined)
             return color;
-        return JamiTheme.whiteColor;
+        return filledTextColor;
     }
 
     function withAlpha(c, a) {
         return Qt.rgba(c.r, c.g, c.b, a);
     }
 
-    leftPadding: avatar.visible ? 4 : 8
-    rightPadding: trailingIconButton.visible ? 4 : 8
-    verticalPadding: JamiTheme.jamiChipVerticalPadding
+    implicitHeight: Math.max(dense ? 18 : compact ? 24 : 32,
+                             implicitContentHeight + topPadding + bottomPadding,
+                             implicitBackgroundHeight + topInset + bottomInset)
+    leftPadding: avatar.visible || leadingIcon.visible ? 4 : dense ? 6 : compact ? 8 : 12
+    rightPadding: trailingIconButton.visible ? 4 : dense ? 6 : compact ? 8 : 12
+    verticalPadding: dense ? 1 : 2
+    font.pointSize: compact ? JamiTheme.smallFontSize : JamiTheme.textFontSize
 
     activeFocusOnTab: true
-
-    scale: highlighted && !neutral ? JamiTheme.jamiChipHoveredScaleValue : 1.0
-    Behavior on scale {
-        NumberAnimation {
-            duration: JamiTheme.shortFadeDuration
-        }
-    }
 
     contentItem: RowLayout {
         spacing: 4
@@ -80,12 +92,22 @@ Control {
 
             mode: Avatar.Mode.Conversation
 
-            Layout.preferredWidth: 24
-            Layout.preferredHeight: 24
+            Layout.preferredWidth: root.avatarSize
+            Layout.preferredHeight: root.avatarSize
 
             visible: root.avatarId !== ""
             imageId: root.avatarId
             showPresenceIndicator: false
+        }
+
+        IconImage {
+            id: leadingIcon
+
+            Layout.preferredWidth: root.iconSize
+            Layout.preferredHeight: root.iconSize
+            visible: root.leadingIconSource !== ""
+            source: root.leadingIconSource
+            color: root.contentColor
         }
 
         Text {
@@ -93,6 +115,7 @@ Control {
 
             Layout.fillWidth: true
 
+            font: root.font
             color: root.contentColor
             elide: Text.ElideRight
             textFormat: Text.PlainText
@@ -108,27 +131,19 @@ Control {
         Button {
             id: trailingIconButton
 
-            // Match the text line so an icon does not make the chip taller.
-            Layout.preferredWidth: chipText.implicitHeight
-            Layout.preferredHeight: chipText.implicitHeight
+            Layout.preferredWidth: root.iconSize
+            Layout.preferredHeight: root.iconSize
 
             visible: root.iconSource !== ""
             padding: 0
             background: null
 
             icon.source: root.iconSource
-            icon.width: chipText.implicitHeight
-            icon.height: chipText.implicitHeight
-            icon.color: root.neutral ? root.withAlpha(root.contentColor, hovered || activeFocus ? 0.9 : 0.6) : root.contentColor
+            icon.width: root.iconSize
+            icon.height: root.iconSize
+            icon.color: root.withAlpha(root.contentColor, hovered || activeFocus ? 1 : 0.7)
             Behavior on icon.color {
                 ColorAnimation {
-                    duration: JamiTheme.shortFadeDuration
-                }
-            }
-
-            scale: (hovered || activeFocus) && !root.neutral ? JamiTheme.jamiChipIconButtonHoveredScaleValue : 1.0
-            Behavior on scale {
-                NumberAnimation {
                     duration: JamiTheme.shortFadeDuration
                 }
             }
@@ -151,14 +166,14 @@ Control {
         radius: height / 2
 
         color: {
+            if (root.outlined)
+                return root.withAlpha(root.contentColor, root.highlighted ? 0.06 : 0);
             if (root.neutral)
                 return root.withAlpha(JamiTheme.textColor, (JamiTheme.darkTheme ? 0.16 : 0.08) + (root.highlighted ? 0.06 : 0));
-            if (root.outlined)
-                return root.withAlpha(root.color, root.highlighted ? 0.92 : 0);
-            return root.color;
+            return Qt.tint(root.color, root.withAlpha(root.filledTextColor, root.highlighted ? 0.1 : 0));
         }
 
-        border.color: root.color
+        border.color: root.outlineColor
         border.width: root.outlined ? 1 : 0
 
         Behavior on color {
@@ -171,7 +186,7 @@ Control {
     MaterialToolTip {
         parent: root
         text: root.toolTipText
-        visible: root.highlighted && text.length > 0
+        visible: (root.hovered || root.activeFocus) && text.length > 0
         delay: Qt.styleHints.mousePressAndHoldInterval
     }
 

@@ -138,7 +138,7 @@ BaseModalDialog {
                     objectName: "addToListChip_" + modelData
                     text: modelData
                     clickable: !root.busy
-                    variant: root.isSelected(modelData) ? JamiChip.Variant.Filled : JamiChip.Variant.Outlined
+                    variant: root.isSelected(modelData) ? JamiChip.Variant.Filled : JamiChip.Variant.NeutralOutlined
                     width: Math.min(implicitWidth, listFlow.width)
                     toolTipText: text
                     Accessible.checkable: true
@@ -153,6 +153,7 @@ BaseModalDialog {
                 text: JamiStrings.createList.arg(root.query)
                 clickable: !root.busy
                 variant: JamiChip.Variant.Neutral
+                leadingIconSource: JamiResources.add_24dp_svg
                 width: Math.min(implicitWidth, listFlow.width)
                 toolTipText: text
                 onClicked: root.createOrSelect(root.query)

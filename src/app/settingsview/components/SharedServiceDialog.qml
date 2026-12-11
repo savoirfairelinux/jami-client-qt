@@ -476,27 +476,21 @@ BaseModalDialog {
             }
 
             JamiChip {
-                variant: JamiChip.Variant.Outlined
+                variant: JamiChip.Variant.NeutralOutlined
 
                 text: JamiStrings.addAContact
-                iconSource: JamiResources.add_24dp_svg
+                leadingIconSource: JamiResources.add_24dp_svg
+                clickable: true
 
-                // We need to treat this particular chip as a button
-                // otehrwise the button of the chip would need to be
-                // clicked to trigger the popup
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: {
-                        var dlg = viewCoordinator.presentDialog(appWindow, "../../mainview/components/ContactPicker.qml", {
-                                                                    "type": ContactList.ONE_TO_ONE
-                                                                })
-                        dlg.contactSelected.connect(function(uri) {
-                            if (root.selectedContacts.indexOf(uri) === -1)
-                                root.selectedContacts.push(uri)
-                        })
-                    }
+                onClicked: {
+                    var dlg = viewCoordinator.presentDialog(appWindow, "../../mainview/components/ContactPicker.qml", {
+                            "type": ContactList.ONE_TO_ONE
+                        });
+                    dlg.contactSelected.connect(function (uri) {
+                        if (root.selectedContacts.indexOf(uri) === -1)
+                            root.selectedContacts.push(uri);
+                    });
                 }
-
             }
         }
     }

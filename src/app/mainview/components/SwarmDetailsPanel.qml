@@ -325,7 +325,7 @@ Item {
                 Layout.leftMargin: 8
                 Layout.rightMargin: 8
                 Layout.topMargin: 4
-                spacing: 6
+                spacing: 4
                 // Re-evaluated when the contact or its ban status changes.
                 visible: CurrentConversation.isCoreDialog && CurrentConversation.isContact && !CurrentConversation.isBanned && ContactAdapter.canTagContact(CurrentConversation.id)
 
@@ -333,6 +333,7 @@ Item {
                     model: CurrentConversation.contactTags
 
                     delegate: JamiChip {
+                        chipSize: JamiChip.Size.Small
                         text: modelData
                         variant: JamiChip.Variant.Filled
                         width: Math.min(implicitWidth, contactListsFlow.width)
@@ -345,16 +346,15 @@ Item {
 
                 JamiChip {
                     objectName: "addToListChip"
+                    chipSize: JamiChip.Size.Small
                     text: JamiStrings.addToList
-                    iconSource: JamiResources.add_24dp_svg
-                    iconButtonToolTipText: text
+                    leadingIconSource: JamiResources.add_24dp_svg
                     clickable: true
-                    variant: JamiChip.Variant.Outlined
+                    variant: JamiChip.Variant.NeutralOutlined
                     width: Math.min(implicitWidth, contactListsFlow.width)
                     onClicked: viewCoordinator.presentDialog(appWindow, "mainview/components/ContactListsDialog.qml", {
                             "conversationId": CurrentConversation.id
                         })
-                    onIconClicked: clicked()
                 }
             }
 

@@ -109,7 +109,7 @@ TestWrapper {
         function test_toggleExistingLists() {
             const dialog = openDialog(["Family", "work"], ["work"]);
             compare(child(dialog, "addToListChip_work").variant, JamiChip.Variant.Filled);
-            compare(child(dialog, "addToListChip_Family").variant, JamiChip.Variant.Outlined);
+            compare(child(dialog, "addToListChip_Family").variant, JamiChip.Variant.NeutralOutlined);
 
             mouseClick(child(dialog, "addToListChip_Family"));
             mouseClick(child(dialog, "addToListChip_work"));

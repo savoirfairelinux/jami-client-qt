@@ -28,6 +28,7 @@ Item {
     property var lists: []
     property real spacing: 4
 
+    readonly property real overflowWidth: overflowMeasure.implicitWidth
     readonly property real fullWidth: {
         let total = 0;
         for (let i = 0; i < repeater.count; i++)
@@ -35,21 +36,22 @@ Item {
         return total;
     }
 
-    readonly property int visibleCount: {
-        const count = repeater.count;
-        if (fullWidth <= width)
-            return count;
+    readonly property var visibleIndexes: {
+        const indexes = [];
+        const fitsAll = fullWidth <= width;
         // Reserve room for the widest possible overflow chip to avoid a binding loop on its text.
-        const available = width - overflowMeasure.implicitWidth - spacing;
-        let used = 0;
-        for (let i = 0; i < count; i++) {
-            used += chipWidth(i) + (i > 0 ? spacing : 0);
-            if (used > available)
-                return i;
+        let remaining = width - overflowWidth;
+        for (let i = 0; i < repeater.count; i++) {
+            const cost = chipWidth(i) + spacing;
+            if (fitsAll || cost <= remaining) {
+                indexes.push(i);
+                remaining -= cost;
+            }
         }
-        return count;
+        return indexes;
     }
-    readonly property int hiddenCount: repeater.count - visibleCount
+    readonly property var hiddenLists: lists.filter((list, index) => !visibleIndexes.includes(index))
+    readonly property int hiddenCount: hiddenLists.length
 
     function chipWidth(i) {
         const chip = repeater.itemAt(i);
@@ -61,11 +63,11 @@ Item {
     clip: true
 
     component ListChip: JamiChip {
-        variant: JamiChip.Variant.Neutral
-        textFont.pointSize: JamiTheme.smallFontSize
-        verticalPadding: 1
-        leftPadding: 6
-        rightPadding: 6
+        chipSize: JamiChip.Size.Dense
+        variant: JamiChip.Variant.NeutralOutlined
+        leftPadding: 8
+        rightPadding: 8
+        outlineColor: JamiTheme.smartListChipBorderColor
         activeFocusOnTab: false
         toolTipText: text
     }
@@ -82,14 +84,16 @@ Item {
             delegate: ListChip {
                 text: modelData
                 width: Math.min(implicitWidth, JamiTheme.smartListListChipMaxWidth)
-                visible: index < root.visibleCount
+                visible: root.visibleIndexes.includes(index)
             }
         }
 
         ListChip {
+            objectName: "contactListOverflowChip"
             visible: root.hiddenCount > 0 && root.width >= implicitWidth
             text: "+" + root.hiddenCount
-            toolTipText: root.lists.slice(root.visibleCount).join(", ")
+            toolTipText: root.hiddenLists.join(", ")
+            Accessible.description: toolTipText
         }
     }
 

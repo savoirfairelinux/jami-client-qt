@@ -239,6 +239,32 @@ ColumnLayout {
     }
 
     Component {
+        id: contactListChipsComponent
+
+        ContactListChips {}
+    }
+
+    TestCase {
+        name: "ConversationListChips"
+        when: windowShown
+
+        function test_showsShorterListsWhenEarlierChipsDoNotFit() {
+            const lists = ["A long contact list name", "Work", "Another long contact list name"];
+            const chips = createTemporaryObject(contactListChipsComponent, root.Window.window.contentItem, {lists: lists, width: 88});
+            verify(chips);
+            tryCompare(chips, "hiddenCount", 2);
+            const overflow = findChild(chips, "contactListOverflowChip");
+            verify(overflow && overflow.visible);
+            compare(overflow.text, "+2");
+            compare(overflow.toolTipText, lists[0] + ", " + lists[2]);
+
+            chips.width = 300;
+            tryCompare(chips, "hiddenCount", 0);
+            verify(!overflow.visible);
+        }
+    }
+
+    Component {
         id: clipboardReader
 
         TextEdit {
@@ -254,6 +280,7 @@ ColumnLayout {
             const convId = LRCInstance.selectedConvUid;
             const originalTags = Array.from(ContactAdapter.getContactTags(convId));
             const tag = "Contact details test";
+            const secondTag = "Another contact list";
             verify(ContactAdapter.canTagContact(convId));
 
             const profile = createTemporaryObject(contactProfileComponent, root, {convId: convId});
@@ -272,13 +299,24 @@ ColumnLayout {
                 const picker = viewCoordinator.viewManager.getView("ContactListsDialog");
                 verify(picker);
                 tryCompare(picker, "opened", true);
-                picker.submitted([...originalTags, tag]);
+                picker.submitted([...originalTags, tag, secondTag]);
                 tryVerify(() => !viewCoordinator.viewManager.getView("ContactListsDialog"));
 
                 const chip = findChild(profile.contentItem, "contactListChip_" + tag);
-                verify(chip && chip.visible);
+                const secondChip = findChild(profile.contentItem, "contactListChip_" + secondTag);
+                verify(chip && chip.visible && secondChip && secondChip.visible);
                 fuzzyCompare(addChip.x + addChip.width / 2, addChip.parent.width / 2, 1);
+                profile.width = 180;
+                tryCompare(chip.parent, "width", profile.availableWidth);
+                tryVerify(() => chip.y !== secondChip.y);
+                for (const listChip of [chip, secondChip]) {
+                    tryVerify(() => {
+                        const center = listChip.mapToItem(listChip.parent, listChip.width / 2, 0).x;
+                        return Math.abs(center - listChip.parent.width / 2) <= 1;
+                    }, 2000, "Expected the wrapped list chip to be centered");
+                }
                 chip.iconClicked();
+                findChild(profile.contentItem, "contactListChip_" + secondTag).iconClicked();
                 compare(Array.from(ContactAdapter.getContactTags(convId)), originalTags);
             } finally {
                 ContactAdapter.setContactTags(convId, originalTags);

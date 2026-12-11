@@ -750,8 +750,7 @@ Item {
     property real itemMarginVertical: 2
     property real avatarRadius: JamiTheme.smartListAvatarSize / 2
     property real smartListItemHeight: 60//JamiTheme.smarListAvatarSize + JamiTheme.itemPadding * 2 + JamiTheme.itemMarginVertical * 2
-    // Share of the title line the conversation title keeps before contact list chips may use it
-    property real smartListTitleMinWidthRatio: 0.5
+    property color smartListChipBorderColor: darkTheme ? "#616161" : "#bdbdbd"
     property real smartListListChipMaxWidth: 96
 
     // Side panel
@@ -879,11 +878,6 @@ Item {
     property color sharedServicesConnectColor: darkTheme ? "#20C68D" : "#00796B"
     property real sharedServicesDelegateTitlePixelSize: calcSize(15)
     property real sharedServicesDelegateDescriptionPixelSize: calcSize(13)
-
-    // JamiChip
-    property real jamiChipVerticalPadding: 4
-    property real jamiChipHoveredScaleValue: 1.02
-    property real jamiChipIconButtonHoveredScaleValue: 1.1
 
     // Bot Creation
     property color botImagePickerBackgroundColor: darkTheme ? "#3c3b3b" : "#ebe7e6"

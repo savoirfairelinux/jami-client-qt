@@ -158,17 +158,13 @@ ItemDelegate {
 
                     visible: Mode === Conversation.Mode.FEED
                 }
-                // Best name followed by the contact's lists. The title keeps at least
-                // smartListTitleMinWidthRatio of the line; lists may use the rest.
+                // Preserve the full title when possible, but leave room for list overflow.
                 Item {
                     id: titleLine
 
-                    readonly property real spacing: contactListChips.visible ? 8 : 0
-                    readonly property real titleWidth: {
-                        const titleFloor = width * JamiTheme.smartListTitleMinWidthRatio;
-                        const spaceLeftByLists = width - (contactListChips.visible ? contactListChips.implicitWidth : 0) - spacing;
-                        return Math.min(titleText.implicitWidth, Math.max(titleFloor, spaceLeftByLists));
-                    }
+                    readonly property real spacing: contactListChips.visible ? 4 : 0
+                    readonly property real reservedWidth: contactListChips.visible ? contactListChips.overflowWidth + spacing : 0
+                    readonly property real titleWidth: Math.min(titleText.implicitWidth, Math.max(0, width - reservedWidth))
 
                     Layout.fillWidth: true
                     Layout.minimumHeight: 20

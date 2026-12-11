@@ -429,6 +429,7 @@ BaseModalDialog {
                         }
                     }
                     activeFocusOnTab: false
+                    chipSize: JamiChip.Size.Small
                     variant: JamiChip.Variant.Neutral
                     avatarId: tile.modelData.conversationId
                     text: tile.conversationTitle
@@ -452,6 +453,7 @@ BaseModalDialog {
                         }
                     }
                     activeFocusOnTab: false
+                    chipSize: JamiChip.Size.Small
                     variant: JamiChip.Variant.Neutral
                     text: visible ? UtilsAdapter.humanFileSize(tile.modelData.size) : ""
 

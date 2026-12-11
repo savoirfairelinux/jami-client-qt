@@ -231,8 +231,7 @@ ColumnLayout {
         id: contactListChips
         objectName: "conversationPickerLists"
         Layout.fillWidth: true
-        // Room for chips to grow when hovered without being clipped.
-        Layout.preferredHeight: contentItem.childrenRect.height + 4
+        Layout.preferredHeight: contentItem.childrenRect.height
         leftMargin: 2
         rightMargin: 2
         visible: root.pickingContacts && count > 0
@@ -260,11 +259,10 @@ ColumnLayout {
             readonly property var conversations: root.listConversations(modelData)
             readonly property bool selected: root.isListSelected(conversations, root.selectedIds)
             objectName: "conversationPickerList_" + modelData
-            y: 2
             text: modelData
             toolTipText: text
             clickable: true
-            variant: selected ? JamiChip.Variant.Filled : JamiChip.Variant.Outlined
+            variant: selected ? JamiChip.Variant.Filled : JamiChip.Variant.NeutralOutlined
             Accessible.checkable: true
             Accessible.checked: selected
             onClicked: root.toggleList(conversations)
