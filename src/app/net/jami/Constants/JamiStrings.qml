@@ -35,6 +35,7 @@ Item {
     property string incomingVideoCallFrom: qsTr("Incoming video call from %1")
     property string newGroup: qsTr("Create new group")
     property string createNewFeed: qsTr("Create new feed")
+    property string shareAMessage: qsTr("Share a message")
     property string invitations: qsTr("Invitations")
     property string pendingInvitations: qsTr("%1 pending invitations")
     property string description: qsTr("Jami is a universal communication platform, with privacy as its foundation, that relies on a free distributed network for everyone.")
@@ -1290,6 +1291,8 @@ Item {
 
     // Share message menu
     property string addAComment: qsTr("Add a comment")
+    property string writeSomething: qsTr("Write something...")
+    property string addAttachments: qsTr("Add attachments")
     property string shareWith: qsTr("Share with…")
 
     // Side panel

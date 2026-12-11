@@ -114,6 +114,31 @@ TestWrapper {
                 }
             }
 
+            function test_shareMessageOpensComposer() {
+                const creationButton = findChild(uut, "newConversationTypeButton");
+                verify(creationButton);
+                creationButton.clicked();
+                const shareButton = findChild(creationButton, "shareMessageButton");
+                verify(shareButton);
+                tryCompare(shareButton, "visible", true);
+                let dialog;
+                try {
+                    verify(waitForRendering(shareButton));
+                    mouseClick(shareButton);
+                    tryCompare(shareButton, "visible", false);
+                    tryVerify(() => !!wrapper.viewManager.getView("ShareMessageMenu"));
+                    dialog = wrapper.viewManager.getView("ShareMessageMenu");
+                    tryCompare(dialog, "opened", true);
+                    verify(!findChild(dialog, "sharedMessagePreview").visible);
+                    compare(findChild(dialog, "shareMessageComment").placeholderText, JamiStrings.writeSomething);
+                } finally {
+                    if (dialog)
+                        dialog.close();
+                    else if (shareButton.visible)
+                        keyClick(Qt.Key_Escape);
+                }
+            }
+
             function test_membersStayInMembersTab_data() {
                 return [
                     {tag: "group", isFeed: false},

@@ -19,6 +19,7 @@ import QtQuick
 import QtTest
 import net.jami.Adapters 1.1
 import net.jami.Constants 1.1
+import net.jami.Models 1.1
 import "../../../src/app/"
 import "../../../src/app/commoncomponents"
 
@@ -112,6 +113,7 @@ TestWrapper {
             const preview = findChild(menu, "sharedMessagePreview");
             verify(preview.visible);
             compare(preview.text, "Shared message");
+            verify(!findChild(menu, "shareMessageAttachButton").visible);
 
             menu.msgBody = "Long shared message ".repeat(20);
             tryVerify(() => preview.truncated);
@@ -123,12 +125,63 @@ TestWrapper {
             compare(preview.text, "Report.pdf");
         }
 
-        function test_sharesMessageAndCommentToFeed() {
+        function test_sendsAttachmentsWithoutText() {
+            const previousId = LRCInstance.selectedConvUid;
+            const feedId = ConversationsAdapter.createConversationFromConversations("Share attachments", "", "", [], true, false);
+            verify(feedId);
+
+            try {
+                menu.type = Interaction.Type.INVALID;
+                menu.open();
+                tryCompare(menu, "opened", true);
+
+                const attach = findChild(menu, "shareMessageAttachButton");
+                const send = findChild(menu, "shareMessageButton");
+                verify(attach && attach.visible);
+
+                const fileDialog = menu.attachmentPicker.createObject(menu.contentItem);
+                verify(fileDialog);
+                fileDialog.filesAccepted([Qt.resolvedUrl("resources/png_test.png"),
+                                          Qt.resolvedUrl("resources/gif_test.gif")]);
+
+                const attachments = findChild(menu, "shareMessageAttachments");
+                tryCompare(attachments, "filesToSendCount", 2);
+                verify(attachments.visible);
+                attachments.filesToSendListModel.removeFromPending(1);
+                verify(!send.enabled);
+                picker.toggleConversation(feedId, "Share attachments");
+                findChild(menu, "shareMessageComment").text = "   ";
+                verify(send.enabled);
+                mouseClick(send);
+                tryCompare(menu, "visible", false);
+
+                LRCInstance.selectConversation(feedId);
+                const messages = MessagesAdapter.messageListModel;
+                const sentMessages = () => Array.from({length: messages.count}, (_, i) => messages.get(i))
+                    .filter(message => message.Type === Interaction.Type.DATA_TRANSFER || message.Type === Interaction.Type.TEXT);
+                tryVerify(() => sentMessages().some(message => message.TransferName === "png_test.png"));
+                compare(sentMessages().map(message => message.TransferName), ["png_test.png"]);
+            } finally {
+                menu.close();
+                LRCInstance.selectConversation(previousId);
+                MessagesAdapter.removeConversation(feedId);
+            }
+        }
+
+        function test_sendsToFeed_data() {
+            return [
+                {tag: "forward-with-comment", type: Interaction.Type.TEXT, expected: ["Shared message", "Typed message"]},
+                {tag: "compose", type: Interaction.Type.INVALID, expected: ["Typed message"]}
+            ];
+        }
+
+        function test_sendsToFeed(data) {
             const previousId = LRCInstance.selectedConvUid;
             const title = "Share test feed";
             const feedId = ConversationsAdapter.createConversationFromConversations(title, "", "", [], true, false);
             verify(feedId);
             try {
+                menu.type = data.type;
                 menu.open();
                 tryCompare(menu, "opened", true);
 
@@ -140,18 +193,22 @@ TestWrapper {
                 verify(!send.enabled);
                 mouseClick(recipients.itemAtIndex(0));
                 compare(picker.selectedIds, [feedId]);
-                verify(send.enabled);
 
-                const comment = "Optional comment";
-                findChild(menu, "shareMessageComment").text = comment;
+                const input = findChild(menu, "shareMessageComment");
+                input.text = "   ";
+                compare(send.enabled, data.type === Interaction.Type.TEXT);
+                input.text = "Typed message";
+                verify(send.enabled);
                 mouseClick(send);
 
                 LRCInstance.selectConversation(feedId);
                 const messages = MessagesAdapter.messageListModel;
-                tryVerify(() => {
-                    const bodies = Array.from({length: messages.count}, (_, i) => messages.get(i).Body);
-                    return bodies.includes("Shared message") && bodies.includes(comment);
-                });
+                tryVerify(() => data.expected.every(body =>
+                    Array.from({length: messages.count}, (_, i) => messages.get(i).Body).includes(body)));
+                const bodies = Array.from({length: messages.count}, (_, i) => messages.get(i))
+                                    .filter(message => message.Type === Interaction.Type.TEXT)
+                                    .map(message => message.Body);
+                compare(bodies.sort(), data.expected);
             } finally {
                 LRCInstance.selectConversation(previousId);
                 MessagesAdapter.removeConversation(feedId);

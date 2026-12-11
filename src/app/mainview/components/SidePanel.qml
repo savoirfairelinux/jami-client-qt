@@ -256,7 +256,7 @@ SidePanelBase {
                             padding: 0
                             visible: CurrentAccount.type !== Profile.Type.SIP
 
-                            Accessible.name: JamiStrings.newGroup + " / " + JamiStrings.createNewFeed
+                            Accessible.name: JamiStrings.newGroup + " / " + JamiStrings.createNewFeed + " / " + JamiStrings.shareAMessage
 
                             onClicked: {
                                 if (creationPopup.visible) {
@@ -343,6 +343,22 @@ SidePanelBase {
                                                 creationPopup.close();
                                                 openCreateConversationDialog(modelData.isFeed);
                                             }
+                                        }
+                                    }
+
+                                    NewMaterialButton {
+                                        objectName: "shareMessageButton"
+                                        Layout.fillWidth: true
+
+                                        filledButton: true
+                                        text: JamiStrings.shareAMessage
+                                        iconSource: JamiResources.bidirectional_send_black_24dp_svg
+
+                                        onClicked: {
+                                            creationPopup.close();
+                                            viewCoordinator.presentDialog(appWindow.contentItem, "commoncomponents/ShareMessageMenu.qml", {
+                                                "viewCoordinator": viewCoordinator
+                                            });
                                         }
                                     }
                                 }
