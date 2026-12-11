@@ -134,6 +134,20 @@ TestWrapper {
             compare(submit(dialog), ["Friends"]);
         }
 
+        function test_saveCreatesPendingList() {
+            const dialog = openDialog(["Work", "Friends abroad"], ["Work"]);
+            child(dialog, "addToListSearch").text = "  Friends ";
+
+            compare(submit(dialog), ["Work", "Friends"]);
+        }
+
+        function test_saveDoesNotSelectAnExistingListJustBecauseItMatchesSearch() {
+            const dialog = openDialog(["Work", "Friends"], ["Work"]);
+            child(dialog, "addToListSearch").text = "friends";
+
+            compare(submit(dialog), ["Work"]);
+        }
+
         function test_enterSelectsExistingListCaseInsensitively() {
             const dialog = openDialog(["Work"], []);
             const search = child(dialog, "addToListSearch");
