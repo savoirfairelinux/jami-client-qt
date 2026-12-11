@@ -41,29 +41,41 @@ TestWrapper {
 
             function test_feedSectionsOnlyApplyOutsideSearch() {
                 const previousCategory = ConversationsAdapter.category;
+                let feedId;
                 const list = findChild(uut, "sidebarConversationList");
                 const categoryHeading = findChild(uut, "conversationSectionTitle");
                 verify(list);
                 verify(categoryHeading);
                 try {
                     ConversationsAdapter.category = ConversationListProxyModel.Feeds;
-                    verify(!categoryHeading.visible, "Feeds should only have list section headings");
-                    compare(list.section.property, "IsRequest");
-                    const joinedHeader = createTemporaryObject(list.section.delegate, uut, {section: "false"});
-                    const invitedHeader = createTemporaryObject(list.section.delegate, uut, {section: "true"});
-                    verify(joinedHeader);
-                    verify(invitedHeader);
-                    verify(joinedHeader.visible);
-                    verify(invitedHeader.visible);
-                    compare(joinedHeader.children[0].text, JamiStrings.feeds);
-                    compare(invitedHeader.children[0].text, JamiStrings.feedInvitations);
+                    compare(list.count, 0);
+                    tryCompare(categoryHeading, "visible", true);
+                    compare(categoryHeading.text, JamiStrings.myFeeds);
+
+                    feedId = ConversationsAdapter.createConversationFromConversations("Owned feed", "", "", [], true, false);
+                    verify(feedId);
+                    tryCompare(list, "count", 1);
+                    tryCompare(categoryHeading, "visible", false);
+                    compare(list.model.get(0).FeedSection, ConversationList.OwnedFeeds);
+                    compare(list.section.property, "FeedSection");
+                    for (const [section, title] of [
+                        [ConversationList.OwnedFeeds, JamiStrings.myFeeds],
+                        [ConversationList.JoinedFeeds, JamiStrings.feeds],
+                        [ConversationList.AvailableFeeds, JamiStrings.feedInvitations]
+                    ]) {
+                        const header = createTemporaryObject(list.section.delegate, uut, {section: String(section)});
+                        verify(header && header.visible);
+                        compare(header.children[0].text, title);
+                    }
                     ConversationsAdapter.setFilter("feed");
                     compare(list.section.property, "");
                     ConversationsAdapter.setFilter("");
-                    compare(list.section.property, "IsRequest");
+                    compare(list.section.property, "FeedSection");
                     ConversationsAdapter.category = ConversationListProxyModel.Groups;
                     compare(list.section.property, "");
                 } finally {
+                    if (feedId)
+                        MessagesAdapter.removeConversation(feedId);
                     ConversationsAdapter.setFilter("");
                     ConversationsAdapter.category = previousCategory;
                 }

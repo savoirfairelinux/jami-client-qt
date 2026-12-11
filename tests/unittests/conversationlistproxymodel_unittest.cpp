@@ -35,6 +35,7 @@ struct Row
     bool request = false;
     int timestamp = 100;
     bool banned = false;
+    ConversationList::FeedSection feedSection = ConversationList::JoinedFeeds;
 };
 
 class ConversationRows : public QAbstractListModel
@@ -47,7 +48,7 @@ public:
         {"feed", Mode::FEED, false, 300},
         {"dialog-invite", Mode::ONE_TO_ONE, true, 200},
         {"group-invite", Mode::INVITES_ONLY, true, 100},
-        {"feed-invite", Mode::FEED, true, 50},
+        {"feed-invite", Mode::FEED, true, 50, false, ConversationList::AvailableFeeds},
     };
 
     int rowCount(const QModelIndex& parent = {}) const override
@@ -70,6 +71,8 @@ public:
             return static_cast<int>(row.mode);
         case Role::IsRequest:
             return row.request;
+        case Role::FeedSectionRole:
+            return row.feedSection;
         case Role::LastInteractionTimeStamp:
             return row.timestamp;
         case Role::IsBanned:
@@ -426,22 +429,24 @@ TEST(ConversationListProxyModel, FeedsKeepMembershipSectionsAndSearchRemainsGlob
 {
     ConversationRows source;
     source.rows.append({"older-feed", Mode::FEED, false, 25});
-    source.rows.append({"new-feed-invite", Mode::FEED, true, 1000});
+    source.rows.append({"owned-feed", Mode::FEED, false, 20, false, ConversationList::OwnedFeeds});
+    source.rows.append({"new-feed-invite", Mode::FEED, true, 1000, false, ConversationList::AvailableFeeds});
     ConversationListProxyModel proxy(&source);
     proxy.setCategory(ConversationListProxyModel::Feeds);
-    const QStringList sections {"feed", "older-feed", "new-feed-invite", "feed-invite"};
+    const QStringList sections {"owned-feed", "feed", "older-feed", "new-feed-invite", "feed-invite"};
     EXPECT_EQ(ids(proxy), sections);
     proxy.setInvitationsOnly(true);
     EXPECT_EQ(ids(proxy), sections);
     proxy.setFilter("feed");
-    EXPECT_EQ(ids(proxy), (QStringList {"new-feed-invite", "feed", "feed-invite", "older-feed"}));
+    EXPECT_EQ(ids(proxy), (QStringList {"new-feed-invite", "feed", "feed-invite", "older-feed", "owned-feed"}));
     proxy.setFilter("");
     EXPECT_EQ(ids(proxy), sections);
     proxy.selectSourceRow(6);
     source.rows[6].request = false;
+    source.rows[6].feedSection = ConversationList::JoinedFeeds;
     source.changed(6);
-    EXPECT_EQ(ids(proxy), (QStringList {"feed", "feed-invite", "older-feed", "new-feed-invite"}));
-    EXPECT_EQ(proxy.get_currentFilteredRow(), 1);
+    EXPECT_EQ(ids(proxy), (QStringList {"owned-feed", "feed", "feed-invite", "older-feed", "new-feed-invite"}));
+    EXPECT_EQ(proxy.get_currentFilteredRow(), 2);
 }
 
 TEST(ConversationListProxyModel, InvitationToggleSeparatesRows)

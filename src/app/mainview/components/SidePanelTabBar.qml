@@ -30,6 +30,8 @@ ColumnLayout {
     objectName: "conversationCategoryBar"
     spacing: 8
 
+    property bool showEmptyFeedHeading: false
+
     function selectCategory(category) {
         ConversationsAdapter.category = category;
         ConversationsAdapter.invitationsOnly = false;
@@ -111,15 +113,14 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        visible: ConversationsAdapter.category !== ConversationListProxyModel.Feeds &&
-                 (ConversationsAdapter.category !== ConversationListProxyModel.All ||
-                  ConversationsAdapter.invitationsOnly)
+        visible: ConversationsAdapter.category === ConversationListProxyModel.Feeds ? root.showEmptyFeedHeading
+                 : ConversationsAdapter.category !== ConversationListProxyModel.All || ConversationsAdapter.invitationsOnly
 
         NewIconButton {
             objectName: "invitationsBackButton"
 
             Layout.alignment: Qt.AlignVCenter
-            visible: ConversationsAdapter.invitationsOnly
+            visible: ConversationsAdapter.category !== ConversationListProxyModel.Feeds && ConversationsAdapter.invitationsOnly
             onClicked: ConversationsAdapter.invitationsOnly = false
 
             iconSize: JamiTheme.iconButtonSmall
@@ -136,7 +137,8 @@ ColumnLayout {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
 
-            text: ConversationsAdapter.invitationsOnly ? JamiStrings.invitations :
+            text: ConversationsAdapter.category === ConversationListProxyModel.Feeds ? JamiStrings.myFeeds :
+                  ConversationsAdapter.invitationsOnly ? JamiStrings.invitations :
                   root.categories[ConversationsAdapter.category].label
             color: JamiTheme.textColor
             font.pointSize: JamiTheme.largeFontSize
