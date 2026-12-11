@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "957a98bf_5f3452fd",
+        "filename": "src/app/mainview/components/SidePanel.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 666,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-11T21:23:29Z",
+      "side": 1,
+      "message": "[error] Line 666: 🔴 The empty-state CTA is now shown for **Groups** and **Feeds**, but `onClicked` still only focuses the search field. This creates a misleading non-functional action for those categories (button text says “Create a group/feed” but no creation flow starts). Update `onClicked` to branch by category: keep search focus for contacts, and invoke the creation flow (e.g., `openCreateConversationDialog(false/true)` or equivalent group/feed creation action) for Groups/Feeds.",
+      "revId": "cf2e45755a1b363ff0a7b10524d2c48d1eaf0932",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
