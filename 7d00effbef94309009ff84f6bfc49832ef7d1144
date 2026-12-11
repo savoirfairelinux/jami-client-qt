@@ -16,6 +16,24 @@
       "message": "[warning] Line 269: 🟡 `contains(\"PHOTO\")` can match non-avatar properties (for example extension keys that merely include the substring), so the first non-empty match may still be incorrect. Prefer matching the vCard property name explicitly (e.g., `key \u003d\u003d \"PHOTO\"` or `key.startsWith(\"PHOTO;\")`) before accepting the value.",
       "revId": "7d00effbef94309009ff84f6bfc49832ef7d1144",
       "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c8784005_30e76e8a",
+        "filename": "src/core/authority/storagehelper.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 269,
+      "author": {
+        "id": 90
+      },
+      "writtenOn": "2026-12-11T17:19:07Z",
+      "side": 1,
+      "message": "unrelated",
+      "parentUuid": "a76ad4a2_4d1788fa",
+      "revId": "7d00effbef94309009ff84f6bfc49832ef7d1144",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
     }
   ]
 }
