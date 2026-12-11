@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8adc6906_7cbb269f",
+        "filename": "src/app/contactadapter.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-11T21:37:36Z",
+      "side": 1,
+      "message": "[warning] 🟡 `unblockContact()` depends on `getContact(peerUri)` succeeding for banned entries, then silently does nothing user-visible on `std::out_of_range` (only logs). This can make “Reinstate contact” appear broken for blocked contacts without cached contact records. Use a URI-based unban/re-add path that does not require `getContact()` lookup, or surface an explicit failure path to UI.",
+      "revId": "cc65bf55262a3019fba55e86e921858710d1e7ba",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f1d16aec_9d3be997",
+        "filename": "src/app/currentconversation.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-11T21:37:36Z",
+      "side": 1,
+      "message": "[error] 🔴 **Authorization/data-exposure regression:** this refactor now forwards `convInfo.participants` directly to `membersModel_-\u003esetMembers(...)`, which exposes `BANNED` participants to all members. The previous logic intentionally only appended banned members when the current user was admin. Please restore role-based filtering (or gate banned rows in the model/delegate layer) so non-moderators cannot enumerate banned identities.",
+      "revId": "cc65bf55262a3019fba55e86e921858710d1e7ba",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
