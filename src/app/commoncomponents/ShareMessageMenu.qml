@@ -19,6 +19,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import net.jami.Constants 1.1
 import net.jami.Adapters 1.1
+import net.jami.Models 1.1
 import "../mainview/components"
 
 BaseModalDialog {
@@ -29,13 +30,29 @@ BaseModalDialog {
     implicitWidth: parent ? Math.min(400, Math.max(0, parent.width - 32)) : 400
     height: Math.min(parent.height * 0.7, Math.max(0, parent.height - 64))
 
-    required property string msgBody
-    required property int type
     required property var viewCoordinator
+    property string msgBody: ""
+    property int type: Interaction.Type.INVALID
     property string transferName: ""
     property color messageColor: JamiTheme.messageInBgColor
+    readonly property bool composing: type === Interaction.Type.INVALID
 
     onOpened: picker.focusSearch()
+
+    readonly property Component attachmentPicker: Component {
+        JamiFileDialog {
+            id: fileDialog
+            mode: JamiFileDialog.Mode.OpenFiles
+            nameFilters: [JamiStrings.allFiles]
+
+            onFilesAccepted: function (files) {
+                for (const file of files)
+                    attachments.filesToSendListModel.addToPending(UtilsAdapter.getAbsPath(decodeURIComponent(file)));
+                fileDialog.destroy();
+            }
+            onRejected: fileDialog.destroy()
+        }
+    }
 
     Connections {
         target: LRCInstance
@@ -59,13 +76,13 @@ BaseModalDialog {
 
     contentItem: GridLayout {
         id: shareContent
-        columns: 2
+        columns: 3
 
         ConversationPicker {
             id: picker
             objectName: "conversationPicker"
 
-            Layout.columnSpan: 2
+            Layout.columnSpan: 3
             Layout.fillWidth: true
             Layout.fillHeight: true
 
@@ -74,7 +91,8 @@ BaseModalDialog {
         }
 
         Rectangle {
-            Layout.columnSpan: 2
+            visible: !mainMenu.composing
+            Layout.columnSpan: 3
             Layout.fillWidth: true
             Layout.preferredHeight: 1
             color: JamiTheme.menuSeparatorColor
@@ -82,8 +100,9 @@ BaseModalDialog {
 
         Label {
             objectName: "sharedMessagePreview"
+            visible: !mainMenu.composing
 
-            Layout.columnSpan: 2
+            Layout.columnSpan: 3
             Layout.alignment: Qt.AlignLeft
             Layout.maximumWidth: shareContent.width
 
@@ -92,8 +111,12 @@ BaseModalDialog {
             topPadding: 8
             bottomPadding: 8
             font.pointSize: JamiTheme.mediumFontSize
-            text: mainMenu.type === 2 ? mainMenu.msgBody
-                                      : (mainMenu.transferName || UtilsAdapter.fileName(mainMenu.msgBody))
+            text: {
+                if (mainMenu.composing)
+                    return "";
+                return mainMenu.type === Interaction.Type.TEXT ? mainMenu.msgBody
+                                                               : mainMenu.transferName || UtilsAdapter.fileName(mainMenu.msgBody);
+            }
             textFormat: Text.PlainText
             maximumLineCount: 1
             elide: Text.ElideRight
@@ -106,10 +129,35 @@ BaseModalDialog {
             }
         }
 
+        FilesToSendContainer {
+            id: attachments
+            objectName: "shareMessageAttachments"
+            visible: mainMenu.composing && filesToSendCount > 0
+            color: JamiTheme.transparentColor
+
+            Layout.columnSpan: 3
+            Layout.fillWidth: true
+            Layout.preferredHeight: JamiTheme.layoutWidthFileTransfer
+        }
+
+        NewIconButton {
+            objectName: "shareMessageAttachButton"
+            visible: mainMenu.composing
+            Layout.alignment: Qt.AlignVCenter
+
+            iconSource: JamiResources.attached_file_24dp_svg
+            iconSize: JamiTheme.iconButtonMedium
+            toolTipText: JamiStrings.addAttachments
+            Accessible.name: toolTipText
+
+            onClicked: attachmentPicker.createObject(mainMenu.contentItem).open()
+        }
+
         Flickable {
             id: commentField
             objectName: "shareMessageCommentField"
 
+            Layout.columnSpan: mainMenu.composing ? 1 : 2
             Layout.fillWidth: true
             Layout.minimumHeight: JamiTheme.chatViewFooterButtonSize
             Layout.preferredHeight: Math.ceil(messageInput.contentHeight) + messageInput.topPadding + messageInput.bottomPadding
@@ -142,7 +190,7 @@ BaseModalDialog {
                 bottomPadding: 6
                 verticalAlignment: Text.AlignVCenter
 
-                placeholderText: JamiStrings.addAComment
+                placeholderText: mainMenu.composing ? JamiStrings.writeSomething : JamiStrings.addAComment
                 placeholderTextColor: JamiTheme.messageBarPlaceholderTextColor
                 Accessible.name: placeholderText
 
@@ -166,6 +214,7 @@ BaseModalDialog {
             Layout.preferredHeight: JamiTheme.chatViewFooterButtonSize
 
             enabled: picker.selectedIds.length > 0
+                     && (!mainMenu.composing || messageInput.text.trim().length > 0 || attachments.filesToSendCount > 0)
             hoverEnabled: enabled
             radius: JamiTheme.chatViewFooterButtonRadius
             preferredSize: JamiTheme.chatViewFooterButtonIconSize - 6
@@ -184,13 +233,25 @@ BaseModalDialog {
             pressedColor: hoveredColor
 
             onClicked: {
+                const text = messageInput.text;
+                const sendText = mainMenu.composing ? text.trim().length > 0 : text.length > 0;
+                const files = [];
+                if (mainMenu.composing) {
+                    const model = attachments.filesToSendListModel;
+                    for (let i = 0; i < attachments.filesToSendCount; ++i)
+                        files.push(model.data(model.index(i, 0), FilesToSend.FilePath));
+                }
                 for (const uid of picker.selectedIds) {
-                    if (mainMenu.type === 2)
-                        MessagesAdapter.sendMessageToUid(mainMenu.msgBody, uid);
-                    else
-                        MessagesAdapter.sendFileToUid(mainMenu.msgBody, uid);
-                    if (messageInput.text)
-                        MessagesAdapter.sendMessageToUid(messageInput.text, uid);
+                    if (!mainMenu.composing) {
+                        if (mainMenu.type === Interaction.Type.TEXT)
+                            MessagesAdapter.sendMessageToUid(mainMenu.msgBody, uid);
+                        else
+                            MessagesAdapter.sendFileToUid(mainMenu.msgBody, uid);
+                    }
+                    for (const file of files)
+                        MessagesAdapter.sendFileToUid(file, uid);
+                    if (sendText)
+                        MessagesAdapter.sendMessageToUid(text, uid);
                 }
                 mainMenu.close();
             }
