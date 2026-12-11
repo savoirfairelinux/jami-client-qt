@@ -90,10 +90,12 @@ ConversationListProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex& s
 bool
 ConversationListProxyModel::lessThan(const QModelIndex& left, const QModelIndex& right) const
 {
-    const bool leftRequest = left.data(ConversationList::Role::IsRequest).toBool();
-    const bool rightRequest = right.data(ConversationList::Role::IsRequest).toBool();
-    if (category_ == Feeds && filterRegularExpression().pattern().isEmpty() && leftRequest != rightRequest)
-        return leftRequest;
+    if (category_ == Feeds && filterRegularExpression().pattern().isEmpty()) {
+        const auto leftSection = left.data(ConversationList::Role::FeedSectionRole).toInt();
+        const auto rightSection = right.data(ConversationList::Role::FeedSectionRole).toInt();
+        if (leftSection != rightSection)
+            return leftSection < rightSection;
+    }
 
     QVariant leftData = sourceModel()->data(left, sortRole());
     QVariant rightData = sourceModel()->data(right, sortRole());

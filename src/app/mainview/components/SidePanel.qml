@@ -35,7 +35,7 @@ SidePanelBase {
 
     readonly property var viewCoordinator: appContext ? appContext.viewCoordinator : null
     property var createConversationDialog: null
-    property bool isEmptyAccount: conversationListView.model && conversationListView.model.count === 0
+    property bool isEmptyAccount: conversationListView.model && conversationListView.count === 0
 
     readonly property real sidePanelIslandsMargin: viewCoordinator && viewCoordinator.isInSinglePaneMode ? JamiTheme.sidePanelIslandsSinglePaneModePadding : JamiTheme.sidePanelIslandsPadding
 
@@ -369,6 +369,8 @@ SidePanelBase {
                     SidePanelTabBar {
                         id: sidePanelTabBar
 
+                        showEmptyFeedHeading: root.isEmptyAccount
+
                         Layout.fillWidth: true
                         Layout.preferredHeight: implicitHeight
                         Layout.leftMargin: 15
@@ -500,9 +502,10 @@ SidePanelBase {
                         headerLabel: JamiStrings.conversations
                         headerIconSource: JamiResources.chat_24dp_svg
                         headerVisible: contactSearchBar.textContent && model.count
-                        section.property: feedSections ? "IsRequest" : ""
+                        section.property: feedSections ? "FeedSection" : ""
                         section.delegate: Rectangle {
                             required property string section
+                            readonly property int feedSection: Number(section)
 
                             width: conversationListView.width
                             height: sectionTitle.implicitHeight + sectionTitle.anchors.topMargin + conversationLayout.spacing
@@ -516,9 +519,11 @@ SidePanelBase {
                                 anchors.left: parent.left
                                 anchors.leftMargin: 16
                                 anchors.top: parent.top
-                                anchors.topMargin: parent.section === "true" ? conversationLayout.spacing : 0
+                                anchors.topMargin: parent.feedSection === ConversationList.OwnedFeeds ? 0 : conversationLayout.spacing
 
-                                text: parent.section === "true" ? JamiStrings.feedInvitations : JamiStrings.feeds
+                                text: parent.feedSection === ConversationList.OwnedFeeds ? JamiStrings.myFeeds
+                                    : parent.feedSection === ConversationList.AvailableFeeds ? JamiStrings.feedInvitations
+                                    : JamiStrings.feeds
                                 font.pointSize: JamiTheme.largeFontSize
                                 font.weight: Font.Light
                                 color: JamiTheme.textColor

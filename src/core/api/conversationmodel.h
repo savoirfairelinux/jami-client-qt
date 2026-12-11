@@ -114,8 +114,12 @@ enum Role {
     FilterTitle,
     ContactTags,
     NeedsSyncing,
+    FeedSectionRole,
 };
 Q_ENUM_NS(Role)
+
+enum FeedSection { AvailableFeeds, JoinedFeeds, OwnedFeeds };
+Q_ENUM_NS(FeedSection)
 } // namespace ConversationList
 
 using DraftProvider = std::function<QString(const QString& convUid, const QString& accountId)>;

@@ -250,6 +250,7 @@ ConversationModel::roleNames() const
     roles[FeedAuthor] = "FeedAuthor";
     roles[FilterTitle] = "title";
     roles[ContactTags] = "ContactTags";
+    roles[FeedSectionRole] = "FeedSection";
     return roles;
 }
 
@@ -302,6 +303,19 @@ ConversationModel::dataForItem(const conversation::Info& item, int role) const
         return item.isRequest;
     case Role::NeedsSyncing:
         return item.needsSyncing;
+    case Role::FeedSectionRole:
+        if (item.mode != conversation::Mode::FEED)
+            return {};
+        if (item.isRequest)
+            return ConversationList::AvailableFeeds;
+        return std::any_of(item.participants.cbegin(),
+                           item.participants.cend(),
+                           [&](const auto& participant) {
+                               return participant.uri == owner.profileInfo.uri
+                                      && participant.role == member::Role::ADMIN;
+                           })
+                   ? ConversationList::OwnedFeeds
+                   : ConversationList::JoinedFeeds;
     case Role::Title:
     case Role::FilterTitle:
         return title(item.uid);
