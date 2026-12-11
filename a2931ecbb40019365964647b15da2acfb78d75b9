@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7cfbc37c_3de68dd5",
+        "filename": "src/app/commoncomponents/JamiChip.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-11T21:34:51Z",
+      "side": 1,
+      "message": "[warning] Line 20: 🟡 `QtQuick.Controls.impl` is a private Qt module; `IconImage` from `impl` is not part of the stable public API and may break across Qt upgrades/distributions. Prefer a public type (`Image`, `Button` icon handling, or another project-local icon component) to avoid version-fragile behavior.",
+      "revId": "a2931ecbb40019365964647b15da2acfb78d75b9",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e78a6f4f_0a3608ff",
+        "filename": "src/app/mainview/components/ContactListChips.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-11T21:34:51Z",
+      "side": 1,
+      "message": "[warning] Line 44: 🟡 `cost` always includes `spacing`, even for the first visible chip. This underestimates available space and can hide one extra chip unnecessarily (especially when earlier chips are skipped). Compute spacing conditionally based on whether at least one chip is already visible, e.g. `const gap \u003d indexes.length \u003e 0 ? spacing : 0; const cost \u003d chipWidth(i) + gap;`.",
+      "revId": "a2931ecbb40019365964647b15da2acfb78d75b9",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
