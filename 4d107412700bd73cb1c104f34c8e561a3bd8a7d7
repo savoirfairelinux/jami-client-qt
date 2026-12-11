@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4e74b937_b37db368",
+        "filename": "src/app/commoncomponents/ContactMessageDelegate.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-11T21:36:04Z",
+      "side": 1,
+      "message": "[warning] Line 18: 🟡 `QtQuick.Controls.impl` is a private/internal Qt module. Depending on `IconImage` from `impl` makes this delegate more fragile across Qt updates. Replace it with a public/stable component (e.g., `Image`/project icon wrapper) so timeline member-action icons are rendered without private API coupling.",
+      "revId": "4d107412700bd73cb1c104f34c8e561a3bd8a7d7",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f2f8f5da_c1d01fda",
+        "filename": "src/app/net/jami/Constants/JamiTheme.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 265,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-11T21:36:04Z",
+      "side": 1,
+      "message": "[warning] Line 265: 🟡 `timelineDateColor` is hardcoded to `Qt.rgba(0, 0, 0, 0.06)` for both themes. In dark mode this can reduce visual contrast for the date pill against dark backgrounds and is inconsistent with the other timeline colors that already branch on `darkTheme`. Make this color theme-aware (for example, a low-alpha light color in dark mode) or derive it from an existing palette token.",
+      "revId": "4d107412700bd73cb1c104f34c8e561a3bd8a7d7",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
