@@ -107,6 +107,8 @@ BaseModalDialog {
     button3.enabled: !busy
     button3.onClicked: {
         errorText = "";
+        if (root.canCreate)
+            root.createOrSelect(root.query);
         root.submitted(Array.from(selectedLists));
     }
 
