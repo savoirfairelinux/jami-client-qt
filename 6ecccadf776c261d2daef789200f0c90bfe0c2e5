@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5c7d803f_fae62a45",
+        "filename": "src/app/mainview/components/ConversationListView.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-11T21:27:48Z",
+      "side": 1,
+      "message": "[warning] Line 20: 🟡 `QtQuick.Controls.impl` is a private Qt module and its API is not guaranteed to remain stable across Qt updates. Please replace `IconImage` with a public/stable alternative already used in the codebase (for example a standard `Image`/`ColorOverlay` pattern or an existing shared icon component) to avoid future breakage during Qt upgrades.",
+      "revId": "6ecccadf776c261d2daef789200f0c90bfe0c2e5",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
