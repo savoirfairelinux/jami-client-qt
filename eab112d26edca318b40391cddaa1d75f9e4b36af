@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2a9461ec_5542932f",
+        "filename": "src/app/net/jami/Constants/JamiStrings.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 907,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-11T21:38:23Z",
+      "side": 1,
+      "message": "[warning] Line 907: 🟡 Terminology is now mixed: the section label was changed to “Available Feeds”, but the empty-state string still says “No invitations found.” Consider updating this to “No available feeds found.” (or equivalent) so the UI remains consistent and easier to understand.",
+      "revId": "eab112d26edca318b40391cddaa1d75f9e4b36af",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
