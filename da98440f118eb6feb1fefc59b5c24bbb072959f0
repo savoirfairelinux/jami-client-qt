@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "314f6252_28567b5c",
+        "filename": "src/app/mainview/components/UserProfile.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 35,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-11T21:31:46Z",
+      "side": 1,
+      "message": "[warning] Line 35: 🟡 `isSip` is derived from `CurrentAccount.type`, but the profile content is about the **peer** (`peerUri`). On a Jami account, opening details for a SIP URI peer would still be treated as non-SIP, showing `Jami ID`/`Fingerprint` semantics that don’t match the peer identity. Please derive this from the peer URI/type (e.g., URI scheme or an adapter helper) instead of the current account type.",
+      "revId": "da98440f118eb6feb1fefc59b5c24bbb072959f0",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
