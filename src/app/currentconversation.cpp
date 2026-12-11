@@ -27,7 +27,7 @@ CurrentConversation::CurrentConversation(LRCInstance* lrcInstance, QObject* pare
     : QObject(parent)
     , lrcInstance_(lrcInstance)
 {
-    membersModel_ = new CurrentConversationMembers(lrcInstance, this);
+    membersModel_ = new CurrentConversationMembers(this);
     set_members(QVariant::fromValue(membersModel_));
 
     // whenever the account changes, reconnect the new conversation model
@@ -57,7 +57,7 @@ CurrentConversation::updateData()
         set_id();
         set_botOwner();
         set_contactTags({});
-        membersModel_->setMembers({}, {}, {});
+        membersModel_->setMembers({});
         updatePermissions(nullptr);
         return;
     }
@@ -83,6 +83,7 @@ CurrentConversation::updateData()
             set_isFeedMode(false);
             set_botOwner();
             set_contactTags({});
+            membersModel_->setMembers({});
             updatePermissions(nullptr);
             return;
         }
@@ -90,26 +91,10 @@ CurrentConversation::updateData()
         set_lastSelfMessageId(convInfo.lastSelfMessageId);
         updatePermissions(&convInfo);
         set_isFeedMode(convInfo.mode == conversation::Mode::FEED);
-        QStringList uris, bannedUris;
-        auto isAdmin = false;
-        for (const auto& p : convInfo.participants) {
-            if (p.uri == accInfo.profileInfo.uri) {
-                isAdmin = p.role == member::Role::ADMIN;
-            }
-            if (p.role == member::Role::BANNED) {
-                bannedUris.push_back(p.uri);
-            } else {
-                uris.push_back(p.uri);
-            }
-        }
-        if (isAdmin) {
-            for (const auto& banned : bannedUris)
-                uris.push_back(banned);
-        }
-        membersModel_->setMembers(accountId, convId, uris);
         set_isSwarm(convInfo.isSwarm());
         set_isLegacy(convInfo.isLegacy());
         set_isCoreDialog(convInfo.isCoreDialog());
+        membersModel_->setMembers(convInfo.participants);
         set_isRequest(convInfo.isRequest);
         set_needsSyncing(convInfo.needsSyncing);
         set_isSip(accInfo.profileInfo.type == profile::Type::SIP);
@@ -336,7 +321,7 @@ CurrentConversation::updateConversationPreferences(const QString& convId)
 void
 CurrentConversation::connectModel()
 {
-    membersModel_->setMembers({}, {}, {});
+    membersModel_->setMembers({});
 
     auto currentConversationModel = lrcInstance_->getCurrentConversationModel();
     auto currentCallModel = lrcInstance_->getCurrentCallModel();

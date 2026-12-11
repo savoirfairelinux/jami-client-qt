@@ -692,15 +692,13 @@ UtilsAdapter::getContactPresence(const QString& accountId, const QString& uri)
 }
 
 QString
-UtilsAdapter::getContactBestName(const QString& accountId, const QString& uri)
+UtilsAdapter::getContactDisplayName(const QString& accountId, const QString& uri)
 {
     try {
-        if (lrcInstance_->getAccountInfo(accountId).profileInfo.uri == uri)
-            return lrcInstance_->accountModel().bestNameForAccount(accountId); // It's the same account
-        return lrcInstance_->getAccountInfo(accountId).contactModel->bestNameForContact(uri);
-    } catch (...) {
+        return lrcInstance_->getAccountInfo(accountId).contactModel->displayName(uri).simplified();
+    } catch (const std::out_of_range&) {
+        return {};
     }
-    return {};
 }
 
 bool

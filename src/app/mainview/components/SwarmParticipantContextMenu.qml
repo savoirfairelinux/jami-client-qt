@@ -24,69 +24,94 @@ import "../../commoncomponents/contextmenu"
 
 ContextMenuAutoLoader {
     id: root
-    property string conversationId: ""
-    property string participantUri: ""
-    property var role
+    required property string conversationId
+    required property string participantUri
+    required property string participantName
+    required property string participantJamiId
+    required property int memberRole
+
+    readonly property bool isSelf: participantUri === CurrentAccount.uri
+    readonly property bool isBanned: memberRole === Member.Role.BANNED
+    property string dialogId
+    property bool contactBlocked
+
+    function showContactDetails() {
+        const contactConversation = ConversationsAdapter.dialogId(participantUri);
+        viewCoordinator.presentDialog(appWindow, "mainview/components/UserProfile.qml", {
+            "peerUri": participantUri,
+            "convId": contactConversation,
+            "registeredNameText": participantJamiId,
+            "allowStartConversation": !isSelf && contactConversation === ""
+                && !ContactAdapter.isContactBlocked(participantUri)
+                && !UtilsAdapter.isContact(CurrentAccount.id, participantUri)
+        });
+    }
+
+    onOpenRequested: {
+        dialogId = ConversationsAdapter.dialogId(participantUri);
+        contactBlocked = ContactAdapter.isContactBlocked(participantUri);
+    }
 
     property list<GeneralMenuItem> menuItems: [
         GeneralMenuItem {
-            id: startAudioCall
-            itemName: JamiStrings.startAudioCall
-            canTrigger: ConversationsAdapter.dialogId(participantUri) !== ""
-            iconSource: JamiResources.start_audiocall_24dp_svg
-            onClicked: {
-                ConversationsAdapter.openDialogConversationWith(participantUri);
-                CallAdapter.startAudioOnlyCall();
-            }
-        },
-        GeneralMenuItem {
-            id: startVideoCall
-            itemName: JamiStrings.startVideoCall
-            canTrigger: ConversationsAdapter.dialogId(participantUri) !== ""
-            iconSource: JamiResources.videocam_24dp_svg
-            onClicked: {
-                ConversationsAdapter.openDialogConversationWith(participantUri);
-                CallAdapter.startCall();
-            }
-        },
-        GeneralMenuItem {
-            id: goToConversation
-
-            iconSource: JamiResources.gotoconversation_24dp_svg
             itemName: JamiStrings.goToConversation
-            onClicked: {
-                if (ConversationsAdapter.dialogId(participantUri) !== "")
-                    ConversationsAdapter.openDialogConversationWith(participantUri);
-                else
-                    ConversationsAdapter.setFilter(participantUri);
-            }
+            iconSource: JamiResources.gotoconversation_24dp_svg
+            canTrigger: root.dialogId !== ""
+            onClicked: ConversationsAdapter.openDialogConversationWith(root.participantUri)
         },
         GeneralMenuItem {
-            id: kickMember
-            property var memberRole: UtilsAdapter.getParticipantRole(CurrentAccount.id, conversationId, participantUri)
-            itemName: memberRole === Member.Role.BANNED ? JamiStrings.reinstateMember : JamiStrings.kickMember
-            iconSource: JamiResources.kick_member_24dp_svg
-            canTrigger: memberRole !== null && memberRole !== undefined
-                        && CurrentConversation.id === conversationId && CurrentConversation.canBanUnbanMember
-
-            onClicked: {
-                if (memberRole === Member.Role.BANNED) {
-                    MessagesAdapter.addConversationMember(conversationId, participantUri);
-                } else {
-                    MessagesAdapter.removeConversationMember(conversationId, participantUri);
-                }
-            }
-        },
-        GeneralMenuItem {
-            id: contactDetails
-
             itemName: JamiStrings.contactDetails
             iconSource: JamiResources.person_24dp_svg
+            onClicked: root.showContactDetails()
+        },
+        GeneralMenuItem {
+            itemName: root.contactBlocked ? JamiStrings.reinstateContact : JamiStrings.blockContact
+            iconSource: root.contactBlocked ? JamiResources.round_remove_circle_24dp_svg : JamiResources.block_black_24dp_svg
+            addMenuSeparatorBefore: true
+            canTrigger: !root.isSelf
+            dangerous: !root.contactBlocked
             onClicked: {
-                viewCoordinator.presentDialog(appWindow, "mainview/components/UserProfile.qml", {
-                        "peerUri": participantUri,
-                        "convId": UtilsAdapter.getConvIdForUri(CurrentAccount.id, participantUri)
-                    });
+                const uri = root.participantUri;
+                if (root.contactBlocked) {
+                    ContactAdapter.unblockContact(uri);
+                    return;
+                }
+                const accountId = CurrentAccount.id;
+                const dialog = viewCoordinator.presentDialog(appWindow, "commoncomponents/ConfirmDialog.qml", {
+                    "titleText": JamiStrings.confirmAction,
+                    "textLabel": JamiStrings.confirmBlockContact,
+                    "confirmLabel": JamiStrings.optionBlock
+                });
+                dialog.accepted.connect(() => {
+                    if (CurrentAccount.id === accountId)
+                        ContactAdapter.removeContact(uri, true);
+                });
+            }
+        },
+        GeneralMenuItem {
+            itemName: root.isBanned ? JamiStrings.reinstateMember : JamiStrings.kickMember
+            iconSource: JamiResources.kick_member_24dp_svg
+            canTrigger: !root.isSelf && CurrentConversation.id === root.conversationId
+                        && CurrentConversation.canBanUnbanMember && (!root.isBanned || CurrentConversation.canAddMember)
+            dangerous: !root.isBanned
+
+            onClicked: {
+                const convId = root.conversationId;
+                const uri = root.participantUri;
+                if (root.isBanned) {
+                    MessagesAdapter.addConversationMember(convId, uri);
+                    return;
+                }
+                const accountId = CurrentAccount.id;
+                const dialog = viewCoordinator.presentDialog(appWindow, "commoncomponents/ConfirmDialog.qml", {
+                    "titleText": JamiStrings.kickMember,
+                    "textLabel": JamiStrings.confirmKickMember.arg(root.participantName),
+                    "confirmLabel": JamiStrings.kickMember
+                });
+                dialog.accepted.connect(() => {
+                    if (CurrentAccount.id === accountId)
+                        MessagesAdapter.removeConversationMember(convId, uri);
+                });
             }
         }
     ]

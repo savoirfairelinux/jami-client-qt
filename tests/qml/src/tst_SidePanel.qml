@@ -101,6 +101,86 @@ TestWrapper {
                     ConversationsAdapter.invitationsOnly = previousInvitationsOnly;
                 }
             }
+
+            function test_membersStayInMembersTab_data() {
+                return [
+                    {tag: "group", isFeed: false},
+                    {tag: "feed", isFeed: true}
+                ];
+            }
+
+            function test_membersStayInMembersTab(data) {
+                const previousId = LRCInstance.selectedConvUid;
+                const convId = ConversationsAdapter.createConversationFromConversations("Member rows", "", "", [], data.isFeed, false);
+                verify(convId);
+                let panel;
+                try {
+                    LRCInstance.selectConversation(convId);
+                    tryCompare(CurrentConversation, "id", convId);
+                    panel = createTemporaryObject(detailsPanel, wrapper);
+                    verify(panel);
+
+                    const membersTab = findChild(panel, "swarmDetailsTab_members");
+                    const detailsTab = findChild(panel, "swarmDetailsTab_details");
+                    verify(membersTab);
+                    verify(detailsTab);
+                    verify(waitForRendering(detailsTab));
+                    compare(membersTab.labelText, JamiStrings.groupMembers);
+
+                    const list = findChild(panel, "swarmMembersList");
+                    verify(list);
+                    compare(list.visible, !data.isFeed);
+                    mouseClick(detailsTab);
+                    tryCompare(list, "visible", false);
+                    mouseClick(membersTab);
+                    tryCompare(list, "visible", true);
+                    tryCompare(list, "count", 1);
+                    tryVerify(() => !!list.itemAtIndex(0));
+                    const row = list.itemAtIndex(0);
+                    compare(row.width, list.width);
+                    compare(row.memberUri, CurrentAccount.uri);
+                    compare(row.roleLabel, JamiStrings.administrator);
+
+                    list.positionViewAtIndex(0, ListView.Contain);
+                    if (data.isFeed) {
+                        row.forceActiveFocus();
+                        keyClick(Qt.Key_Return);
+                    } else {
+                        mouseClick(row);
+                    }
+                    tryVerify(() => !!wrapper.viewManager.getView("UserProfile"));
+                    const profile = wrapper.viewManager.getView("UserProfile");
+                    compare(profile.peerUri, CurrentAccount.uri);
+                    profile.close();
+
+                    if (!data.isFeed) {
+                        tryVerify(() => !wrapper.viewManager.getView("UserProfile"));
+                        const menu = row.children.find(child => child instanceof SwarmParticipantContextMenu);
+                        verify(menu);
+                        mouseClick(row, row.width / 2, row.height / 2, Qt.RightButton);
+                        tryVerify(() => menu.item && menu.item.opened);
+                        const actions = Array.from({length: menu.item.count}, (_, i) => menu.item.itemAt(i).itemName);
+                        verify(actions.includes(JamiStrings.contactDetails));
+                        verify(!actions.includes(JamiStrings.blockContact));
+                        verify(!actions.includes(JamiStrings.kickMember));
+                        menu.item.close();
+                    }
+                } finally {
+                    if (panel)
+                        panel.destroy();
+                    LRCInstance.selectConversation(previousId);
+                    MessagesAdapter.removeConversation(convId);
+                }
+            }
+        }
+    }
+
+    Component {
+        id: detailsPanel
+
+        SwarmDetailsPanel {
+            width: wrapper.width
+            height: wrapper.height
         }
     }
 }

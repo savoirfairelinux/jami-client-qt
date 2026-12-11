@@ -82,7 +82,7 @@ Item {
             }
             if (!CurrentConversation.isCoreDialog) {
                 swarmDetailsTabModel.append({
-                                                "name": JamiStrings.members.arg(CurrentConversation.members.count),
+                                                "name": JamiStrings.groupMembers,
                                                 "page": "members"
                                             });
             }
@@ -399,6 +399,7 @@ Item {
                     model: swarmDetailsTabModel
 
                     FilterTabButton {
+                        objectName: "swarmDetailsTab_" + page
                         down: swarmDetailsPanelTabBar.currentIndex === index
                         labelText: name
 
@@ -413,73 +414,6 @@ Item {
 
                     anchors.fill: parent
                     color: JamiTheme.transparentColor
-                }
-            }
-
-            ColumnLayout {
-                id: membersView
-
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-
-                spacing: 12
-
-                visible: innerRect.currentDetailsPage === "members"
-
-                NewMaterialButton {
-                    id: inviteMemberButton
-
-                    Layout.fillWidth: true
-
-                    filledButton: true
-                    iconSource: JamiResources.add_people_24dp_svg
-                    text: JamiStrings.inviteMember
-
-                    visible: !CurrentConversation.isCoreDialog && CurrentConversation.canAddMember
-
-                    onClicked: extrasPanel.openInviteMembersDialog(inviteMemberButton)
-                }
-
-                JamiFlickable {
-                    id: scrollView
-
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-
-                    contentWidth: width
-                    contentHeight: membersGrid.implicitHeight
-                    clip: true
-
-                    bottomMargin: JamiTheme.sidePanelIslandsPadding
-
-                    layer.enabled: true
-                    layer.effect: MultiEffect {
-                        maskEnabled: true
-                        maskSource: ShaderEffectSource {
-                            sourceItem: Rectangle {
-                                width: root.width
-                                height: root.height
-                                bottomLeftRadius: innerRect.radius
-                                bottomRightRadius: innerRect.radius
-                            }
-                        }
-                    }
-
-                    Grid {
-                        id: membersGrid
-
-                        width: parent.width
-                        spacing: 8
-
-                        columns: CurrentConversation.members.length < 3 ? CurrentConversation.members.length : 4
-
-                        Repeater {
-                            model: CurrentConversation.members
-                            delegate: GridItemDelegate {
-                                width: (scrollView.width - (membersGrid.columns - 1) * membersGrid.spacing) / membersGrid.columns
-                            }
-                        }
-                    }
                 }
             }
 
@@ -560,6 +494,51 @@ Item {
                     wrapMode: Text.WordWrap
 
                     visible: documents.count === 0 && !showEmptyTextTimer.running
+                }
+            }
+
+            ColumnLayout {
+                id: membersView
+
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.bottomMargin: JamiTheme.sidePanelIslandsPadding
+
+                spacing: 12
+                visible: innerRect.currentDetailsPage === "members"
+
+                NewMaterialButton {
+                    id: inviteMemberButton
+
+                    Layout.fillWidth: true
+                    filledButton: true
+                    iconSource: JamiResources.add_people_24dp_svg
+                    text: JamiStrings.inviteMember
+                    visible: CurrentConversation.canAddMember
+
+                    onClicked: extrasPanel.openInviteMembersDialog(inviteMemberButton)
+                }
+
+                JamiListView {
+                    id: membersList
+                    objectName: "swarmMembersList"
+
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+
+                    keyNavigationEnabled: false
+                    model: membersView.visible ? CurrentConversation.members : null
+                    delegate: SwarmMemberDelegate {
+                        width: membersList.width
+                        conversationId: CurrentConversation.id
+                    }
+
+                    Connections {
+                        target: CurrentConversation
+                        function onIdChanged() {
+                            membersList.positionViewAtBeginning();
+                        }
+                    }
                 }
             }
 

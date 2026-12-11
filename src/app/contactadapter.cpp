@@ -247,6 +247,26 @@ ContactAdapter::removeContact(const QString& peerUri, bool banContact)
     accInfo.contactModel->removeContact(peerUri, banContact);
 }
 
+bool
+ContactAdapter::isContactBlocked(const QString& peerUri) const
+{
+    const auto* model = lrcInstance_->getCurrentContactModel();
+    return model && model->getBannedContacts().contains(peerUri);
+}
+
+void
+ContactAdapter::unblockContact(const QString& peerUri)
+{
+    auto* model = lrcInstance_->getCurrentContactModel();
+    if (!model || !model->getBannedContacts().contains(peerUri))
+        return;
+    try {
+        model->addContact(model->getContact(peerUri));
+    } catch (const std::out_of_range& e) {
+        qWarning() << e.what();
+    }
+}
+
 QString
 ContactAdapter::taggableContactUri(const QString& convId) const
 {

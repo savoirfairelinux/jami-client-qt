@@ -791,6 +791,9 @@ Item {
     property real swarmDetailsIconSize: 24
     property real swarmDetailsMemberCellWidth: 48
     property real swarmDetailsMemberCellHeight: 72
+    property color swarmMemberHighlightColor: darkTheme ? "#800A2A40" : "#80E5EEF5"
+    property color swarmMemberSecondaryTextColor: darkTheme ? "#B3B3B3" : "#5C5C5C"
+    property color swarmAdminBadgeColor: darkTheme ? "#FFB74D" : "#FF9800"
 
     // NewIconButton fixed sizes
     // Reference: https://developers.google.com/fonts/docs/material_icons#sizing
