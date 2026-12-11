@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "58b4b32b_8b1cdeba",
+        "filename": "src/app/commoncomponents/ShowMoreMenu.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 206,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-11T21:40:30Z",
+      "side": 1,
+      "message": "[warning] Line 206: 🟡 `onClicked` calls `root.shareAction()` unconditionally. `canTrigger` usually blocks UI activation, but this handler can still be reached via programmatic triggering or timing changes while the menu is open, causing a runtime TypeError when `shareAction` is null. Guard the call in the handler (`if (typeof root.shareAction \u003d\u003d\u003d \"function\") root.shareAction()`) to make it robust.",
+      "revId": "fe3755ca667b23014ffc27052a798d3c960ef166",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
