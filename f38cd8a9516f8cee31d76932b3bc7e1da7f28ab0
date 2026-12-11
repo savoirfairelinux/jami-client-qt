@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "50d0c597_53f2574a",
+        "filename": "src/app/commoncomponents/FeedReactionPills.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 73,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-11T21:42:24Z",
+      "side": 1,
+      "message": "[warning] Line 73: 🟡 `focus: true` on `leadingActionLoader` can steal keyboard focus when delegates are created/recycled, which may cause unexpected focus jumps in the feed. Prefer removing this flag (or setting focus only in response to explicit user navigation) and let the embedded `AbstractButton` participate in normal focus handling.",
+      "revId": "f38cd8a9516f8cee31d76932b3bc7e1da7f28ab0",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "58508d6b_208f98b1",
+        "filename": "tests/qml/src/tst_FeedListView.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 263,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-11T21:42:24Z",
+      "side": 1,
+      "message": "[warning] Line 263: 🟡 The assertion `next.x \u003d\u003d\u003d start.x` relies on exact floating-point equality and can be flaky on fractional DPI/scaling environments. Use a tolerance check (for example `Math.abs(next.x - start.x) \u003c 1`) similar to the Y-alignment assertion.",
+      "revId": "f38cd8a9516f8cee31d76932b3bc7e1da7f28ab0",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
