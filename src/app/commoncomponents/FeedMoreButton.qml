@@ -31,6 +31,7 @@ NewIconButton {
     property var emojiReactions
     property Item msgBubble
     property ListView listView
+    property var shareAction: null
 
     property bool menuOpen: false
 
@@ -47,6 +48,7 @@ NewIconButton {
         if (menuOpen)
             return;
         const menu = Qt.createComponent("qrc:/commoncomponents/ShowMoreMenu.qml").createObject(root, {
+            "objectName": "feedMessageOptions",
             "emojiReactions": emojiReactions,
             "isOutgoing": isOutgoing,
             "msgId": msgId,
@@ -54,7 +56,8 @@ NewIconButton {
             "type": type,
             "transferName": transferName,
             "msgBubble": msgBubble,
-            "listView": listView
+            "listView": listView,
+            "shareAction": shareAction
         });
         // Right-aligned under the button, rather than beside a chat bubble.
         menu.x = Qt.binding(() => root.width - menu.width);

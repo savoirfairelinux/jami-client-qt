@@ -35,6 +35,7 @@ BaseContextMenu {
     required property string transferName
     required property Item msgBubble
     required property ListView listView
+    property var shareAction: null
 
     property string location: msgBody
     property bool closeWithoutAnimation: false
@@ -197,6 +198,14 @@ BaseContextMenu {
             onClicked: {
                 UtilsAdapter.setClipboardText(msgBody);
             }
+        },
+        GeneralMenuItem {
+            objectName: "shareFeedPost"
+
+            canTrigger: typeof root.shareAction === "function"
+            iconSource: JamiResources.share_24dp_svg
+            itemName: JamiStrings.share
+            onClicked: root.shareAction()
         }
     ]
 
