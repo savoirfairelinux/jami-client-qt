@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a58a2111_ff873fb4",
+        "filename": "src/app/mainview/components/SidePanelTabBar.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 75,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-11T21:26:03Z",
+      "side": 1,
+      "message": "[warning] Line 75: 🟡 `backgroundColor` for inactive tabs always resolves to `iconButtonHoverBackgroundColor` unless pressed, because there is no hover-state condition. This makes the non-pressed idle state visually identical to hover and removes hover feedback. Use a hover predicate (e.g., `containsMouse`/`hovered`) to distinguish idle vs hover, with idle typically transparent or a dedicated neutral idle color.",
+      "revId": "9a92dde6b5666bdb2fceba9637f783642fd01f7d",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
