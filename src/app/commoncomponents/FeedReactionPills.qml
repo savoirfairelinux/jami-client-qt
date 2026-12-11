@@ -31,6 +31,8 @@ Flow {
     property var reactions
     property string msgId
     property bool showThumbsUp: false
+    property Component leadingAction
+    readonly property alias leadingItem: leadingActionLoader.item
     readonly property string thumbsUp: "\u{1F44D}"
 
     // Read by the message options menu.
@@ -66,8 +68,16 @@ Flow {
             MessagesAdapter.addEmojiReaction(CurrentConversation.id, emoji, msgId);
     }
 
-    visible: summary.length > 0
+    visible: leadingItem !== null || summary.length > 0
     spacing: 6
+
+    Loader {
+        id: leadingActionLoader
+
+        sourceComponent: root.leadingAction
+        visible: item !== null
+        focus: true
+    }
 
     Repeater {
         model: root.summary
@@ -87,6 +97,12 @@ Flow {
             padding: 4
             leftPadding: 10
             rightPadding: 10
+
+            // Flow top-aligns its items; offset only the chips beside the leading action.
+            transform: Translate {
+                y: root.leadingItem && pill.y === leadingActionLoader.y
+                   ? (leadingActionLoader.height - pill.height) / 2 : 0
+            }
 
             MaterialToolTip {
                 objectName: "feedReactionToolTip"
