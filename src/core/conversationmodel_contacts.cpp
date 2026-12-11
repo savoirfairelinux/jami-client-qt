@@ -685,8 +685,10 @@ ConversationModel::addConversationRequest(const MapStringString& convRequest, bo
         // If we replace a non swarm request by a swarm request while having a call.
         selectConversation(convId);
     }
-    if (emitToClient)
-        Q_EMIT d_->behaviorController.newTrustRequest(owner.id, convId, peerUri);
+    if (emitToClient) {
+        const bool silent = mode == conversation::Mode::FEED && convRequest.value("silent") == "true";
+        Q_EMIT d_->behaviorController.newTrustRequest(owner.id, convId, peerUri, silent);
+    }
 }
 
 void

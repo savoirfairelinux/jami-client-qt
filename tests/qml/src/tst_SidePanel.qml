@@ -139,6 +139,30 @@ TestWrapper {
                 }
             }
 
+            function test_feedInvitationNotificationToggle() {
+                const dialog = createTemporaryObject(inviteDialogComponent, wrapper, {
+                    conversationId: CurrentConversation.id,
+                    isFeed: true
+                });
+                verify(dialog);
+                dialog.open();
+                tryCompare(dialog, "opened", true);
+                const toggle = findChild(dialog.contentItem, "notifyInviteRecipients");
+                verify(toggle && toggle.visible && toggle.checked);
+
+                mouseClick(toggle);
+                verify(!toggle.checked);
+                dialog.close();
+                tryCompare(dialog, "visible", false);
+                dialog.open();
+                tryCompare(dialog, "opened", true);
+                verify(toggle.checked);
+
+                dialog.isFeed = false;
+                verify(!toggle.visible);
+                dialog.close();
+            }
+
             function test_membersStayInMembersTab_data() {
                 return [
                     {tag: "group", isFeed: false},
@@ -209,6 +233,14 @@ TestWrapper {
                     MessagesAdapter.removeConversation(convId);
                 }
             }
+        }
+    }
+
+    Component {
+        id: inviteDialogComponent
+
+        InviteMembersDialog {
+            viewCoordinator: wrapper.viewCoordinator
         }
     }
 
