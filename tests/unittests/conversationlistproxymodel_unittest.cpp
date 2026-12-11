@@ -224,9 +224,13 @@ TEST(ConversationModel, ConversationAddedPromotesInvitationBeforeRepositoryIsRea
     const QString title = "Offline feed";
     const auto convId = configuration.startFeedConversation(accounts.peerId, {{"title", title}}, false);
     ASSERT_FALSE(convId.isEmpty());
-    configuration.addConversationMember(accounts.peerId, convId, accounts.self);
+    QSignalSpy requestSpy(&instance->behaviorController(), &BehaviorController::newTrustRequest);
+    configuration.addConversationMemberWithOptions(accounts.peerId, convId, accounts.self, true);
     ASSERT_TRUE(QTest::qWaitFor([&] { return model.getConversationForUid(convId).has_value(); }, networkTimeout));
     ASSERT_TRUE(model.getConversationForUid(convId)->get().isRequest);
+    ASSERT_EQ(requestSpy.count(), 1);
+    EXPECT_EQ(requestSpy.front().at(1).toString(), convId);
+    EXPECT_TRUE(requestSpy.front().at(3).toBool());
     ASSERT_FALSE(ids(proxy).contains(convId));
     instance->set_selectedConvUid(convId);
     ASSERT_NO_FATAL_FAILURE(accounts.takePeerOffline());

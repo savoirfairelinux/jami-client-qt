@@ -1107,6 +1107,17 @@ public Q_SLOTS: // METHODS
     {
         libjami::addConversationMember(accountId.toStdString(), conversationId.toStdString(), memberId.toStdString());
     }
+
+    void addConversationMemberWithOptions(const QString& accountId,
+                                          const QString& conversationId,
+                                          const QString& memberId,
+                                          bool silent)
+    {
+        libjami::addConversationMemberWithOptions(accountId.toStdString(),
+                                                  conversationId.toStdString(),
+                                                  memberId.toStdString(),
+                                                  silent);
+    }
     void removeConversationMember(const QString& accountId, const QString& conversationId, const QString& memberId)
     {
         libjami::removeConversationMember(accountId.toStdString(), conversationId.toStdString(), memberId.toStdString());

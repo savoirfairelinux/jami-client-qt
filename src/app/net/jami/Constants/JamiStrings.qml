@@ -371,6 +371,7 @@ Item {
     property string startCamera: qsTr("Start camera")
     property string inviteMember: qsTr("Invite member")
     property string inviteMembers: qsTr("Invite members")
+    property string notifyInviteRecipients: qsTr("Notify recipients")
 
     // Contact lists
     property string addToList: qsTr("Add to list")

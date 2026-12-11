@@ -84,7 +84,9 @@ public:
                                    bool inviteAllContacts = false);
     Q_INVOKABLE QVariantMap invitationCandidates(const QString& conversationId,
                                                  const QStringList& sourceConversationIds) const;
-    Q_INVOKABLE bool inviteToConversation(const QString& conversationId, const QStringList& sourceConversationIds);
+    Q_INVOKABLE bool inviteToConversation(const QString& conversationId,
+                                          const QStringList& sourceConversationIds,
+                                          bool silent = false);
     Q_INVOKABLE void setFilter(const QString& filterString);
     Q_INVOKABLE void setFilterAndSelect(const QString& filterString);
     Q_INVOKABLE void ignoreFiltering(const QVariant& hightlighted);
@@ -124,7 +126,7 @@ private Q_SLOTS:
                                 const QString& interactionId,
                                 const interaction::Info& interaction);
     void onNewReadInteraction(const QString& accountId, const QString& convUid, const QString& interactionId);
-    void onNewTrustRequest(const QString& accountId, const QString& convId, const QString& peerUri);
+    void onNewTrustRequest(const QString& accountId, const QString& convId, const QString& peerUri, bool silent);
     void onTrustRequestTreated(const QString& accountId, const QString& peerUri);
 
     // per-account slots

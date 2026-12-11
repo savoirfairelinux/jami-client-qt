@@ -1606,9 +1606,12 @@ ConversationModel::peersForConversation(const QString& conversationId) const
 }
 
 void
-ConversationModel::addConversationMember(const QString& conversationId, const QString& memberId)
+ConversationModel::addConversationMember(const QString& conversationId, const QString& memberId, bool silent)
 {
-    ConfigurationManager::instance().addConversationMember(owner.id, conversationId, memberId);
+    if (silent)
+        ConfigurationManager::instance().addConversationMemberWithOptions(owner.id, conversationId, memberId, true);
+    else
+        ConfigurationManager::instance().addConversationMember(owner.id, conversationId, memberId);
 }
 
 void

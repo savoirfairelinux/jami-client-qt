@@ -48,7 +48,10 @@ BaseModalDialog {
         candidates = ConversationsAdapter.invitationCandidates(conversationId, picker.selectedIds);
     }
 
-    onAboutToShow: accountId = CurrentAccount.id
+    onAboutToShow: {
+        accountId = CurrentAccount.id;
+        notifyRecipients.checked = true;
+    }
     onOpened: {
         refreshCandidates();
         picker.focusSearch();
@@ -110,7 +113,7 @@ BaseModalDialog {
             return;
         inviting = true;
         invitationFailed = false;
-        if (!ConversationsAdapter.inviteToConversation(conversationId, picker.selectedIds)) {
+        if (!ConversationsAdapter.inviteToConversation(conversationId, picker.selectedIds, isFeed && !notifyRecipients.checked)) {
             inviting = false;
             invitationFailed = true;
             refreshCandidates();
@@ -138,6 +141,25 @@ BaseModalDialog {
             excludedConversationId: root.conversationId
             lockedContactUris: Array.from(root.candidates.lockedUris || [])
             onSelectedIdsChanged: root.refreshCandidates()
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            visible: root.isFeed
+            enabled: !root.inviting
+
+            Label {
+                id: notifyRecipientsLabel
+                Layout.fillWidth: true
+                text: JamiStrings.notifyInviteRecipients
+                wrapMode: Text.WordWrap
+            }
+
+            JamiSwitch {
+                id: notifyRecipients
+                objectName: "notifyInviteRecipients"
+                Accessible.name: notifyRecipientsLabel.text
+            }
         }
     }
 }
