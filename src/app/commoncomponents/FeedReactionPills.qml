@@ -30,6 +30,8 @@ Flow {
     // Author URI → list of reactions ({ body, … }).
     property var reactions
     property string msgId
+    property bool showThumbsUp: false
+    readonly property string thumbsUp: "\u{1F44D}"
 
     // Read by the message options menu.
     readonly property var ownEmojis: {
@@ -37,9 +39,11 @@ Flow {
         return own ? Array.from(own, reaction => reaction.body) : [];
     }
 
-    // One entry per emoji, in the order they were first used.
+    // Keep the post's thumbs-up first, followed by the other emojis in first-use order.
     readonly property var summary: {
         const byEmoji = new Map();
+        if (showThumbsUp)
+            byEmoji.set(thumbsUp, {"emoji": thumbsUp, "count": 0, "mine": false});
         for (const [author, list] of Object.entries(reactions ?? {})) {
             for (const reaction of list) {
                 const entry = byEmoji.get(reaction.body) ?? {
@@ -74,6 +78,8 @@ Flow {
 
             readonly property string emoji: modelData.emoji
             readonly property int count: modelData.count
+            enabled: count > 0 || CurrentConversation.canReact
+            opacity: count > 0 || hovered || visualFocus ? 1 : 0.8
 
             // Bound, not checkable: the reaction list is the source of truth.
             checked: modelData.mine
@@ -82,10 +88,19 @@ Flow {
             leftPadding: 10
             rightPadding: 10
 
+            MaterialToolTip {
+                objectName: "feedReactionToolTip"
+                parent: pill
+                text: root.showThumbsUp && pill.emoji === root.thumbsUp
+                      ? (pill.checked ? JamiStrings.unlike : JamiStrings.like) : ""
+                visible: pill.enabled && (pill.hovered || pill.visualFocus) && text.length > 0
+                delay: 350
+            }
+
             Accessible.role: Accessible.CheckBox
             Accessible.checkable: true
             Accessible.checked: checked
-            Accessible.name: emoji + " " + count
+            Accessible.name: count > 0 ? emoji + " " + count : emoji
 
             background: Rectangle {
                 radius: height / 2
@@ -114,8 +129,10 @@ Flow {
                 }
 
                 Text {
+                    objectName: "feedReactionCount"
                     anchors.verticalCenter: parent.verticalCenter
-                    text: pill.count
+                    visible: pill.count > 0
+                    text: visible ? pill.count.toString() : ""
                     font.pointSize: JamiTheme.smallFontSize
                     font.bold: pill.checked
                     color: pill.checked ? JamiTheme.tintedBlue : JamiTheme.textColor
@@ -123,9 +140,13 @@ Flow {
             }
 
             onClicked: root.toggle(emoji, checked)
-            onPressAndHold: reactionPopup.open()
+            onPressAndHold: {
+                if (count > 0)
+                    reactionPopup.open();
+            }
 
             TapHandler {
+                enabled: pill.count > 0
                 acceptedButtons: Qt.RightButton
                 onTapped: reactionPopup.open()
             }

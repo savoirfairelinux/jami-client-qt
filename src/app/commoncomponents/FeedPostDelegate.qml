@@ -195,6 +195,7 @@ Item {
                 id: reactions
 
                 Layout.fillWidth: true
+                showThumbsUp: true
                 reactions: Reactions
                 msgId: Id
             }

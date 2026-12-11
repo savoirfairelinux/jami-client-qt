@@ -232,6 +232,35 @@ TestWrapper {
                 tryVerify(() => reactionPill(item, emoji) === null, 10000, "clicking our pill did not remove the reaction");
             }
 
+            function test_thumbsUpStaysAvailableWithoutReactions() {
+                const item = post(newerPostId);
+                const emoji = "\u{1F44D}";
+                const thumbsUp = () => reactionPill(item, emoji);
+                function activateThumbsUp() {
+                    thumbsUp().forceActiveFocus(Qt.TabFocusReason);
+                    tryVerify(() => thumbsUp().activeFocus);
+                    keyClick(Qt.Key_Space);
+                }
+
+                verify(thumbsUp());
+                verify(thumbsUp().enabled);
+                verify(!findChild(thumbsUp(), "feedReactionCount").visible);
+
+                try {
+                    activateThumbsUp();
+                    tryVerify(() => thumbsUp() && thumbsUp().checked && thumbsUp().count === 1);
+                    compare(findChild(thumbsUp(), "feedReactionToolTip").text, JamiStrings.unlike);
+                    verify(findChild(thumbsUp(), "feedReactionCount").visible);
+
+                    activateThumbsUp();
+                    tryVerify(() => thumbsUp() && !thumbsUp().checked && thumbsUp().count === 0);
+                    verify(!findChild(thumbsUp(), "feedReactionCount").visible);
+                } finally {
+                    if (thumbsUp() && thumbsUp().checked)
+                        MessagesAdapter.removeEmojiReaction(CurrentConversation.id, emoji, newerPostId);
+                }
+            }
+
             function test_tallPhotoIsShownWholeWithinTheHeightCap() {
                 const path = "/tmp/feed_tall_photo_" + Date.now() + ".png";
                 let saved = false;

@@ -959,6 +959,8 @@ Item {
     // Message view
     property string addEmoji: qsTr("Add emoji")
     property string moreEmojis: qsTr("more emojis")
+    property string like: qsTr("Like")
+    property string unlike: qsTr("Unlike")
     property string sendFile: qsTr("Send file")
     property string leaveAudioMessage: qsTr("Audio message")
     property string leaveVideoMessage: qsTr("Video message")
