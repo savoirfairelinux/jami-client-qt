@@ -29,6 +29,8 @@ import "../../../src/app/mainview/components"
 import "../../../src/app/commoncomponents"
 
 TestWrapper {
+    id: wrapper
+
     FeedListView {
         id: uut
 
@@ -138,6 +140,34 @@ TestWrapper {
                 mouseClick(button);
                 compare(MessagesAdapter.replyToId, "", "closing did not cancel the comment");
                 tryVerify(() => comments(item) === null, 5000, "comments did not close");
+            }
+
+            function test_shareFromPostMenuOpensMessagePicker() {
+                const button = findChild(post(olderPostId), "feedMoreButton");
+                verify(button);
+                button.clicked();
+                const menu = findChild(button, "feedMessageOptions");
+                tryCompare(menu, "opened", true);
+                try {
+                    const share = Array.from({length: menu.count}, (_, i) => menu.itemAt(i))
+                                       .find(item => item.objectName === "shareFeedPost");
+                    verify(share);
+                    share.forceActiveFocus(Qt.TabFocusReason);
+                    tryVerify(() => share.activeFocus);
+                    keyClick(Qt.Key_Return);
+
+                    tryVerify(() => !!wrapper.viewManager.getView("ShareMessageMenu"));
+                    const dialog = wrapper.viewManager.getView("ShareMessageMenu");
+                    tryCompare(dialog, "opened", true);
+                    compare(dialog.msgBody, button.msgBody);
+                    compare(dialog.type, Interaction.Type.TEXT);
+                } finally {
+                    const dialog = wrapper.viewManager.getView("ShareMessageMenu");
+                    if (dialog)
+                        dialog.close();
+                    if (button.menuOpen && menu)
+                        menu.close();
+                }
             }
 
             function test_closingCommentsCancelsAReplyToOneOfThem() {

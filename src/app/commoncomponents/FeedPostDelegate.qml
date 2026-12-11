@@ -172,6 +172,17 @@ Item {
                     emojiReactions: reactions
                     msgBubble: card
                     listView: root.listView
+                    shareAction: Type === Interaction.Type.TEXT
+                                 || (Type === Interaction.Type.DATA_TRANSFER
+                                     && TransferStatus === Interaction.TransferStatus.TRANSFER_FINISHED)
+                                 ? () => viewCoordinator.presentDialog(appWindow.contentItem, "commoncomponents/ShareMessageMenu.qml", {
+                                     "viewCoordinator": viewCoordinator,
+                                     "msgBody": Body,
+                                     "type": Type,
+                                     "transferName": Type === Interaction.Type.DATA_TRANSFER ? TransferName : "",
+                                     "messageColor": card.color
+                                 })
+                                 : null
                 }
             }
 
