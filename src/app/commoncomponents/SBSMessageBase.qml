@@ -40,6 +40,7 @@ Control {
     property bool isOutgoing
     property bool showTime: false
     property bool showDay: false
+    property bool webStyleTimeline: false
     property int seq
     property string author
     property string transferId
@@ -114,6 +115,7 @@ Control {
 
         TimestampInfo {
             id: dateItem
+            webStyleTimeline: root.webStyleTimeline
             showDay: root.showDay
             formattedDay: root.formattedDay
             Layout.alignment: Qt.AlignHCenter

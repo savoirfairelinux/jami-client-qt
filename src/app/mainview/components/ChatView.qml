@@ -627,6 +627,7 @@ Item {
 
                                 MessageListView {
                                     objectName: "mainMessageList"
+                                    webStyleTimeline: true
                                     model: MessagesAdapter.threadedView && convContext === CurrentConversation ? MessagesAdapter.threadedMessageListModel : (convContext !== CurrentConversation ? convContext.messageListModel : MessagesAdapter.messageListModel)
                                     DropArea {
                                         anchors.fill: parent

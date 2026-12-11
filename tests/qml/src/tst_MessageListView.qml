@@ -182,6 +182,45 @@ ColumnLayout {
                 compare(uut.model.count, 4)
             }
 
+            function test_timelinePresentationIsScoped() {
+                tryVerify(function () {
+                    return uut.itemAtIndex(2) !== null && uut.itemAtIndex(3) !== null;
+                }, 2000);
+                const member = uut.itemAtIndex(2);
+                const icon = findChild(member, "memberNoticeIcon");
+                const notice = findChild(member, "memberNotice");
+                const label = findChild(member, "memberNoticeText");
+                const line = findChild(uut.itemAtIndex(3), "dateMarkerLine");
+                verify(icon !== null && notice !== null && label !== null && line !== null);
+                compare(member.webStyleTimeline, false);
+                compare(icon.visible, false);
+                compare(line.visible, true);
+
+                try {
+                    uut.webStyleTimeline = true;
+                    compare(member.webStyleTimeline, true);
+                    compare(icon.visible, true);
+                    compare(line.visible, false);
+
+                    const joinIcon = icon.source.toString();
+                    messageModel.setProperty(2, "ContactAction", "ban");
+                    verify(icon.source.toString() !== joinIcon);
+                    messageModel.setProperty(2, "ContactAction", "unknown");
+                    compare(icon.visible, false);
+
+                    messageModel.setProperty(2, "Body", "A very long member name ".repeat(20));
+                    verify(notice.width <= uut.width - 32);
+                    compare(label.elide, Text.ElideRight);
+                    compare(label.text, messageModel.get(2).Body);
+                } finally {
+                    messageModel.setProperty(2, "ContactAction", "join");
+                    messageModel.setProperty(2, "Body", " joined");
+                    uut.webStyleTimeline = false;
+                }
+                compare(icon.visible, false);
+                compare(line.visible, true);
+            }
+
             // The text context menu carries half a dozen icon-loading menu items.
             // Building it with the delegate puts that cost on the scroll path, once
             // per message row, so it must not exist until it is asked for.

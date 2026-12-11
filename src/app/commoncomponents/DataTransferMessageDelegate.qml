@@ -31,6 +31,7 @@ Loader {
     property var mediaInfo
     property bool showTime
     property bool showDay
+    property bool webStyleTimeline: false
     property int timestamp: Timestamp
     property string formattedTime: MessagesAdapter.getFormattedTime(rootDelegate.timestamp)
     property string formattedDay: MessagesAdapter.getFormattedDay(rootDelegate.timestamp)
@@ -87,6 +88,7 @@ Loader {
         SBSMessageBase {
             id: deletedItem
             convContext: rootDelegate.convContext
+            webStyleTimeline: rootDelegate.webStyleTimeline
 
             isOutgoing: Author === CurrentAccount.uri
             showTime: rootDelegate.showTime
@@ -136,6 +138,7 @@ Loader {
         SBSMessageBase {
             id: dataTransferItem
             convContext: rootDelegate.convContext
+            webStyleTimeline: rootDelegate.webStyleTimeline
 
             transferId: Id
             property var transferStats: MessagesAdapter.getTransferStats(transferId, rootDelegate.transferStatus)
@@ -320,6 +323,7 @@ Loader {
         SBSMessageBase {
             id: localMediaMsgItem
             convContext: rootDelegate.convContext
+            webStyleTimeline: rootDelegate.webStyleTimeline
 
             isOutgoing: Author === CurrentAccount.uri
             transferId: Id

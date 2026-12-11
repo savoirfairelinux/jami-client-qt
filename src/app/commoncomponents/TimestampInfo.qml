@@ -29,6 +29,7 @@ ColumnLayout {
     property bool showDay
     property string formattedTime
     property string formattedDay
+    property bool webStyleTimeline: false
     property real detailsOpacity: 0.6
     property color timeColor: JamiTheme.chatviewSecondaryInformationColor
     property alias timeLabel: formattedTimeLabel
@@ -56,7 +57,9 @@ ColumnLayout {
 
         Rectangle {
             id: line
+            objectName: "dateMarkerLine"
 
+            visible: !root.webStyleTimeline
             height: 1
             opacity: detailsOpacity
             color: JamiTheme.timestampColor
@@ -66,29 +69,31 @@ ColumnLayout {
 
         Rectangle {
             id: dayRectangle
+            objectName: "dateMarkerPill"
 
             width: formattedDayLabel.width + JamiTheme.dayTimestampVPadding
-            height: formattedDayLabel.height + JamiTheme.dayTimestampHPadding
+            height: formattedDayLabel.height + (root.webStyleTimeline ? 12 : JamiTheme.dayTimestampHPadding)
             radius: height / 2
-            color: JamiTheme.chatviewBgColor
+            color: root.webStyleTimeline ? JamiTheme.timelineDateColor : JamiTheme.chatviewBgColor
             Layout.fillHeight: true
             anchors.centerIn: parent
 
             border {
                 color: JamiTheme.timestampColor
-                width: 1
+                width: root.webStyleTimeline ? 0 : 1
             }
 
             Text {
                 id: formattedDayLabel
 
-                color: JamiTheme.chatviewTextColor
+                color: root.webStyleTimeline ? JamiTheme.timelineSecondaryColor : JamiTheme.chatviewTextColor
                 anchors {
                     verticalCenter: parent.verticalCenter
                     horizontalCenter: parent.horizontalCenter
                 }
                 text: formattedDay
-                font.pointSize: JamiTheme.timestampFont
+                font.pointSize: root.webStyleTimeline ? JamiTheme.pixelToPoint(JamiTheme.calcSize(12)) : JamiTheme.timestampFont
+                font.weight: root.webStyleTimeline ? Font.DemiBold : Font.Normal
             }
         }
     }

@@ -28,6 +28,7 @@ Item {
     id: root
 
     property var convContext: CurrentConversation
+    property bool webStyleTimeline: false
     property string author: Author
     property string documentId: DocumentId
     // Displayed name: starts from the announcing commit (Body) but follows live
@@ -81,61 +82,101 @@ Item {
 
     Rectangle {
         id: bubble
+        objectName: "collabDocumentNotice"
 
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         anchors.topMargin: JamiTheme.preferredMarginSize
-        width: Math.min(root.width - 4 * JamiTheme.preferredMarginSize, content.implicitWidth + 2 * JamiTheme.preferredMarginSize)
-        height: content.implicitHeight + 2 * JamiTheme.preferredMarginSize
-        radius: JamiTheme.messageBubbleRadius
-        color: JamiTheme.messageInBgColor
-        border.width: 1
+        width: root.webStyleTimeline
+               ? Math.max(0, Math.min(root.width - 32, content.implicitWidth + 24))
+               : Math.min(root.width - 4 * JamiTheme.preferredMarginSize, content.implicitWidth + 2 * JamiTheme.preferredMarginSize)
+        height: root.webStyleTimeline ? Math.max(32, content.implicitHeight + 8) : content.implicitHeight + 2 * JamiTheme.preferredMarginSize
+        radius: root.webStyleTimeline ? height / 2 : JamiTheme.messageBubbleRadius
+        color: root.webStyleTimeline ? JamiTheme.timelineChipColor : JamiTheme.messageInBgColor
+        border.width: root.webStyleTimeline ? 0 : 1
         border.color: JamiTheme.primaryBackgroundColor
+        scale: root.webStyleTimeline && !root.removed && documentMouse.containsMouse
+               ? Math.min(1.05, Math.max(1, (root.width - 8) / Math.max(1, width)))
+               : 1
+
+        Behavior on scale {
+            NumberAnimation {
+                duration: JamiTheme.shortFadeDuration
+            }
+        }
 
         RowLayout {
             id: content
 
             anchors.centerIn: parent
-            width: parent.width - 2 * JamiTheme.preferredMarginSize
-            spacing: JamiTheme.preferredMarginSize
+            width: root.webStyleTimeline ? Math.max(0, parent.width - 24) : parent.width - 2 * JamiTheme.preferredMarginSize
+            spacing: root.webStyleTimeline ? 6 : JamiTheme.preferredMarginSize
 
             ResponsiveImage {
                 Layout.alignment: Qt.AlignVCenter
-                source: JamiResources.round_edit_24dp_svg
-                width: 28
-                height: 28
-                color: root.removed ? JamiTheme.faddedFontColor : JamiTheme.textColor
+                source: root.webStyleTimeline ? JamiResources.description_24dp_svg : JamiResources.round_edit_24dp_svg
+                width: root.webStyleTimeline ? 20 : 28
+                height: root.webStyleTimeline ? 20 : 28
+                color: root.removed ? JamiTheme.faddedFontColor
+                                    : root.webStyleTimeline ? JamiTheme.timelineSecondaryColor : JamiTheme.textColor
             }
 
             ColumnLayout {
                 Layout.fillWidth: true
+                Layout.minimumWidth: root.webStyleTimeline ? 0 : -1
                 spacing: 2
 
                 Text {
+                    id: documentTitle
+
                     Layout.fillWidth: true
+                    Layout.minimumWidth: root.webStyleTimeline ? 0 : -1
                     text: root.docName !== "" ? root.docName : JamiStrings.untitledDocument
                     // The name is set by whoever created or renamed the document:
                     // it must never be interpreted as markup.
                     textFormat: Text.PlainText
                     elide: Text.ElideRight
-                    font.pointSize: JamiTheme.textFontSize
-                    font.bold: true
+                    font.pointSize: root.webStyleTimeline ? JamiTheme.pixelToPoint(JamiTheme.calcSize(13)) : JamiTheme.textFontSize
+                    font.weight: root.webStyleTimeline ? Font.Medium : Font.Bold
                     font.strikeout: root.removed
-                    color: root.removed ? JamiTheme.faddedFontColor : JamiTheme.textColor
+                    color: root.removed ? JamiTheme.faddedFontColor
+                                        : root.webStyleTimeline ? JamiTheme.timelineForegroundColor : JamiTheme.textColor
                 }
                 Text {
+                    id: documentSubtitle
+
+                    Layout.fillWidth: root.webStyleTimeline
+                    Layout.minimumWidth: root.webStyleTimeline ? 0 : -1
                     text: root.removed ? JamiStrings.documentRemoved : JamiStrings.editableDocument
-                    font.pointSize: JamiTheme.tinyFontSize
-                    color: JamiTheme.faddedFontColor
+                    elide: root.webStyleTimeline ? Text.ElideRight : Text.ElideNone
+                    font.pointSize: root.webStyleTimeline ? JamiTheme.pixelToPoint(JamiTheme.calcSize(11)) : JamiTheme.tinyFontSize
+                    color: root.webStyleTimeline ? JamiTheme.timelineSecondaryColor : JamiTheme.faddedFontColor
+                }
+
+                Binding {
+                    target: documentTitle
+                    property: "horizontalAlignment"
+                    value: Text.AlignHCenter
+                    when: root.webStyleTimeline
+                }
+
+                Binding {
+                    target: documentSubtitle
+                    property: "horizontalAlignment"
+                    value: Text.AlignHCenter
+                    when: root.webStyleTimeline
                 }
             }
         }
 
         MouseArea {
+            id: documentMouse
+
             // Nothing to open any more, and the daemon would refuse: a card that
             // still invites a click would only promise what cannot happen.
             enabled: !root.removed
             anchors.fill: parent
+            hoverEnabled: root.webStyleTimeline
             cursorShape: Qt.PointingHandCursor
             onClicked: {
                 appWindow.openCollabEditor(root.conversationIdOf(), root.documentId, root.docName,

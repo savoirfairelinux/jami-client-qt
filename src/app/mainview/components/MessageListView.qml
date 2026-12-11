@@ -36,6 +36,7 @@ ListView {
 
     // Off while one thread is shown: paging there is an explicit action.
     property bool autoLoadHistory: true
+    property bool webStyleTimeline: false
 
     ScrollBar.vertical: JamiScrollBar {
         id: verticalScrollBar
@@ -228,6 +229,7 @@ ListView {
 
             TextMessageDelegate {
                 convContext: root.convContext
+                webStyleTimeline: root.webStyleTimeline
                 Component.onCompleted: {
                     computeChatview(this, index);
                 }
@@ -239,6 +241,7 @@ ListView {
 
             CallMessageDelegate {
                 convContext: root.convContext
+                webStyleTimeline: root.webStyleTimeline
                 Component.onCompleted: {
                     computeChatview(this, index);
                 }
@@ -249,6 +252,7 @@ ListView {
             roleValue: Interaction.Type.CONTACT
 
             ContactMessageDelegate {
+                webStyleTimeline: root.webStyleTimeline
                 Component.onCompleted: {
                     computeChatview(this, index);
                 }
@@ -259,7 +263,8 @@ ListView {
             roleValue: Interaction.Type.INITIAL
 
             GeneratedMessageDelegate {
-                font.bold: true
+                webStyleTimeline: root.webStyleTimeline
+                font.bold: !root.webStyleTimeline
                 Component.onCompleted: {
                     computeChatview(this, index);
                 }
@@ -271,6 +276,7 @@ ListView {
 
             DataTransferMessageDelegate {
                 convContext: root.convContext
+                webStyleTimeline: root.webStyleTimeline
                 Component.onCompleted: {
                     computeChatview(this, index);
                 }
@@ -282,6 +288,7 @@ ListView {
 
             CollabDocMessageDelegate {
                 convContext: root.convContext
+                webStyleTimeline: root.webStyleTimeline
                 Component.onCompleted: {
                     computeChatview(this, index);
                 }

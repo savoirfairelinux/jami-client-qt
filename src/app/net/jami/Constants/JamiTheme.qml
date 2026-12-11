@@ -261,6 +261,10 @@ Item {
     property color previewUrlColor: darkTheme ? "#eeeeee" : "#333"
     property color messageWebViewFooterButtonImageColor: darkTheme ? "#838383" : "#656565"
     property color chatviewSecondaryInformationColor: "#A7A7A7"
+    property color timelineSecondaryColor: darkTheme ? "#B3B3B3" : "#5C5C5C"
+    property color timelineForegroundColor: darkTheme ? "#F5F5F5" : "#1A1A1"
+    property color timelineChipColor: darkTheme ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.08)
+    property color timelineDateColor: Qt.rgba(0, 0, 0, 0.06)
     property color draftIconColor: "#707070"
     property real maxImageHeight: 375
 

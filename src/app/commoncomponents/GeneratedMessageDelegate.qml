@@ -25,6 +25,7 @@ Column {
 
     property bool showTime: false
     property bool showDay: false
+    property bool webStyleTimeline: false
     property int seq: MsgSeq.single
     property alias font: textLabel.font
     property int timestamp: Timestamp
@@ -53,6 +54,7 @@ Column {
 
         TimestampInfo {
             id: timestampItem
+            webStyleTimeline: rootDelegate.webStyleTimeline
 
             showDay: rootDelegate.showDay
             showTime: rootDelegate.showTime
@@ -66,8 +68,8 @@ Column {
 
             text: Body
             Layout.alignment: Qt.AlignHCenter
-            font.pointSize: 12
-            color: JamiTheme.chatviewTextColor
+            font.pointSize: rootDelegate.webStyleTimeline ? JamiTheme.pixelToPoint(JamiTheme.calcSize(15)) : 12
+            color: rootDelegate.webStyleTimeline ? JamiTheme.timelineForegroundColor : JamiTheme.chatviewTextColor
         }
     }
 
