@@ -68,6 +68,11 @@ public:
      */
     void addContact(contact::Info contactInfo);
     /**
+     * Ask the daemon to reinstate a locally blocked contact by URI.
+     * @return whether an unblock request was sent
+     */
+    bool unbanContact(const QString& contactUri);
+    /**
      * Ask the daemon to remove a contact.
      * @param contactUri
      * @param banned

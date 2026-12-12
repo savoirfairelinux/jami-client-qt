@@ -18,6 +18,7 @@
 #include "globaltestenvironment.h"
 
 #include "authority/storagehelper.h"
+#include "contactadapter.h"
 
 using namespace lrc;
 
@@ -105,6 +106,41 @@ TEST_F(ContactFixture, AddSIPContactTest)
 
     auto accountListSize = globalEnv.lrcInstance->accountModel().getAccountCount();
     ASSERT_EQ(accountListSize, 0);
+}
+
+TEST_F(ContactFixture, BlocksAndReinstatesPreviouslyUnknownPeer)
+{
+    auto* instance = globalEnv.lrcInstance.data();
+    auto& accountModel = instance->accountModel();
+    const auto accountId = accountModel.createNewAccount(api::profile::Type::JAMI, {}, "Contact block test");
+    const auto cleanup = qScopeGuard([&] {
+        accountModel.removeAccount(accountId);
+        EXPECT_TRUE(QTest::qWaitFor([&] { return !accountModel.hasAccount(accountId); }));
+    });
+    ASSERT_TRUE(QTest::qWaitFor([&] {
+        return accountModel.hasAccount(accountId) && !accountModel.getAccountInfo(accountId).profileInfo.uri.isEmpty();
+    }));
+    instance->set_currentAccountId(accountId);
+
+    ContactAdapter adapter(instance);
+    auto* model = instance->getCurrentContactModel();
+    ASSERT_NE(model, nullptr);
+    const QString peerUri = "1111111111111111111111111111111111111111";
+    ASSERT_FALSE(model->getAllContacts().contains(peerUri));
+    EXPECT_FALSE(adapter.isContactBlocked(peerUri));
+
+    QSignalSpy banChangedSpy(model, &api::ContactModel::bannedStatusChanged);
+    adapter.removeContact(peerUri, true);
+    ASSERT_TRUE(!banChangedSpy.isEmpty() || banChangedSpy.wait());
+    EXPECT_EQ(banChangedSpy.takeFirst(), (QVariantList {peerUri, true}));
+    EXPECT_TRUE(adapter.isContactBlocked(peerUri));
+    EXPECT_TRUE(model->getContact(peerUri).isBanned);
+
+    adapter.unblockContact(peerUri);
+    ASSERT_TRUE(!banChangedSpy.isEmpty() || banChangedSpy.wait());
+    EXPECT_EQ(banChangedSpy.takeFirst(), (QVariantList {peerUri, false}));
+    EXPECT_FALSE(adapter.isContactBlocked(peerUri));
+    EXPECT_FALSE(model->getContact(peerUri).isBanned);
 }
 
 /*!

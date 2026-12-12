@@ -307,14 +307,8 @@ void
 ContactModel::addContact(contact::Info contactInfo)
 {
     auto& profile = contactInfo.profileInfo;
-    // If passed contact is a banned contact, call the daemon to unban it
-    auto it = std::find(pimpl_->bannedContacts.begin(), pimpl_->bannedContacts.end(), profile.uri);
-    if (it != pimpl_->bannedContacts.end()) {
-        LC_DBG << QString("Unban-ing contact %1").arg(profile.uri);
-        ConfigurationManager::instance().addContact(owner.id, profile.uri);
-        // bannedContacts will be updated in slotContactAdded
+    if (unbanContact(profile.uri))
         return;
-    }
 
     if ((owner.profileInfo.type != profile.type)
         and (profile.type == profile::Type::JAMI or profile.type == profile::Type::SIP)) {
@@ -377,6 +371,19 @@ ContactModel::addContact(contact::Info contactInfo)
         PresenceManager::instance().subscribeBuddy(owner.id, profile.uri, true);
         ConfigurationManager::instance().lookupAddress(owner.id, "", profile.uri);
     }
+}
+
+bool
+ContactModel::unbanContact(const QString& contactUri)
+{
+    {
+        std::lock_guard<std::mutex> lk(pimpl_->bannedContactsMtx_);
+        if (!pimpl_->bannedContacts.contains(contactUri))
+            return false;
+    }
+    // The contact-added notification updates the local ban state.
+    daemon::addContact(owner, contactUri);
+    return true;
 }
 
 void
@@ -967,20 +974,24 @@ ContactModelPimpl::slotContactRemoved(const QString& accountId, const QString& c
 
         auto contact = contacts.find(contactUri);
         if (contact == contacts.end()) {
-            return;
+            if (!banned)
+                return;
+            contact = contacts.insert(contactUri, {{contactUri, {}, {}, linked.owner.profileInfo.type}, {}});
+        } else {
+            if (banned && contact->isBanned)
+                return;
+            pendingContactRemoved = contact->profileInfo.type == profile::Type::PENDING;
+            if (contact->profileInfo.type != profile::Type::SIP)
+                PresenceManager::instance().subscribeBuddy(linked.owner.id, contactUri, false);
         }
-
-        pendingContactRemoved = contact->profileInfo.type == profile::Type::PENDING;
-
-        if (contact->profileInfo.type != profile::Type::SIP)
-            PresenceManager::instance().subscribeBuddy(linked.owner.id, contactUri, false);
 
         if (banned) {
             contact->isBanned = true;
             // The daemon discards a banned contact's metadata without sending a separate metadata signal.
             contact->tags.clear();
-            // Update bannedContacts index
-            bannedContacts.append(contact->profileInfo.uri);
+            std::lock_guard<std::mutex> lk(bannedContactsMtx_);
+            if (!bannedContacts.contains(contactUri))
+                bannedContacts.append(contactUri);
         } else {
             if (contact->isBanned) {
                 // Contact was banned, update bannedContacts
@@ -1054,7 +1065,8 @@ ContactModelPimpl::addToContacts(const QString& contactUri,
         }
         if (banned) {
             std::lock_guard<std::mutex> lk(bannedContactsMtx_);
-            bannedContacts.append(contactUri);
+            if (!bannedContacts.contains(contactUri))
+                bannedContacts.append(contactUri);
         }
     }
 }

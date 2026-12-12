@@ -258,13 +258,8 @@ void
 ContactAdapter::unblockContact(const QString& peerUri)
 {
     auto* model = lrcInstance_->getCurrentContactModel();
-    if (!model || !model->getBannedContacts().contains(peerUri))
-        return;
-    try {
-        model->addContact(model->getContact(peerUri));
-    } catch (const std::out_of_range& e) {
-        qWarning() << e.what();
-    }
+    if (!model || !model->unbanContact(peerUri))
+        qWarning() << "Cannot reinstate a contact that is not blocked in the current account.";
 }
 
 QString
