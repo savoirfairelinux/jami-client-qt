@@ -94,7 +94,12 @@ CurrentConversation::updateData()
         set_isSwarm(convInfo.isSwarm());
         set_isLegacy(convInfo.isLegacy());
         set_isCoreDialog(convInfo.isCoreDialog());
-        membersModel_->setMembers(convInfo.participants);
+        auto visibleMembers = convInfo.participants;
+        const auto& selfUri = accInfo.profileInfo.uri;
+        if (selfUri.isEmpty() || accInfo.conversationModel->memberRole(convId, selfUri) != member::Role::ADMIN) {
+            visibleMembers.removeIf([](const auto& participant) { return participant.role == member::Role::BANNED; });
+        }
+        membersModel_->setMembers(visibleMembers);
         set_isRequest(convInfo.isRequest);
         set_needsSyncing(convInfo.needsSyncing);
         set_isSip(accInfo.profileInfo.type == profile::Type::SIP);

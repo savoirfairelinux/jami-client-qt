@@ -19,6 +19,7 @@
 #include "currentconversation.h"
 
 #include "api/swarmpermissions.h"
+#include "dbus/configurationmanager.h"
 
 #include <QSignalSpy>
 
@@ -38,6 +39,53 @@ TEST(CurrentConversationMembers, PreservesBannedMemberRowsInOrder)
     EXPECT_EQ(members.rowCount(), 5);
     EXPECT_EQ(members.index(1, 0).data(Members::MemberUri).toString(), "banned");
     EXPECT_EQ(members.index(1, 0).data(Members::MemberRole).value<Role>(), Role::BANNED);
+}
+
+TEST(CurrentConversation, OnlyShowsBannedMembersToAdmins)
+{
+    using lrc::api::member::Role;
+    auto* instance = globalEnv.lrcInstance.data();
+    auto& accountModel = instance->accountModel();
+    const auto accountId = accountModel.createNewAccount(lrc::api::profile::Type::JAMI, {}, "Member visibility test");
+    const auto cleanup = qScopeGuard([&] {
+        accountModel.removeAccount(accountId);
+        EXPECT_TRUE(QTest::qWaitFor([&] { return !accountModel.hasAccount(accountId); }));
+    });
+    ASSERT_TRUE(QTest::qWaitFor([&] {
+        return accountModel.hasAccount(accountId) && !accountModel.getAccountInfo(accountId).profileInfo.uri.isEmpty();
+    }));
+    instance->set_currentAccountId(accountId);
+
+    const auto& account = accountModel.getAccountInfo(accountId);
+    auto& model = *account.conversationModel;
+    QString convId;
+    ASSERT_TRUE(QTest::qWaitFor([&] {
+        convId = ConfigurationManager::instance().startConversation(accountId);
+        return !convId.isEmpty();
+    }));
+    ASSERT_TRUE(QTest::qWaitFor([&] { return model.getConversationForUid(convId).has_value(); }));
+    auto& conversation = model.getConversationForUid(convId)->get();
+    conversation.participants = {{account.profileInfo.uri, Role::ADMIN},
+                                 {"banned", Role::BANNED},
+                                 {"other-admin", Role::ADMIN},
+                                 {"invited", Role::INVITED}};
+
+    CurrentConversation currentConversation(instance);
+    auto* members = currentConversation.property("members").value<CurrentConversationMembers*>();
+    ASSERT_NE(members, nullptr);
+    instance->set_selectedConvUid(convId);
+    ASSERT_EQ(members->rowCount(), 4);
+    EXPECT_EQ(members->index(1, 0).data(Members::MemberRole).value<Role>(), Role::BANNED);
+
+    conversation.participants[0].role = Role::MEMBER;
+    Q_EMIT model.conversationUpdated(convId);
+    EXPECT_EQ(members->rowCount(), 3);
+    EXPECT_EQ(members->index(1, 0).data(Members::MemberUri).toString(), "other-admin");
+    EXPECT_EQ(members->index(2, 0).data(Members::MemberUri).toString(), "invited");
+
+    conversation.participants.removeFirst();
+    Q_EMIT model.conversationUpdated(convId);
+    EXPECT_EQ(members->rowCount(), 2);
 }
 
 TEST(CurrentConversation, DeselectsConversationBeforeAccountRemoval)
