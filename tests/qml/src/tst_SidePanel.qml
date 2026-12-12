@@ -39,6 +39,40 @@ TestWrapper {
             name: "SidePanel"
             when: windowShown
 
+            function test_emptyCategoryActionOpensCreationDialog_data() {
+                return [
+                    {tag: "group", category: ConversationListProxyModel.Groups, isFeed: false, text: JamiStrings.createAGroup},
+                    {tag: "feed", category: ConversationListProxyModel.Feeds, isFeed: true, text: JamiStrings.createAFeed}
+                ];
+            }
+
+            function test_emptyCategoryActionOpensCreationDialog(data) {
+                const previousCategory = ConversationsAdapter.category;
+                const previousInvitationsOnly = ConversationsAdapter.invitationsOnly;
+                const action = findChild(uut, "emptyConversationAction");
+                verify(action);
+
+                try {
+                    uut.selectCategory(data.category);
+                    tryCompare(action, "visible", true);
+                    compare(action.text, data.text);
+                    verify(waitForRendering(action));
+                    mouseClick(action);
+
+                    const dialog = uut.createConversationDialog;
+                    verify(dialog, "The empty-state action should open the creation dialog");
+                    tryCompare(dialog, "opened", true);
+                    compare(dialog.isFeed, data.isFeed);
+                } finally {
+                    if (uut.createConversationDialog) {
+                        uut.createConversationDialog.close();
+                        tryCompare(uut, "createConversationDialog", null);
+                    }
+                    ConversationsAdapter.category = previousCategory;
+                    ConversationsAdapter.invitationsOnly = previousInvitationsOnly;
+                }
+            }
+
             function test_feedSectionsOnlyApplyOutsideSearch() {
                 const previousCategory = ConversationsAdapter.category;
                 let feedId;

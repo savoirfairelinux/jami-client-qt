@@ -666,7 +666,7 @@ SidePanelBase {
                             }
 
                             NewMaterialButton {
-                                id: findAContactButton
+                                objectName: "emptyConversationAction"
 
                                 Layout.alignment: Qt.AlignHCenter
 
@@ -697,7 +697,16 @@ SidePanelBase {
                                 visible: !ConversationsAdapter.invitationsOnly
 
                                 onClicked: {
-                                    contactSearchBar.forceActiveFocus();
+                                    switch (ConversationsAdapter.category) {
+                                    case ConversationListProxyModel.Groups:
+                                        root.openCreateConversationDialog(false);
+                                        break;
+                                    case ConversationListProxyModel.Feeds:
+                                        root.openCreateConversationDialog(true);
+                                        break;
+                                    default:
+                                        contactSearchBar.forceActiveFocus();
+                                    }
                                 }
                             }
                         }
