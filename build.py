@@ -206,7 +206,7 @@ PACMAN_QT_WEBENGINE = ['qt6-webengine']
 
 OSX_DEPENDENCIES = [
     'autoconf', 'cmake', 'gettext', 'pkg-config', 'qt6',
-    'libtool', 'yasm', 'nasm', 'automake', 'ninja',
+    'libtool', 'yasm', 'nasm', 'automake', 'ninja', 'meson',
     # yffi (Y-CRDT) contrib, built from source with cargo
     'rust'
 ]
