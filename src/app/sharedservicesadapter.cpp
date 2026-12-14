@@ -1002,6 +1002,66 @@ SharedServicesAdapter::stopEmbeddedServersForAccount(const QString& accountId)
     }
 }
 
+QVariantList
+SharedServicesAdapter::servicePeers(const QString& accountId)
+{
+    const auto id = resolveAccountId(accountId);
+    if (!lrcInstance_ || id.isEmpty() || !lrcInstance_->accountModel().hasAccount(id))
+        return {};
+    const auto& account = lrcInstance_->getAccountInfo(id);
+    if (account.profileInfo.type != profile::Type::JAMI)
+        return {};
+
+    QMap<QString, QString> conversationsByPeer;
+    QSet<QString> banned;
+    const auto& ownUri = account.profileInfo.uri;
+    if (account.contactModel) {
+        for (const auto& contact : account.contactModel->getAllContacts()) {
+            const auto& uri = contact.profileInfo.uri;
+            if (contact.isBanned)
+                banned.insert(uri);
+            else if (contact.profileInfo.type == profile::Type::JAMI && !uri.isEmpty())
+                conversationsByPeer.insert(uri, {});
+        }
+    }
+
+    const auto* model = account.conversationModel.get();
+    if (model) {
+        for (const auto& conversation : model->getConversations()) {
+            if (conversation.isRequest)
+                continue;
+            for (const auto& participant : conversation.participants) {
+                const auto& uri = participant.uri;
+                const auto role = participant.role;
+                if (uri.isEmpty() || banned.contains(uri) || role == member::Role::BANNED
+                    || role == member::Role::LEFT || (role == member::Role::INVITED && !conversation.isCoreDialog()))
+                    continue;
+                if (uri == ownUri && (!conversation.isCoreDialog() || conversation.participants.size() != 1))
+                    continue;
+                auto& conversationId = conversationsByPeer[uri];
+                if (conversationId.isEmpty() || conversation.isCoreDialog())
+                    conversationId = conversation.uid;
+            }
+        }
+    }
+    if (!ownUri.isEmpty() && !conversationsByPeer.contains(ownUri))
+        conversationsByPeer.insert(ownUri, {});
+
+    QVariantList peers;
+    peers.reserve(conversationsByPeer.size());
+    for (auto it = conversationsByPeer.cbegin(); it != conversationsByPeer.cend(); ++it) {
+        const auto& uri = it.key();
+        const auto& conversationId = it.value();
+        const auto title = conversationId.isEmpty() ? QString {} : model->title(conversationId);
+        const auto name = account.contactModel ? account.contactModel->bestNameForContact(uri) : QString {};
+        peers.append(QVariantMap {{"uri", uri},
+                                  {"name", name.isEmpty() ? uri : name},
+                                  {"conversationId", conversationId},
+                                  {"conversationTitle", title}});
+    }
+    return peers;
+}
+
 quint32
 SharedServicesAdapter::queryPeerServices(const QString& accountId, const QString& peerUri)
 {
