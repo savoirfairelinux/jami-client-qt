@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "eeb9f4aa_fc2c493a",
+        "filename": "src/app/mainview/components/AllSharedServicesDialog.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 206,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-14T18:39:37Z",
+      "side": 1,
+      "message": "[warning] Line 206: 🟡 Non-OK discovery statuses (NoDevices, Unreachable, Timeout, InternalError) are discarded here, so when lookups fail the dialog settles on “No shared services found,” indistinguishable from a successful empty response. Preserve/report peer lookup failures (at least when no peers succeeded) so users can tell discovery failed rather than concluding nobody shares services.",
+      "revId": "cf1fb305b3bdc540d972307a10e5fe0d5a42436f",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
