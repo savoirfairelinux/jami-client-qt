@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "755ffdce_a4b6b41f",
+        "filename": "src/app/circlemodel.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 532,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-14T00:49:13Z",
+      "side": 1,
+      "message": "[warning] Line 532: 🟡 The `preview` argument is ignored and `false` is always passed to `messageParser_-\u003eparseMessage(...)`. This forces circle channels to behave differently from regular conversations and ignores the user’s hyperlink preview preference. Pass through the `preview` parameter instead of hardcoding `false`.",
+      "revId": "574a4435d460c98eb127dd1f011dd27a04229a98",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "74d70772_26b4b907",
+        "filename": "src/app/mainview/components/CircleDialog.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 220,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-14T00:49:13Z",
+      "side": 1,
+      "message": "[warning] Line 220: 🟡 Invitation IDs are validated with `text.trim()` but sent using the untrimmed value (`inviteMember(text)` / `inviteMember(inviteInput.text)`). Leading/trailing whitespace can make valid IDs fail unexpectedly. Send `text.trim()` (and similarly trim on button click) to keep validation and submitted value consistent.",
+      "revId": "574a4435d460c98eb127dd1f011dd27a04229a98",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
