@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3835efef_573d82f4",
+        "filename": "src/app/mainview/components/CircleDetailsPanel.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-14T00:57:12Z",
+      "side": 1,
+      "message": "[warning] Line 15: 🟡 Several computed properties assume `circleModel` collections are always present (`channels.find`, `members.filter`, `permissions.includes`). During model init/refresh these can be `undefined`, which would throw and break the panel. Use defensive defaults like `(circleModel.channels || [])`, `(circleModel.members || [])`, and fallback permission arrays before calling array methods.",
+      "revId": "ad146269310f656bf32e6c6633de4de5b70a9dcf",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
