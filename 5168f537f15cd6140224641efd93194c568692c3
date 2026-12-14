@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "331f2b09_e2bb865c",
+        "filename": "src/app/circlemodel.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 411,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-14T00:52:32Z",
+      "side": 1,
+      "message": "[error] Line 411: 🔴 **Destructive rollback on profile update failure.** `createCircle()` deletes the newly created circle when `updateCircleProfile(...{\"title\": name})` fails, even though the circle and default channel may already be valid. This can cause unexpected data loss on transient/profile-permission errors unrelated to channel creation. Keep the created circle, surface a specific profile-update error, and only roll back when `createCircleChannel` itself fails.",
+      "revId": "5168f537f15cd6140224641efd93194c568692c3",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a8406a02_9a20a0ac",
+        "filename": "src/app/circlemodel.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 441,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-14T00:52:32Z",
+      "side": 1,
+      "message": "[warning] Line 441: 🟡 **Inconsistent success contract in `createChannel()`.** If channel creation succeeds but `setDisplayName()` fails, the function returns an empty id even though the channel already exists and was selected. Callers will treat this as creation failure and may retry, creating duplicates. Return the created channel id and report profile-update failure separately (or roll back the created channel explicitly).",
+      "revId": "5168f537f15cd6140224641efd93194c568692c3",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
