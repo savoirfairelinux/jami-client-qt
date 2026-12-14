@@ -77,6 +77,9 @@ public:
 
     // ----- Peer service discovery -------------------------------------------
 
+    /// Returns unique service owners from the account's contacts and conversations.
+    Q_INVOKABLE QVariantList servicePeers(const QString& accountId);
+
     /// Asynchronously query the services shared by `peerUri`. The
     /// response is delivered via peerServicesReceived; the returned
     /// requestId can be used by callers to correlate.

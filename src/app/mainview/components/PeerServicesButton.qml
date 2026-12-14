@@ -230,8 +230,9 @@ ComboBox {
                 };
                 root.openTunnels = copy;
                 root.pendingOpens[serviceId].claimed = true;
-                break;
+                return;
             }
+            root.restoreActiveTunnels();
         }
 
         function onTunnelClosed(accountId, tunnelId, reason) {
