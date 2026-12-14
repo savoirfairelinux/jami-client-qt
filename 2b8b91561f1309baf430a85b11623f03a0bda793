@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c99f11c5_236d6b3d",
+        "filename": "src/app/commoncomponents/contextmenu/GeneralMenuItem.qml",
+        "patchSetId": 2
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-14T00:44:51Z",
+      "side": 1,
+      "message": "[warning] Line 33: 🟡 `iconSource` changed from a `string` property to an alias of `icon.source` (a `url`-typed grouped property). That subtly changes the legacy API contract and can break existing callers that read/compare `iconSource` as a plain string (for example `iconSource \u003d\u003d\u003d \"\"` checks). Keep the public property type stable (e.g., keep a `string` property and bind/assign it to `icon.source`) to preserve backward compatibility as stated in the commit message.",
+      "revId": "2b8b91561f1309baf430a85b11623f03a0bda793",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
