@@ -393,7 +393,7 @@ Item {
             parentMenu: multimediaMenu
             text: JamiStrings.documents
             itemName: text
-            iconSource: JamiResources.round_folder_24dp_svg
+            iconSource: hovered ? JamiResources.folder_open_24dp_svg : JamiResources.round_folder_24dp_svg
 
             onClicked: viewCoordinator.presentDialog(appWindow,
                                                      "mainview/components/AllDocumentDialog.qml")
@@ -404,7 +404,7 @@ Item {
             parentMenu: multimediaMenu
             text: JamiStrings.mediaLibrary
             itemName: text
-            iconSource: JamiResources.photo_library_24dp_svg
+            iconSource: hovered ? JamiResources.photo_library_24dp_svg : JamiResources.photo_library_2_24dp_svg
 
             onClicked: viewCoordinator.presentDialog(appWindow,
                                                      "mainview/components/MediaLibraryDialog.qml",
@@ -417,6 +417,8 @@ Item {
             text: JamiStrings.sharedServicesSectionTitle
             itemName: text
             iconSource: JamiResources.planet_24dp_svg
+            hoverEnabled: true
+            iconRotation: hovered ? -90 : 0
 
             onClicked: viewCoordinator.presentDialog(appWindow,
                                                      "mainview/components/AllSharedServicesDialog.qml",

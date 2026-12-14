@@ -216,6 +216,18 @@ TestWrapper {
                     LRCInstance.selectConversation(originalConversation, CurrentAccount.id);
             }
 
+            function test_rotatesPlanetOnHover() {
+                findChild(uut, "multimediaButton").click();
+                const menuItem = findChild(uut, "sharedServicesMenuItem");
+                const planet = findChild(menuItem, "menuItemIcon");
+                mouseMove(menuItem);
+                tryCompare(planet, "rotation", -90);
+                mouseMove(findChild(uut, "mediaLibraryMenuItem"));
+                tryCompare(planet, "rotation", 0);
+                menuItem.parentMenu.close();
+                tryCompare(menuItem.parentMenu, "opened", false);
+            }
+
             function test_listsAndSearchesServicesByOwner() {
                 originalConversation = CurrentConversation.id;
                 const accountId = CurrentAccount.id;
