@@ -399,8 +399,6 @@ Item {
                                                      "mainview/components/AllDocumentDialog.qml")
         }
 
-        GeneralMenuSeparator {}
-
         GeneralMenuItem {
             objectName: "mediaLibraryMenuItem"
             parentMenu: multimediaMenu
@@ -411,6 +409,18 @@ Item {
             onClicked: viewCoordinator.presentDialog(appWindow,
                                                      "mainview/components/MediaLibraryDialog.qml",
                                                      { viewCoordinator: root.viewCoordinator }, true)
+        }
+
+        GeneralMenuItem {
+            objectName: "sharedServicesMenuItem"
+            parentMenu: multimediaMenu
+            text: JamiStrings.sharedServicesSectionTitle
+            itemName: text
+            iconSource: JamiResources.planet_24dp_svg
+
+            onClicked: viewCoordinator.presentDialog(appWindow,
+                                                     "mainview/components/AllSharedServicesDialog.qml",
+                                                     {}, true)
         }
     }
 }

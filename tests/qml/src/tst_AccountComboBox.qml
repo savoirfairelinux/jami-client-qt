@@ -197,6 +197,130 @@ TestWrapper {
         }
 
         TestCase {
+            name: "AllSharedServices"
+            when: windowShown
+
+            property var localIds: []
+            property string originalConversation
+            property string tunnelId
+
+            function cleanup() {
+                wrapper.viewManager.getView("AllSharedServicesDialog")?.close();
+                if (tunnelId)
+                    SharedServicesAdapter.closeServiceTunnel(CurrentAccount.id, tunnelId);
+                tunnelId = "";
+                for (const id of localIds)
+                    SharedServicesAdapter.removeSharedService(CurrentAccount.id, id);
+                localIds = [];
+                if (originalConversation)
+                    LRCInstance.selectConversation(originalConversation, CurrentAccount.id);
+            }
+
+            function test_listsAndSearchesServicesByOwner() {
+                originalConversation = CurrentConversation.id;
+                const accountId = CurrentAccount.id;
+                const peerUri = UtilsAdapter.getPeerUri(accountId, originalConversation);
+                verify(peerUri.length > 0 && peerUri !== CurrentAccount.uri);
+                LRCInstance.deselectConversation();
+
+                for (const enabled of [true, false]) {
+                    const id = SharedServicesAdapter.addSharedService(accountId, {
+                        type: "custom",
+                        name: enabled ? "Local dashboard" : "Disabled dashboard",
+                        localHost: "127.0.0.1",
+                        localPort: "8080",
+                        scheme: "http",
+                        policy: "contacts",
+                        enabled: String(enabled)
+                    });
+                    verify(id.length > 0);
+                    localIds.push(id);
+                }
+
+                findChild(uut, "multimediaButton").click();
+                findChild(uut, "sharedServicesMenuItem").click();
+                tryVerify(() => wrapper.viewManager.getView("AllSharedServicesDialog") !== null);
+                const dialog = wrapper.viewManager.getView("AllSharedServicesDialog");
+                tryCompare(dialog, "loading", false);
+                const grid = findChild(dialog.contentItem, "sharedServicesGrid");
+                verify(grid.model.some(service => service.name === "Local dashboard" && service.isLocal));
+                verify(!grid.model.some(service => service.name === "Disabled dashboard"));
+
+                const localIndex = grid.model.findIndex(service => service.name === "Local dashboard");
+                tryVerify(() => grid.itemAtIndex(localIndex) !== null);
+                const localTile = grid.itemAtIndex(localIndex);
+
+                mouseClick(localTile);
+                const browserConfirm = findChild(dialog, "openWebService");
+                tryCompare(browserConfirm, "opened", true);
+                compare(browserConfirm.url, "http://127.0.0.1:8080");
+                compare(SharedServicesAdapter.getActiveTunnels(accountId).length, 0);
+                mouseClick(browserConfirm.button2);
+                tryCompare(browserConfirm, "visible", false);
+
+                const peerService = {id: "dashboard", name: "Remote dashboard", description: "Shared reports",
+                                     device: "a".repeat(64)};
+                const serviceTunnels = () => SharedServicesAdapter.getActiveTunnels(accountId).filter(tunnel =>
+                    tunnel.peerUri === peerUri && tunnel.serviceId === peerService.id);
+                const ok = SharedServicesAdapter.PeerServicesStatus.OK;
+                SharedServicesAdapter.peerServicesReceived(0, accountId, peerUri, ok, [peerService]);
+                SharedServicesAdapter.peerServicesReceived(0, accountId, CurrentAccount.uri, ok,
+                                                           [Object.assign({}, peerService, {available: false})]);
+                const remote = grid.model.filter(service => service.name === "Remote dashboard");
+                compare(remote.length, 2);
+
+                const search = findChild(dialog.contentItem, "sharedServicesSearch");
+                search.text = "shared REPORTS ";
+                compare(grid.count, 2);
+
+                const showUnavailable = findChild(dialog.contentItem, "showUnavailableServices");
+                verify(showUnavailable.checked);
+                mouseClick(showUnavailable);
+                tryCompare(grid, "count", 1);
+                compare(grid.model[0].ownerUri, peerUri);
+                mouseClick(showUnavailable);
+                tryCompare(grid, "count", 2);
+                verify(grid.model.some(service => !service.available));
+
+                SharedServicesAdapter.peerServicesReceived(0, accountId, CurrentAccount.uri, ok, []);
+                compare(grid.count, 1);
+                compare(grid.model[0].ownerUri, peerUri);
+                tryVerify(() => grid.itemAtIndex(0) !== null);
+                const service = grid.itemAtIndex(0);
+                verify(CurrentConversation.id !== originalConversation);
+                mouseClick(service, service.width / 2, service.height / 2, Qt.RightButton);
+                compare(serviceTunnels().length, 0);
+
+                mouseClick(service);
+                tryVerify(() => serviceTunnels().length === 1);
+                const tunnel = serviceTunnels()[0];
+                tunnelId = tunnel.id;
+                compare(tunnel.deviceId, peerService.device);
+                verify(dialog.visible);
+                verify(CurrentConversation.id !== originalConversation);
+
+                grid.currentIndex = 0;
+                grid.forceActiveFocus();
+                keyClick(Qt.Key_Return);
+                compare(serviceTunnels().map(tunnel => tunnel.id), [tunnelId]);
+                verify(dialog.visible);
+                verify(CurrentConversation.id !== originalConversation);
+
+                const disconnect = findChild(service, "disconnectSharedService");
+                tryCompare(disconnect, "visible", true);
+                mouseClick(disconnect);
+                tryVerify(() => serviceTunnels().length === 0);
+
+                SharedServicesAdapter.peerServicesReceived(0, accountId, peerUri, ok,
+                                                           [Object.assign({}, peerService, {device: "invalid"})]);
+                tryVerify(() => grid.itemAtIndex(0)?.modelData.device === "invalid");
+                const failedService = grid.itemAtIndex(0);
+                mouseClick(failedService);
+                tryCompare(failedService, "details", JamiStrings.sharedServicesConnectFailed);
+            }
+        }
+
+        TestCase {
             name: "MediaLibrary"
             when: windowShown
 

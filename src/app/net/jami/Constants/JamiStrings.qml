@@ -297,6 +297,11 @@ Item {
 
     // SharedServicesSection / contact details
     property string sharedServicesSectionTitle: qsTr("Shared services")
+    property string sharedServicesSearch: qsTr("Search shared services")
+    property string sharedServicesShowUnavailable: qsTr("Show unavailable services")
+    property string sharedServicesLoading: qsTr("Loading shared services…")
+    property string sharedServicesNoResults: qsTr("No shared services found.")
+    property string sharedServicesNoMatches: qsTr("No matching shared services.")
     property string sharedServicesEmpty: qsTr("This contact does not expose any service to you.")
     property string sharedServicesNoDevices: qsTr("No devices found for this contact. They may be offline.")
     property string sharedServicesUnreachable: qsTr("Could not reach any of this contact's devices.")
