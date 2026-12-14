@@ -30,6 +30,7 @@ MenuItem {
     property string itemName: ""
     property bool bold: false
     property string iconSource: ""
+    property real iconRotation: 0
     property bool canTrigger: true
     property bool dangerous: false
     property bool addMenuSeparatorBefore: false
@@ -64,6 +65,8 @@ MenuItem {
         opacity: root.enabled ? 1 : 0.55
 
         IconImage {
+            objectName: "menuItemIcon"
+
             visible: root.iconSource.length > 0 || (root.parentMenu !== null && root.parentMenu.alignItemIcons)
             Layout.preferredWidth: JamiTheme.generalMenuItemIconSize
             Layout.preferredHeight: JamiTheme.generalMenuItemIconSize
@@ -72,6 +75,13 @@ MenuItem {
             sourceSize.height: JamiTheme.generalMenuItemIconSize
             mirror: root.mirrored && JamiResources.mirroredIcons.includes(root.iconSource)
             color: root.labelColor
+            rotation: root.iconRotation
+
+            Behavior on rotation {
+                NumberAnimation {
+                    duration: JamiTheme.shortFadeDuration
+                }
+            }
         }
 
         Text {
