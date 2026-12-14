@@ -207,6 +207,12 @@ Dialog {
     Overlay.modal: Rectangle {
         color: JamiTheme.transparentColor
 
+        // Qt's overlay event filter skips right-clicks. Catch any the popup leaves unhandled.
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.RightButton
+        }
+
         // Color animation for overlay when pop up is shown.
         ColorAnimation on color {
             to: JamiTheme.popupOverlayColor
