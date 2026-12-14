@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "eb9535fd_d55ba08d",
+        "filename": "tests/qml/src/tst_CircleWorkspace.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 232,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-14T00:55:22Z",
+      "side": 1,
+      "message": "[warning] Line 232: 🟡 This assertion is brittle on fractional metrics and high-DPI setups: `compare(row.contentItem.y + row.contentItem.height / 2, row.height / 2)` can fail due to subpixel layout differences across platforms. Use `fuzzyCompare(..., ..., 1)` (or compare rounded values) like the icon/name center checks below to keep the test stable while validating the same alignment intent.",
+      "revId": "4f98a9e8fd15c9f6fe624b433bffc0e3a719d89b",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d4f278f7_629ef50f",
+        "filename": "tests/qml/src/tst_CircleWorkspace.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 237,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-14T00:55:22Z",
+      "side": 1,
+      "message": "[warning] Line 237: 🟡 The test accesses `row.contentItem.children[0]` to get the channel icon, which couples the test to child ordering and can break on harmless layout refactors. Give the icon label an `objectName` (e.g. `circleChannelIcon`) and fetch it via `findChild` for a behavior-focused assertion.",
+      "revId": "4f98a9e8fd15c9f6fe624b433bffc0e3a719d89b",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
