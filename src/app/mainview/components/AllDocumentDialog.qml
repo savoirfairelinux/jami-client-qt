@@ -136,6 +136,8 @@ BaseModalDialog {
         id: removeDialog
         objectName: "documentRemoveDialog"
 
+        readonly property string documentName: document ? document.name || JamiStrings.untitledDocument : ""
+
         property var document: null
         property bool forEveryone: false
 
@@ -146,20 +148,22 @@ BaseModalDialog {
             open();
         }
 
-        readonly property string documentName: document ? document.name || JamiStrings.untitledDocument : ""
         titleText: forEveryone ? JamiStrings.removeDocument : JamiStrings.removeDocumentFromDevice
         textLabel: (forEveryone ? JamiStrings.confirmRemoveDocument : JamiStrings.confirmRemoveDocumentFromDevice).arg(documentName)
         confirmLabel: JamiStrings.optionRemove
+
         onAccepted: {
             const doc = document;
             const key = doc.conversationId + "/" + doc.documentId;
             const same = other => other.conversationId === doc.conversationId && other.documentId === doc.documentId;
+
             if (forEveryone) {
                 if (CollaborativeAdapter.removeDocument(CurrentAccount.id, doc.conversationId, doc.documentId))
                     root.documents = root.documents.filter(other => !same(other));
             } else if (CollaborativeAdapter.removeDocumentLocally(CurrentAccount.id, doc.conversationId, doc.documentId)) {
                 root.documents = root.documents.map(other => same(other) ? Object.assign({}, other, { "storedLocally": false }) : other);
             }
+
             delete root.previews[key];
             root.previewsRevision++;
         }
@@ -174,6 +178,7 @@ BaseModalDialog {
 
             Layout.fillWidth: true
             Layout.preferredHeight: JamiTheme.searchBarPreferredHeight
+
             placeHolderText: JamiStrings.searchDocuments
             textField.Accessible.name: placeHolderText
             textField.Accessible.description: ""
@@ -209,6 +214,7 @@ BaseModalDialog {
             activeFocusOnTab: true
             keyNavigationWraps: false
             keyNavigationEnabled: true
+
             Accessible.name: JamiStrings.documents
 
             Keys.onReturnPressed: if (currentItem) root.openDocument(model[currentIndex])
@@ -253,12 +259,14 @@ BaseModalDialog {
 
                     BusyIndicator {
                         Layout.alignment: Qt.AlignHCenter
+
                         visible: root.loading
                         running: visible
                     }
 
                     Label {
                         Layout.fillWidth: true
+
                         horizontalAlignment: Text.AlignHCenter
                         text: root.loading ? JamiStrings.loadingDocuments
                             : root.documents.length ? JamiStrings.noMatchingDocuments : JamiStrings.noEditableDocuments
@@ -298,30 +306,19 @@ BaseModalDialog {
 
                 width: Math.max(0, documentsGrid.cellWidth - 8)
                 height: Math.max(0, documentsGrid.cellHeight - 8)
+
                 padding: 0
+
                 focusPolicy: Qt.NoFocus
                 hoverEnabled: true
                 highlighted: GridView.isCurrentItem
                 text: modelData.name || JamiStrings.untitledDocument
-                Accessible.description: {
-                    const details = authorName ? authorName + ", " + conversationTitle : conversationTitle;
-                    return hasUpdate ? details + ". " + JamiStrings.unreadDocumentUpdate : details;
-                }
+
 
                 function openMenu(x, y) {
                     documentMenu.document = modelData;
                     const point = mapToItem(documentsGrid, x, y);
                     documentMenu.popup(documentsGrid, point.x, point.y);
-                }
-
-                onClicked: {
-                    documentsGrid.currentIndex = index;
-                    root.openDocument(modelData);
-                }
-
-                TapHandler {
-                    acceptedButtons: Qt.RightButton
-                    onTapped: point => tile.openMenu(point.position.x, point.position.y)
                 }
 
                 contentItem: Item {
@@ -338,7 +335,9 @@ BaseModalDialog {
                         anchors.top: parent.top
                         anchors.bottom: banner.top
                         anchors.margins: 12
+
                         visible: tile.preview.length > 0
+
                         clip: true
 
                         Text {
@@ -468,7 +467,9 @@ BaseModalDialog {
                             anchors.top: parent.top
                             anchors.left: parent.left
                             anchors.right: parent.right
+
                             height: 1
+
                             color: JamiTheme.grey_
                         }
                     }
@@ -486,6 +487,22 @@ BaseModalDialog {
                             duration: JamiTheme.shortFadeDuration
                         }
                     }
+                }
+
+                onClicked: {
+                    documentsGrid.currentIndex = index;
+                    root.openDocument(modelData);
+                }
+
+                Accessible.description: {
+                    const details = authorName ? authorName + ", " + conversationTitle : conversationTitle;
+                    return hasUpdate ? details + ". " + JamiStrings.unreadDocumentUpdate : details;
+                }
+
+
+                TapHandler {
+                    acceptedButtons: Qt.RightButton
+                    onTapped: point => tile.openMenu(point.position.x, point.position.y)
                 }
             }
         }
