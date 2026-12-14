@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "db5360c4_6cfe9d53",
+        "filename": "src/core/conversationmodel_contacts.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 584,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-14T00:46:36Z",
+      "side": 1,
+      "message": "[warning] Line 584: 🟡 `channel.infos \u003d {{\"title\", title}, {\"description\", description}};` replaces the whole metadata map and can silently drop daemon-populated keys already present on this channel. Update only the targeted keys (e.g., assign `infos[\"title\"]` / `infos[\"description\"]`) so unrelated metadata is preserved across refreshes.",
+      "revId": "1ed0b239097c11357e14bda331606e69028f0cd9",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cd7c3867_95b6b1e5",
+        "filename": "src/core/conversationmodel_messaging.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 79,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-14T00:46:36Z",
+      "side": 1,
+      "message": "[warning] Line 79: 🟡 `unreadMessages` is incremented before the channel check, while channel notifications are explicitly suppressed and channels are hidden from the main list. This can produce hidden/phantom unread totals in aggregate counters. Consider gating unread increments for `isChannel` (or handling channel unread state in a dedicated circle surface) to keep badge/account counters consistent.",
+      "revId": "1ed0b239097c11357e14bda331606e69028f0cd9",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
