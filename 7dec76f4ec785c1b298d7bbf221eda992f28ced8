@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "05931114_729319a0",
+        "filename": "src/app/circlemodel.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 96,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-14T00:51:33Z",
+      "side": 1,
+      "message": "[error] Line 96: 🔴 **Late join readiness can leave the channel conversation empty.** `joined` is gated by `loading_`, so if `joinTimeout_` fires first and `circleChannelReady` arrives later, this branch skips `loadConversationMessages(...)` even though the channel is now joined. The selected channel may stay without history until another trigger occurs. Fix by keying the reload on channel identity/state (selected channel + now joined) rather than `loading_` alone, and always trigger a message load when readiness arrives for the active channel.",
+      "revId": "7dec76f4ec785c1b298d7bbf221eda992f28ced8",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fc13f1d6_de48491a",
+        "filename": "src/app/circlemodel.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 190,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-14T00:51:33Z",
+      "side": 1,
+      "message": "[warning] Line 190: 🟡 **Missing direct include for `std::any_of`.** `updateChannel()` uses `std::any_of` but this file does not include `\u003calgorithm\u003e`, relying on transitive headers. Add `#include \u003calgorithm\u003e` to keep builds deterministic across toolchains.",
+      "revId": "7dec76f4ec785c1b298d7bbf221eda992f28ced8",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
