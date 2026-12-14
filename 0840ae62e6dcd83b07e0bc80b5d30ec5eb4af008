@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "25a777bd_f76c7d7a",
+        "filename": "tests/unittests/currentconversation_unittest.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 64,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-14T00:12:34Z",
+      "side": 1,
+      "message": "[warning] Line 64: 🟡 `QTest::qWaitFor` repeatedly invokes the lambda, but the lambda calls `ConfigurationManager::instance().startConversation(accountId)` each time. If the first call returns empty, this can create multiple conversations and make the test flaky/non-deterministic. Start the conversation once before `qWaitFor`, then wait only for `convId` presence in the model (or wait on the relevant signal).",
+      "revId": "0840ae62e6dcd83b07e0bc80b5d30ec5eb4af008",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
