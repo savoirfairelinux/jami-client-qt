@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "02198224_4b5e7bb2",
+        "filename": "src/app/circlemodel.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 359,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-14T00:47:44Z",
+      "side": 1,
+      "message": "[warning] Line 359: 🟡 When default-channel creation fails and `removeCircle()` also fails, the code reports that the circle was kept but still returns an empty string. This loses the newly created circle ID and prevents callers from deterministically selecting or recovering that circle. Return `circle` in this branch (or select it before returning) so UI state stays consistent with the persisted backend state.",
+      "revId": "f0627310d21c3894464e95e84d47d15f2819767d",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8d00194e_5b573bfc",
+        "filename": "src/app/circlemodel.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 481,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-14T00:47:44Z",
+      "side": 1,
+      "message": "[warning] Line 481: 🟡 `appendMessage()` performs a linear duplicate scan for every insert. In `circleChannelLoaded`, older history and existing history are re-appended, which can degrade to O(n²) behavior as message volume grows. Keep a side `QSet\u003cQString\u003e` of message IDs (updated on clear/append) to make duplicate checks O(1) and keep history loads responsive.",
+      "revId": "f0627310d21c3894464e95e84d47d15f2819767d",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
