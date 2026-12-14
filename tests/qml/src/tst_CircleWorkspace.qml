@@ -44,12 +44,19 @@ TestWrapper {
     TestCase {
         name: "CircleWorkspace"
         when: windowShown
+        property bool originalThreadedView
+
+        function initTestCase() {
+            originalThreadedView = MessagesAdapter.threadedView;
+            MessagesAdapter.threadedView = false;
+        }
 
         function init() {
             wrapper.viewCoordinator.isTestContext = true;
         }
 
         function cleanupTestCase() {
+            MessagesAdapter.threadedView = originalThreadedView;
             wrapper.viewCoordinator.deinit();
             wait(0);
         }

@@ -223,7 +223,7 @@ Item {
             compare(button.implicitWidth, JamiTheme.iconButtonMedium * 1.5);
             compare(button.implicitHeight, JamiTheme.iconButtonMedium * 1.5);
             compare(button.contentItem.source, JamiResources.add_24dp_svg);
-            compare(button.contentItem.color, JamiTheme.buttonTintedGreyHovered);
+            compare(button.contentItem.color, JamiTheme.iconButtonNeutralColor);
             compare(button.background.opacity, 0);
             const inheritedToolTip = findChild(button, "buttonToolTip");
             verify(inheritedToolTip !== null);

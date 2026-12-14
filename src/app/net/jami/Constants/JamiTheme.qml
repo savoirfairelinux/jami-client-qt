@@ -812,6 +812,7 @@ Item {
 
     // Base Context Menu
     property real baseContextMenuRadius: generalMenuItemRadius + menuBorderPreferredHeight
+    property int menuItemsPreferredWidth: 220
 
     // General Menu Item List
     property real generalMenuItemListIconWidth: JamiTheme.iconButtonLarge

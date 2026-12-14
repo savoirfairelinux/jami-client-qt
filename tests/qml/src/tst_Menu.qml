@@ -101,7 +101,7 @@ Item {
             compare(item.background.x, inset);
             compare(item.background.width, item.width - 2 * inset);
             if (data.legacy)
-                tryCompare(item.background, "color", item.emphasized ? JamiTheme.iconButtonHoverBackgroundColor : "transparent");
+                tryCompare(item.background, "color", item.emphasized ? JamiTheme.iconButtonHoverBackgroundColor : JamiTheme.transparentColor);
             else
                 tryCompare(item.background, "color", item.hovered || item.activeFocus || item.highlighted
                            ? JamiTheme.hoveredButtonColor : JamiTheme.globalIslandColor);
@@ -241,6 +241,9 @@ Item {
         function test_legacyApi() {
             const menu = createTemporaryObject(legacyMenuComponent, root);
             verify(menu !== null);
+            menu.popup(40, 40);
+            tryCompare(menu, "opened", true);
+            verify(waitForRendering(menu.contentItem));
             const item = menu.itemAt(0);
             const originalWidth = menu.implicitWidth;
             item.itemName = "A much longer conversation menu label";
@@ -255,6 +258,8 @@ Item {
             const separator = menu.itemAt(1);
             compare(separator.contentItem.implicitHeight, 1);
             compare(separator.contentItem.color, JamiTheme.menuSeparatorColor);
+            menu.close();
+            tryCompare(menu, "opened", false);
         }
     }
 }
