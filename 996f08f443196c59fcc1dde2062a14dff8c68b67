@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "971109ca_24e7aa9f",
+        "filename": "src/app/mainview/components/CircleRail.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 116,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-14T00:54:27Z",
+      "side": 1,
+      "message": "[error] Line 116: 🔴 The new `OpacityMask` path is applied whenever the avatar is ready, but `Qt5Compat.GraphicalEffects` masking is shader-dependent; on software rendering backends this can fail or render incorrectly, causing a functional avatar regression. Gate `layer.effect`/`layer.enabled` with a renderer capability check (e.g., `GraphicsInfo.api !\u003d\u003d GraphicsInfo.Software`) and keep an unmasked fallback path so avatars remain visible.",
+      "revId": "996f08f443196c59fcc1dde2062a14dff8c68b67",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "aeeadd1c_8f1dadb0",
+        "filename": "tests/qml/src/tst_CircleRail.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 152,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-14T00:54:27Z",
+      "side": 1,
+      "message": "[warning] Line 152: 🟡 This assertion relies on exact `\"#00ff00\"` pixel equality from `grabImage()` after scaling/compositing. That is brittle across DPRs/backends and can cause flaky CI results due to sampling/antialiasing differences. Use tolerance-based channel checks (or compare a larger region statistically) instead of strict exact-color equality for rendered pixels.",
+      "revId": "996f08f443196c59fcc1dde2062a14dff8c68b67",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
