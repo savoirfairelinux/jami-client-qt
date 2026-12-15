@@ -90,6 +90,7 @@ Dialog {
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
+            textFormat: Text.PlainText
             color: JamiTheme.textColor
             font.weight: Font.Light
             font.pointSize: JamiTheme.menuFontSize

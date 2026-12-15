@@ -45,7 +45,9 @@ BaseModalDialog {
     property var contactTags: []
     property string listError: ""
 
-    titleText: JamiStrings.contactDetails
+    property bool isDisplayName: aliasText !== "" && aliasText !== root.peerUri && aliasText !== root.registeredName
+
+    titleText: isDisplayName ? aliasText : JamiStrings.contactDetails
     title: titleText
     maximumPopupWidth: 420
     width: Math.min(maximumPopupWidth, parent ? parent.width : maximumPopupWidth)
@@ -157,17 +159,21 @@ BaseModalDialog {
             Layout.alignment: Qt.AlignHCenter
             spacing: 16
 
-            Avatar {
-                Layout.preferredWidth: images.imageSize
-                Layout.preferredHeight: images.imageSize
-                imageId: root.convId || root.peerUri
-                mode: root.convId ? Avatar.Mode.Conversation : Avatar.Mode.Contact
-                showPresenceIndicator: false
-            }
+                Avatar {
+                    objectName: "contactAvatar"
+
+                    Layout.preferredWidth: images.imageSize
+                    Layout.preferredHeight: images.imageSize
+
+                    imageId: root.convId || root.peerUri
+                    mode: root.convId ? Avatar.Mode.Conversation : Avatar.Mode.Contact
+                    showPresenceIndicator: false
+                }
 
             Rectangle {
                 Layout.preferredWidth: images.imageSize
                 Layout.preferredHeight: images.imageSize
+                Layout.alignment: Qt.AlignTop
                 visible: root.peerUri !== ""
                 color: JamiTheme.whiteColor
                 radius: 5
@@ -183,18 +189,6 @@ BaseModalDialog {
                     sourceSize.height: Math.max(1, height)
                 }
             }
-        }
-
-        Label {
-            Layout.fillWidth: true
-            visible: text !== "" && text !== root.peerUri && text !== root.registeredName
-            text: root.aliasText
-            textFormat: Text.PlainText
-            elide: Text.ElideRight
-            horizontalAlignment: Text.AlignHCenter
-            color: JamiTheme.textColor
-            font.pointSize: JamiTheme.settingsFontSize
-            font.bold: true
         }
 
         IdentityRow {
