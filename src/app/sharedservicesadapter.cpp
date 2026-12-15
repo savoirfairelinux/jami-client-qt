@@ -22,6 +22,7 @@
 
 #include "dbus/networkservicemanager.h"
 
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -63,6 +64,7 @@ constexpr const char* PREFERRED_PORT_KEY = "preferredPort";
 constexpr const char* SCHEME_KEY = "scheme";
 constexpr const char* ENABLED_KEY = "enabled";
 constexpr const char* ID_KEY = "id";
+constexpr const char* NAME_KEY = "name";
 constexpr const char* LOCALHOST = "localhost";
 
 QVariantMap
@@ -130,61 +132,169 @@ canonicalDirectoryPath(const QString& directory)
     return QDir::cleanPath(canonicalPath);
 }
 
-QByteArray
-generateDirectoryListing(const QString& rootPath, const QString& dirPath, const QString& urlPath)
+QString
+generateDirectoryBreadcrumb(const QString& urlPath, const QString& serviceName)
 {
+    const auto segments = urlPath.split('/', Qt::SkipEmptyParts);
+    if (segments.isEmpty())
+        return {};
+
+    const auto rootLabel = serviceName.isEmpty() ? QStringLiteral("Shared folder") : serviceName;
+    auto breadcrumb = QStringLiteral("<a href=\"/\">%1</a>").arg(rootLabel.toHtmlEscaped());
+    auto href = QStringLiteral("/");
+    for (qsizetype i = 0; i < segments.size(); ++i) {
+        const auto& segment = segments.at(i);
+        const auto label = segment.toHtmlEscaped();
+        breadcrumb += QStringLiteral(" <span class=\"breadcrumb-separator\" aria-hidden=\"true\">/</span> ");
+        if (i == segments.size() - 1) {
+            breadcrumb += QStringLiteral("<span aria-current=\"page\">%1</span>").arg(label);
+        } else {
+            href += QString::fromLatin1(QUrl::toPercentEncoding(segment)) + '/';
+            breadcrumb += QStringLiteral("<a href=\"%1\">%2</a>").arg(href, label);
+        }
+    }
+    return breadcrumb;
+}
+
+QString
+directoryEntryIcon(const QMimeType& type)
+{
+    const auto name = type.name();
+    if (name == QStringLiteral("application/pdf"))
+        return QStringLiteral("pdf");
+    if (name.startsWith(QStringLiteral("image/")))
+        return QStringLiteral("image");
+    if (name.startsWith(QStringLiteral("audio/")))
+        return QStringLiteral("audio");
+    if (name.startsWith(QStringLiteral("video/")))
+        return QStringLiteral("video");
+    if (type.genericIconName() == QStringLiteral("package-x-generic"))
+        return QStringLiteral("archive");
+    return QStringLiteral("document");
+}
+
+const QString&
+directoryIconStyles()
+{
+    static const auto styles = [] {
+        const std::pair<const char*, const char*> icons[] = {
+            {"folder", "round_folder_24dp.svg"},
+            {"document", "description_24dp.svg"},
+            {"pdf", "pdf_24dp.svg"},
+            {"image", "photo_library_24dp.svg"},
+            {"audio", "audio_file_24dp.svg"},
+            {"video", "video_file_24dp.svg"},
+            {"archive", "folder_zip_24dp.svg"},
+        };
+        QString css;
+        for (const auto& [kind, fileName] : icons) {
+            QFile file(QStringLiteral(":/icons/") + QString::fromLatin1(fileName));
+            if (file.open(QIODevice::ReadOnly)) {
+                css += QStringLiteral("        .icon-%1 { --entry-icon: url(data:image/svg+xml;base64,%2); }\n")
+                           .arg(QString::fromLatin1(kind), QString::fromLatin1(file.readAll().toBase64()));
+            }
+        }
+        return css;
+    }();
+    return styles;
+}
+
+QByteArray
+generateDirectoryListing(const QString& dirPath, const QString& urlPath, const QString& serviceName)
+{
+    static const auto pageTemplate = [] {
+        QFile file(QStringLiteral(":/misc/shared-service-index.html"));
+        if (!file.open(QIODevice::ReadOnly)) {
+            qWarning() << "Failed to open the shared service index template:" << file.errorString();
+            return QString {};
+        }
+        return QString::fromUtf8(file.readAll());
+    }();
+    if (pageTemplate.isEmpty())
+        return {};
+
     QDir dir(dirPath);
     const auto entries = dir.entryInfoList(QDir::Dirs | QDir::Files | QDir::NoDotAndDotDot,
                                            QDir::DirsFirst | QDir::Name | QDir::IgnoreCase);
 
-    const auto displayPath = urlPath.isEmpty() ? QStringLiteral("/") : QStringLiteral("/") + urlPath;
-    QByteArray html;
-    html.append("<!DOCTYPE html><html><head><meta charset=\"utf-8\">"
-                "<title>Index of ");
-    html.append(displayPath.toUtf8().toPercentEncoding("/"));
-    html.append("</title><style>"
-                "body{font-family:sans-serif;margin:2em}"
-                "a{text-decoration:none;color:#0366d6}"
-                "a:hover{text-decoration:underline}"
-                "table{border-collapse:collapse;width:100%}"
-                "th,td{text-align:left;padding:4px 12px}"
-                "tr:hover{background:#f6f8fa}"
-                "</style></head><body><h1>Index of ");
-    html.append(displayPath.toHtmlEscaped().toUtf8());
-    html.append("</h1><table><tr><th>Name</th><th>Size</th></tr>");
+    const auto displayPath = QStringLiteral("/") + urlPath;
+    const auto encodedPath = QString::fromLatin1(QUrl::toPercentEncoding(displayPath, "/"));
+    QString rows;
+    const auto makeRow = [](const QString& href,
+                            const QString& icon,
+                            const QString& label,
+                            const QString& modified,
+                            const QString& size,
+                            const QString& description,
+                            const QString& modifiedKey = {},
+                            const QString& sizeKey = {}) {
+        return QStringLiteral("            <tr><td><a href=\"%1\"><span class=\"entry-icon icon-%2\" "
+                              "aria-hidden=\"true\"></span>%3</a></td><td data-sort-value=\"%7\">%4</td>"
+                              "<td data-sort-value=\"%8\">%5</td><td>%6</td></tr>\n")
+            .arg(href,
+                 icon,
+                 label.toHtmlEscaped(),
+                 modified.toHtmlEscaped(),
+                 size.toHtmlEscaped(),
+                 description.toHtmlEscaped(),
+                 modifiedKey,
+                 sizeKey);
+    };
 
+    QString parentRow;
     if (!urlPath.isEmpty()) {
-        auto parentPath = urlPath;
+        auto parentPath = encodedPath;
         if (parentPath.endsWith('/'))
             parentPath.chop(1);
-        const auto lastSlash = parentPath.lastIndexOf('/');
-        const auto parent = lastSlash >= 0 ? parentPath.left(lastSlash + 1) : QString();
-        html.append("<tr><td><a href=\"/");
-        html.append(parent.toUtf8());
-        html.append("\">..</a></td><td></td></tr>");
+        parentRow = makeRow(parentPath.left(parentPath.lastIndexOf('/') + 1),
+                            QStringLiteral("folder"),
+                            QStringLiteral(".."),
+                            {},
+                            {},
+                            {});
     }
 
-    const auto urlPrefix = urlPath.isEmpty() ? QStringLiteral("/")
-                                             : QStringLiteral("/") + urlPath
-                                                   + (urlPath.endsWith('/') ? QString() : QStringLiteral("/"));
+    const auto urlPrefix = encodedPath.endsWith('/') ? encodedPath : encodedPath + '/';
+    const QLocale locale;
+    const QMimeDatabase mimeDatabase;
     for (const auto& entry : entries) {
         const auto name = entry.fileName();
         const auto isDir = entry.isDir();
-        const auto href = urlPrefix + QUrl::toPercentEncoding(name) + (isDir ? "/" : "");
-        html.append("<tr><td><a href=\"");
-        html.append(href.toUtf8());
-        html.append("\">");
-        html.append(name.toHtmlEscaped().toUtf8());
-        if (isDir)
-            html.append("/");
-        html.append("</a></td><td>");
-        if (!isDir)
-            html.append(QLocale().formattedDataSize(entry.size()).toUtf8());
-        html.append("</td></tr>");
+        const auto href = urlPrefix + QString::fromLatin1(QUrl::toPercentEncoding(name));
+        const auto timestamp = entry.lastModified();
+        const auto modified = locale.toString(timestamp, QLocale::ShortFormat);
+        const auto modifiedKey = timestamp.isValid() ? QString::number(timestamp.toMSecsSinceEpoch()) : QString {};
+        if (isDir) {
+            rows += makeRow(href + '/',
+                            QStringLiteral("folder"),
+                            name + '/',
+                            modified,
+                            {},
+                            QStringLiteral("Folder"),
+                            modifiedKey);
+        } else {
+            const auto type = mimeDatabase.mimeTypeForFile(name, QMimeDatabase::MatchExtension);
+            const auto description = type.isDefault() ? QString {} : type.comment();
+            const auto size = entry.size();
+            rows += makeRow(href,
+                            directoryEntryIcon(type),
+                            name,
+                            modified,
+                            locale.formattedDataSize(size),
+                            description.isEmpty() ? QStringLiteral("File") : description,
+                            modifiedKey,
+                            QString::number(size));
+        }
     }
 
-    html.append("</table></body></html>");
-    return html;
+    const auto title = serviceName.isEmpty() ? QStringLiteral("Index of ") + displayPath : serviceName;
+    return pageTemplate
+        .arg(title.toHtmlEscaped(),
+             generateDirectoryBreadcrumb(urlPath, serviceName),
+             rows,
+             directoryIconStyles(),
+             parentRow)
+        .toUtf8();
 }
 
 constexpr int MAX_RANGES = 16;
@@ -519,7 +629,10 @@ serveFile(const QString& canonicalFilePath,
 }
 
 void
-serveDirectoryRequest(const QString& rootPath, const QHttpServerRequest& request, QHttpServerResponder& responder)
+serveDirectoryRequest(const QString& rootPath,
+                      const QString& serviceName,
+                      const QHttpServerRequest& request,
+                      QHttpServerResponder& responder)
 {
     using StatusCode = QHttpServerResponse::StatusCode;
 
@@ -569,7 +682,11 @@ serveDirectoryRequest(const QString& rootPath, const QHttpServerRequest& request
         }
 
         // Generate directory listing.
-        auto listing = isHead ? QByteArray {} : generateDirectoryListing(normalizedRootPath, canonicalDir, requestPath);
+        auto listing = isHead ? QByteArray {} : generateDirectoryListing(canonicalDir, requestPath, serviceName);
+        if (!isHead && listing.isEmpty()) {
+            sendResponse(QHttpServerResponse(StatusCode::InternalServerError));
+            return;
+        }
         sendResponse(QHttpServerResponse("text/html", std::move(listing)));
         return;
     }
@@ -631,6 +748,7 @@ struct SharedServicesAdapter::EmbeddedServer
     QString accountId;
     QString serviceId;
     QString rootPath;
+    QString serviceName;
     quint16 port {0};
     std::unique_ptr<QHttpServer> httpServer;
     QTcpServer* tcpServer {nullptr};
@@ -870,10 +988,15 @@ SharedServicesAdapter::startEmbeddedServer(const QString& accountId,
     if (rootPath.isEmpty())
         return nullptr;
 
-    auto httpServer = std::make_unique<QHttpServer>();
-    httpServer->setMissingHandler(this, [rootPath](const QHttpServerRequest& request, QHttpServerResponder& responder) {
-        serveDirectoryRequest(rootPath, request, responder);
-    });
+    auto embeddedServer = std::make_unique<EmbeddedServer>();
+    embeddedServer->rootPath = rootPath;
+    embeddedServer->httpServer = std::make_unique<QHttpServer>();
+    auto* httpServer = embeddedServer->httpServer.get();
+    httpServer->setMissingHandler(this,
+                                  [server = embeddedServer.get()](const QHttpServerRequest& request,
+                                                                  QHttpServerResponder& responder) {
+                                      serveDirectoryRequest(server->rootPath, server->serviceName, request, responder);
+                                  });
 
     auto* tcpServer = new QTcpServer();
     auto listening = tcpServer->listen(QHostAddress::LocalHost, requestedPort);
@@ -894,15 +1017,12 @@ SharedServicesAdapter::startEmbeddedServer(const QString& accountId,
         delete tcpServer;
         return nullptr;
     }
-    tcpServer->setParent(httpServer.get());
+    tcpServer->setParent(httpServer);
 
-    auto embeddedServer = std::make_unique<EmbeddedServer>();
     embeddedServer->accountId = accountId;
     embeddedServer->serviceId = serviceId;
-    embeddedServer->rootPath = rootPath;
     embeddedServer->port = tcpServer->serverPort();
     embeddedServer->tcpServer = tcpServer;
-    embeddedServer->httpServer = std::move(httpServer);
     return embeddedServer;
 }
 
@@ -960,6 +1080,7 @@ SharedServicesAdapter::syncEmbeddedServers(const QString& accountId)
             runningServer = embeddedServers_.find(serverKey);
         }
 
+        runningServer->second->serviceName = service.value(NAME_KEY).toString().trimmed();
         const auto actualPort = runningServer->second->port;
         const auto actualPortString = QString::number(actualPort);
         if (record.value(LOCAL_HOST_KEY) != LOCALHOST || record.value(LOCAL_PORT_KEY) != actualPortString

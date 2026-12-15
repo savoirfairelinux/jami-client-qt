@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>%1</title>
+    <style>
+        :root {
+            color-scheme: light dark;
+            --surface: #fff;
+            --toolbar: #fafafa;
+            --control: #ebebed;
+            --hover: #f2f2f4;
+            --border: #dedde1;
+            --text: #222226;
+            --muted: #56565e;
+            --accent: #1a5fb4;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --surface: #242424;
+                --toolbar: #303030;
+                --control: #424242;
+                --hover: #343434;
+                --border: #505050;
+                --text: #f6f5f4;
+                --muted: #c0bfbc;
+                --accent: #99c1f1;
+            }
+        }
+        body {
+            margin: 0;
+            background: var(--surface);
+            color: var(--text);
+            font: 0.9375rem/1.4 system-ui, sans-serif;
+        }
+        .listing-toolbar { background: var(--toolbar); border-bottom: 1px solid var(--border); }
+        .toolbar-content { padding: 0.8rem clamp(1rem, 3vw, 2rem); }
+        h1 { margin: 0; font-size: 1.2rem; font-weight: 700; overflow-wrap: anywhere; }
+        .toolbar-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem 1rem;
+        }
+        .toolbar-controls:has(.breadcrumbs:not(:empty), .name-filter:not([hidden])) { margin-block-start: 0.65rem; }
+        a, h1, th button { color: var(--accent); }
+        a { text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .breadcrumbs {
+            min-width: 0;
+            padding: 0.4rem 0.75rem;
+            border-radius: 9px;
+            background: var(--control);
+            font-size: 0.875rem;
+            overflow-wrap: anywhere;
+        }
+        .breadcrumbs [aria-current] { font-weight: 650; }
+        .breadcrumbs:empty { display: none; }
+        .breadcrumb-separator { margin-inline: 0.3em; color: var(--muted); }
+        .name-filter { color: var(--muted); font-size: 0.875rem; }
+        .name-filter input {
+            box-sizing: border-box;
+            width: 12em;
+            max-width: 100%;
+            padding: 0.4rem 0.7rem;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--control);
+            color: var(--text);
+            font: inherit;
+        }
+        .listing-table { overflow-x: auto; }
+        table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 37rem; }
+        th, td { text-align: start; padding: 0.4rem 0.75rem; }
+        :is(th, td):first-child {
+            width: 48%;
+            padding-inline-start: clamp(1rem, 3vw, 2rem);
+            overflow-wrap: anywhere;
+        }
+        thead { background: var(--toolbar); }
+        th { border-bottom: 1px solid var(--border); white-space: nowrap; }
+        th button { background: none; border: 0; padding: 0; font: inherit; }
+        th button:enabled { cursor: pointer; }
+        th button:enabled:hover { text-decoration: underline; }
+        td:not(:first-child) { color: var(--muted); }
+        td:nth-child(2), td:nth-child(3) { font-variant-numeric: tabular-nums; white-space: nowrap; }
+        tbody tr:is(:hover, :focus-within) td { background: var(--hover); }
+        tbody tr:is(:hover, :focus-within) td:first-child {
+            border-start-start-radius: 8px;
+            border-end-start-radius: 8px;
+        }
+        tbody tr:is(:hover, :focus-within) td:last-child {
+            border-start-end-radius: 8px;
+            border-end-end-radius: 8px;
+        }
+        #filter-status { margin: 1rem; text-align: center; color: var(--muted); }
+        #filter-status:empty { margin: 0; }
+        .sort-chevron {
+            display: inline-grid;
+            gap: 2px;
+            margin-inline-start: 0.35em;
+            vertical-align: middle;
+        }
+        .sort-chevron::before, .sort-chevron::after {
+            content: "";
+            width: 0.32em;
+            height: 0.32em;
+            border: solid currentColor;
+            border-width: 1px 0 0 1px;
+            opacity: 0.5;
+        }
+        .sort-chevron::before { transform: rotate(45deg); }
+        .sort-chevron::after { transform: rotate(225deg); }
+        th[aria-sort="ascending"] .sort-chevron::before,
+        th[aria-sort="descending"] .sort-chevron::after { opacity: 1; }
+        th[aria-sort="ascending"] .sort-chevron::after,
+        th[aria-sort="descending"] .sort-chevron::before,
+        th button:disabled .sort-chevron { visibility: hidden; }
+        .entry-icon {
+            display: inline-block;
+            width: 1.5em;
+            height: 1.5em;
+            margin-inline-end: 0.55em;
+            vertical-align: middle;
+            background: var(--muted);
+            mask: var(--entry-icon, linear-gradient(transparent, transparent)) center / contain no-repeat;
+        }
+        .icon-folder { background: var(--accent); }
+%4
+    </style>
+</head>
+<body>
+    <header class="listing-toolbar">
+        <div class="toolbar-content">
+            <h1>%1</h1>
+            <div class="toolbar-controls">
+                <nav class="breadcrumbs" aria-label="Current folder">%2</nav>
+                <div class="name-filter" role="search" hidden>
+                    <label for="name-filter">Filter by name:</label>
+                    <input id="name-filter" type="search" aria-controls="entries">
+                </div>
+            </div>
+        </div>
+    </header>
+    <div class="listing-table">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col"><button type="button" disabled>Name<span class="sort-chevron" aria-hidden="true"></span></button></th>
+                    <th scope="col"><button type="button" disabled>Last modified<span class="sort-chevron" aria-hidden="true"></span></button></th>
+                    <th scope="col"><button type="button" disabled>Size<span class="sort-chevron" aria-hidden="true"></span></button></th>
+                    <th scope="col"><button type="button" disabled>Description<span class="sort-chevron" aria-hidden="true"></span></button></th>
+                </tr>
+            </thead>
+            <tbody>
+%5
+            </tbody>
+            <tbody id="entries">
+%3
+            </tbody>
+        </table>
+    </div>
+    <p id="filter-status" role="status"></p>
+    <script>
+        const entries = document.getElementById("entries");
+        const filter = document.getElementById("name-filter");
+        const filterStatus = document.getElementById("filter-status");
+        const headers = Array.from(entries.closest("table").tHead.rows[0].cells);
+        const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+
+        function filterByName() {
+            const query = filter.value.trim().toLocaleLowerCase();
+            let hasMatch = false;
+            for (const row of entries.rows) {
+                const name = row.cells[0].textContent.replace(/\/$/, "").toLocaleLowerCase();
+                row.hidden = !name.includes(query);
+                hasMatch ||= !row.hidden;
+            }
+            filterStatus.textContent = query && !hasMatch ? "No matching files or folders." : "";
+        }
+
+        filter.addEventListener("input", filterByName);
+        filter.parentElement.hidden = false;
+        filterByName();
+
+        function compareCells(left, right, direction) {
+            const a = left.dataset.sortValue;
+            const b = right.dataset.sortValue;
+            if (a === undefined)
+                return direction * collator.compare(left.textContent, right.textContent);
+            if (a === "" || b === "")
+                return a === b ? 0 : a === "" ? 1 : -1;
+            const first = BigInt(a);
+            const second = BigInt(b);
+            return direction * (first < second ? -1 : first > second ? 1 : 0);
+        }
+
+        for (const header of headers) {
+            const button = header.querySelector("button");
+            button.disabled = false;
+            button.addEventListener("click", () => {
+                const direction = header.getAttribute("aria-sort") === "ascending" ? -1 : 1;
+                const column = header.cellIndex;
+                const rows = Array.from(entries.rows);
+                rows.sort((a, b) => compareCells(a.cells[column], b.cells[column], direction));
+                for (const row of rows)
+                    entries.appendChild(row);
+
+                for (const other of headers)
+                    other.removeAttribute("aria-sort");
+                header.setAttribute("aria-sort", direction === 1 ? "ascending" : "descending");
+            });
+        }
+    </script>
+</body>
+</html>
