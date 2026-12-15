@@ -33,6 +33,42 @@
       "message": "[error] Line 50: 🔴 The name is now in the dialog header, above both images and centered on the dialog, not below the avatar. Restore a name label beneath the avatar within the image row, centered on the avatar, and keep the contact-details header.",
       "revId": "dc61ee3788bd9b6960bca5d72bcd6df9b5015585",
       "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d9b71329_3e988b36",
+        "filename": "src/app/mainview/components/UserProfile.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 1141
+      },
+      "writtenOn": "2026-12-15T19:10:10Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "abcedd3c_3666686e",
+      "revId": "dc61ee3788bd9b6960bca5d72bcd6df9b5015585",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1a88daa1_fd27c129",
+        "filename": "src/app/mainview/components/UserProfile.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 1141
+      },
+      "writtenOn": "2026-12-15T19:10:10Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "a9d36905_e8e31f83",
+      "revId": "dc61ee3788bd9b6960bca5d72bcd6df9b5015585",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
     }
   ]
 }
