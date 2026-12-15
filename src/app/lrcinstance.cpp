@@ -460,9 +460,18 @@ LRCInstance::makeConversationPermanent(const QString& convId, const QString& acc
     accInfo.conversationModel.get()->makePermanent(cId);
 }
 
+LRCInstance::~LRCInstance()
+{
+    finish();
+}
+
 void
 LRCInstance::finish()
 {
+    // Tasks queued on threadPool_ dereference lrc_. The pool is a QObject child
+    // and would otherwise only be joined after lrc_ is destroyed, letting those
+    // tasks race with (and corrupt memory during) the teardown of the models.
+    threadPool_->waitForDone();
     lrc_.reset();
 }
 

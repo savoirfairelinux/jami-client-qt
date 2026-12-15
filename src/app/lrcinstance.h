@@ -61,7 +61,7 @@ public:
                          ConnectivityMonitor* connectivityMonitor,
                          bool debugMode,
                          bool muteDaemon);
-    ~LRCInstance() = default;
+    ~LRCInstance();
 
     void finish();
 
