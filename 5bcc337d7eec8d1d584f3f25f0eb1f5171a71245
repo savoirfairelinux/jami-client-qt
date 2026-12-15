@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5ad1fb2b_44f135f0",
+        "filename": "src/app/sharedservicesadapter.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 265,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-15T21:02:55Z",
+      "side": 1,
+      "message": "[warning] Line 265: 🟡 This formats an absolute localized timestamp, not a relative date as stated in the change description. Render a locale-aware relative value (for example, “Today” or “Yesterday”) while keeping the epoch value for sorting.",
+      "revId": "5bcc337d7eec8d1d584f3f25f0eb1f5171a71245",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
