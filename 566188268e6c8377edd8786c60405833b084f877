@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4bb30ab8_844c7712",
+        "filename": "src/app/mainview/components/AllSharedServicesDialog.qml",
+        "patchSetId": 2
+      },
+      "lineNbr": 433,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-15T16:29:03Z",
+      "side": 1,
+      "message": "[warning] Line 433: 🟡 Giving each GridView its full content height disables delegate virtualization: every service card and its synchronous avatar is instantiated even when far outside the dialog viewport. Large contact lists can therefore make opening and updating the dialog slow and memory-heavy. Use a viewport-sized virtualized view (for example, one sectioned model) rather than expanding both grids to their entire content.",
+      "revId": "566188268e6c8377edd8786c60405833b084f877",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "eed7633f_9ca72868",
+        "filename": "src/app/mainview/components/AllSharedServicesDialog.qml",
+        "patchSetId": 2
+      },
+      "lineNbr": 533,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-15T16:29:03Z",
+      "side": 1,
+      "message": "[warning] Line 533: 🟡 Disconnect buttons remain tab-focusable even when their cards are clipped by the outer Flickable. Tabbing to an offscreen active tunnel does not change the grid\u0027s current item, so neither reveal handler scrolls it into view and keyboard users can focus or activate an invisible control. Reveal the button on focus (and synchronize the current item), or otherwise keep tab navigation within visible cards.",
+      "revId": "566188268e6c8377edd8786c60405833b084f877",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
