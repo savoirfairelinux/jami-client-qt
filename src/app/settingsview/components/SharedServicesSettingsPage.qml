@@ -74,16 +74,6 @@ SettingsPageBase {
 
             spacing: 10
 
-            Text {
-                Layout.fillWidth: true
-                Layout.alignment: Qt.AlignLeft
-
-                text: JamiStrings.sharedServicesListTitle
-                color: JamiTheme.textColor
-
-                font.pixelSize: JamiTheme.settingsTitlePixelSize
-            }
-
             NewMaterialButton {
                 filledButton: true
                 iconSource: JamiResources.language_24dp_svg
@@ -97,8 +87,6 @@ SettingsPageBase {
             }
 
             NewMaterialButton {
-                implicitHeight: JamiTheme.newMaterialButtonHeight
-
                 filledButton: true
                 iconSource: JamiResources.build_circle_24dp_svg
                 text: JamiStrings.sharedServicesCustomService
