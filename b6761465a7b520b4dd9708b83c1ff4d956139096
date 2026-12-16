@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "600b94ba_78404510",
+        "filename": "src/app/mainview/components/PeerServicesButton.qml",
+        "patchSetId": 2
+      },
+      "lineNbr": 263,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-16T16:30:10Z",
+      "side": 1,
+      "message": "[error] Line 263: 🔴 The model always places “Share a folder” at index 0, which is also the ComboBox’s initial current item. Qt Quick Controls may suppress `activated` when the user activates the already-current item, so clicking this row can leave the menu open without opening the dialog. Handle creation directly from the delegate click (or otherwise ensure it can be activated when already current).",
+      "revId": "b6761465a7b520b4dd9708b83c1ff4d956139096",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
