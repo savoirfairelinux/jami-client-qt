@@ -30,6 +30,7 @@ BaseModalDialog {
     id: root
 
     property string editingId: ""
+    property bool shareMode: false
     property string serviceType: "embedded"
     property string serviceName: ""
     property string serviceDescription: ""
@@ -116,8 +117,8 @@ BaseModalDialog {
         });
     }
 
-    button2.text: JamiStrings.sharedServicesSave
-    button2.iconSource: JamiResources.save_file_24dp_svg
+    button2.text: root.shareMode ? JamiStrings.share : JamiStrings.sharedServicesSave
+    button2.iconSource: root.shareMode ? JamiResources.share_24dp_svg : JamiResources.save_file_24dp_svg
     button2.enabled: root.canSave()
     button2.onClicked: {
         var embedded = root.isEmbeddedService();
@@ -155,6 +156,18 @@ BaseModalDialog {
             return JamiStrings.sharedServicesAddWebsite
         } else {
             return JamiStrings.sharedServicesCustomService
+        }
+    }
+
+    headerLeadingButton: Component {
+        NewIconButton {
+            objectName: "sharedServiceHelpButton"
+
+            iconSource: JamiResources.bidirectional_help_outline_24dp_svg
+            iconSize: JamiTheme.iconButtonMedium
+            toolTipText: JamiStrings.sharedServicesWhatsThis
+
+            onClicked: viewCoordinator.presentDialog(appWindow, "settingsview/components/AboutSharedServicesPopup.qml")
         }
     }
 
@@ -424,6 +437,7 @@ BaseModalDialog {
 
             SettingParaCombobox {
                 id: policyBox
+                objectName: "servicePolicyComboBox"
 
                 Layout.preferredWidth: 240
 
