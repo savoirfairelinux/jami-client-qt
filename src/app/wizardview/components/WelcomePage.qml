@@ -65,6 +65,7 @@ Rectangle {
         width: root.wide ? parent.width / 2 : parent.width
 
         source: JamiTheme.welcomePaintingHome
+        opacity: 0.5
         fillMode: Image.PreserveAspectCrop
         verticalAlignment: Image.AlignTop
         asynchronous: true
