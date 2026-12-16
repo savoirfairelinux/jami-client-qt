@@ -256,15 +256,27 @@ ComboBox {
 
     padding: 0
 
-    model: root.services
+    model: [{}].concat(root.services)
 
-    visible: active && services.length > 0
+    visible: active
+
+    onActivated: function(index) {
+        if (servicesPopup.visible && index === 0) {
+            viewCoordinator.presentDialog(appWindow, "settingsview/components/SharedServiceDialog.qml", {
+                                              "serviceType": "embedded",
+                                              "shareMode": true,
+                                              "servicePolicy": "specific",
+                                              "serviceAllowed": root.peerUri
+                                          });
+        }
+    }
 
     delegate: ItemDelegate {
         id: serviceDelegate
 
         required property var modelData
         required property int index
+        readonly property bool isCreation: index === 0
 
         width: ListView.view.width
         implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset,
@@ -277,8 +289,9 @@ ComboBox {
 
         highlighted: root.highlightedIndex === index
 
-        enabled: root.isAvailable(serviceDelegate.modelData) || root.tunnelFor(serviceDelegate.modelData) !== undefined
+        enabled: isCreation || root.isAvailable(serviceDelegate.modelData) || root.tunnelFor(serviceDelegate.modelData) !== undefined
         opacity: enabled ? 1.0 : 0.5
+        Accessible.name: isCreation ? JamiStrings.sharedServicesShareFolder : root.serviceName(modelData)
 
         contentItem: RowLayout {
             spacing: 8
@@ -294,7 +307,9 @@ ComboBox {
 
 
                 source: {
-                    if (serviceDelegate.modelData.isLocal) {
+                    if (serviceDelegate.isCreation) {
+                        return JamiResources.round_folder_24dp_svg;
+                    } else if (serviceDelegate.modelData.isLocal) {
                         return JamiResources.location_home_24dp_svg;
                     } else if (!root.isAvailable(serviceDelegate.modelData)) {
                         return JamiResources.globe_2_cancel_24dp_svg;
@@ -309,7 +324,9 @@ ComboBox {
 
 
                 color: {
-                    if (serviceDelegate.modelData.isLocal) {
+                    if (serviceDelegate.isCreation) {
+                        return JamiTheme.textColor;
+                    } else if (serviceDelegate.modelData.isLocal) {
                         return CurrentConversation.color;
                     } else {
                         return root.tunnelFor(serviceDelegate.modelData) !== undefined ? JamiTheme.sharedServicesConnectColor : JamiTheme.buttonTintedGreyHovered
@@ -325,7 +342,7 @@ ComboBox {
                 Text {
                     width: parent.width
 
-                    text: serviceDelegate.modelData.name
+                    text: serviceDelegate.isCreation ? JamiStrings.sharedServicesShareFolder : serviceDelegate.modelData.name
                     elide: Text.ElideRight
                     color: JamiTheme.textColor
 
@@ -335,7 +352,7 @@ ComboBox {
                 Text {
                     width: parent.width
 
-                    text: root.serviceStatusText(serviceDelegate.modelData)
+                    text: serviceDelegate.isCreation ? "" : root.serviceStatusText(serviceDelegate.modelData)
                     elide: Text.ElideRight
                     color: root.connectErrors[serviceDelegate.modelData.id] ? JamiTheme.red_ : JamiTheme.textColor
 
@@ -357,7 +374,7 @@ ComboBox {
                     font.family: JamiTheme.ubuntuFontFamily
                     font.italic: true
 
-                    visible: root.hasPreferredPortFallback(serviceDelegate.modelData)
+                    visible: !serviceDelegate.isCreation && root.hasPreferredPortFallback(serviceDelegate.modelData)
                 }
             }
 
@@ -373,7 +390,7 @@ ComboBox {
 
                 background: null
 
-                visible: root.tunnelFor(serviceDelegate.modelData) !== undefined && !serviceDelegate.modelData.isLocal
+                visible: !serviceDelegate.isCreation && root.tunnelFor(serviceDelegate.modelData) !== undefined && !serviceDelegate.modelData.isLocal
 
                 scale: hovered ? 1.1 : 1.0
 
@@ -406,6 +423,8 @@ ComboBox {
         }
 
         onClicked: {
+            if (serviceDelegate.isCreation)
+                return;
             if (root.tunnelFor(serviceDelegate.modelData) === undefined) {
                 root.activateService(modelData);
             }
@@ -417,6 +436,8 @@ ComboBox {
             parent: parent
 
             text: {
+                if (serviceDelegate.isCreation)
+                    return "";
                 var service = serviceDelegate.modelData;
                 if (root.tunnelFor(service) !== undefined) {
                     if (root.isHttpService(service))
@@ -445,7 +466,10 @@ ComboBox {
         sourceSize.width: JamiTheme.iconButtonMedium
         sourceSize.height: JamiTheme.iconButtonMedium
 
-        color: root.hovered ? Qt.lighter(CurrentConversation.color, 1.5) : Qt.darker(CurrentConversation.color, 1.5)
+        color: root.services.length > 0
+               ? (root.hovered ? Qt.lighter(CurrentConversation.color, 1.5) : Qt.darker(CurrentConversation.color, 1.5))
+               : (root.enabled && (root.hovered || servicesPopup.opened)
+                  ? JamiTheme.textColor : JamiTheme.buttonTintedGreyHovered)
 
         Behavior on color {
             ColorAnimation {
@@ -467,10 +491,19 @@ ComboBox {
         implicitHeight: JamiTheme.iconButtonMedium * 1.5
 
         radius: height / 2
-        color: root.hovered ? Qt.darker(CurrentConversation.color, 1.5) : Qt.lighter(CurrentConversation.color, 1.5)
+        color: root.services.length > 0
+               ? (root.hovered ? Qt.darker(CurrentConversation.color, 1.5) : Qt.lighter(CurrentConversation.color, 1.5))
+               : (root.down ? JamiTheme.pressedButtonColor : JamiTheme.hoveredButtonColor)
+        opacity: root.services.length > 0 || root.hovered || root.down || servicesPopup.opened ? 1.0 : 0.0
 
         Behavior on color {
             ColorAnimation {
+                duration: JamiTheme.shortFadeDuration
+            }
+        }
+
+        Behavior on opacity {
+            NumberAnimation {
                 duration: JamiTheme.shortFadeDuration
             }
         }
