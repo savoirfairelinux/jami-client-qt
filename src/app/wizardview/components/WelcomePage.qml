@@ -28,12 +28,8 @@ import "../../settingsview/components"
 Rectangle {
     id: root
 
-    readonly property bool wide: width >= 760
-    // On narrow windows the painting fills the page and the text sits over its lower part.
-    readonly property real paintingSpace: 280
     property int itemWidth: 188
     property int preferredHeight: welcomePageColumnLayout.implicitHeight + 2 * JamiTheme.wizardViewPageBackButtonMargins
-                                  + (wide ? 0 : paintingSpace)
 
     signal showThisPage
 
@@ -59,10 +55,10 @@ Rectangle {
     Image {
         id: painting
 
-        anchors.left: parent.left
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        width: root.wide ? parent.width / 2 : parent.width
+        objectName: "welcomePainting"
+
+        anchors.fill: parent
+        z: 0
 
         source: JamiTheme.welcomePaintingHome
         opacity: 0.5
@@ -74,13 +70,15 @@ Rectangle {
         Accessible.ignored: true
     }
 
-    // Wide: right half, vertically centered. Narrow: over the lower part of the painting.
     Item {
         id: contentArea
 
-        x: root.wide ? root.width / 2 : 0
-        width: root.wide ? root.width / 2 : root.width
+        objectName: "welcomeContentArea"
+
+        x: 0
+        width: root.width
         height: root.height
+        z: 1
 
         ColumnLayout {
             id: welcomePageColumnLayout
@@ -88,11 +86,16 @@ Rectangle {
             spacing: 0
 
             x: (parent.width - width) / 2
-            y: root.wide ? Math.max(0, (parent.height - height) / 2 - 24) : parent.height - height - JamiTheme.wizardViewPageBackButtonMargins
+            y: 0
             width: Math.min(480, parent.width - JamiTheme.preferredMarginSize * 2)
 
             Image {
+                id: welcomeLogo
+
+                objectName: "welcomeLogo"
+
                 Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: 32
                 Layout.bottomMargin: 28
                 Layout.preferredWidth: 234
                 Layout.preferredHeight: 234 * implicitHeight / Math.max(implicitWidth, 1)
@@ -130,6 +133,7 @@ Rectangle {
                 Layout.topMargin: 12
 
                 primary: true
+                largeText: true
                 text: JamiStrings.getStarted
                 toolTipText: JamiStrings.createNewJamiAccount
 
@@ -144,6 +148,7 @@ Rectangle {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.topMargin: 8
 
+                largeText: true
                 text: JamiStrings.alreadyOnJami
                 toolTipText: JamiStrings.useExistingAccount
 
@@ -157,6 +162,7 @@ Rectangle {
 
                 Layout.alignment: Qt.AlignHCenter
 
+                largeText: true
                 text: JamiStrings.advancedShort
                 toolTipText: JamiStrings.showAdvancedFeatures
 

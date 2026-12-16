@@ -26,6 +26,7 @@ Button {
 
     property bool primary: false
     property bool outlined: false
+    property bool largeText: false
     property string toolTipText: ""
 
     implicitHeight: primary || outlined ? 54 : 42
@@ -56,7 +57,7 @@ Button {
 
     contentItem: Text {
         text: root.text
-        font.pixelSize: root.primary ? 17 : 15
+        font.pixelSize: root.largeText ? (root.primary ? 19 : 17) : (root.primary ? 17 : 15)
         font.bold: root.primary
         font.weight: root.primary ? Font.Bold : Font.Medium
         color: root.primary ? JamiTheme.welcomeCtaInk : JamiTheme.welcomeInk
