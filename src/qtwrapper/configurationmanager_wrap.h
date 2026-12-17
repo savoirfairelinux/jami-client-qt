@@ -1103,9 +1103,15 @@ public Q_SLOTS: // METHODS
         auto requests = libjami::getConversationRequests(accountId.toStdString());
         return convertVecMap(requests);
     }
-    void addConversationMember(const QString& accountId, const QString& conversationId, const QString& memberId)
+    void addConversationMember(const QString& accountId,
+                               const QString& conversationId,
+                               const QString& memberId,
+                               bool silent)
     {
-        libjami::addConversationMember(accountId.toStdString(), conversationId.toStdString(), memberId.toStdString());
+        libjami::addConversationMember(accountId.toStdString(),
+                                       conversationId.toStdString(),
+                                       memberId.toStdString(),
+                                       silent);
     }
     void removeConversationMember(const QString& accountId, const QString& conversationId, const QString& memberId)
     {

@@ -18,6 +18,7 @@
 #include "globaltestenvironment.h"
 #include "apiserver.h"
 #include "apitokenmanager.h"
+#include "dbus/configurationmanager.h"
 
 #include <QNetworkAccessManager>
 #include <QNetworkRequest>
@@ -25,6 +26,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTest>
@@ -410,6 +412,63 @@ TEST_F(ApiServerFixture, WebSocketAcceptsValidToken)
         << "WebSocket with valid token should connect";
 
     ws.close();
+}
+
+TEST_F(ApiServerFixture, ConversationRequestApiExposesSilentFlag)
+{
+    const auto accountId = createSipAccount();
+    ASSERT_FALSE(accountId.isEmpty());
+    auto& accountModel = globalEnv.lrcInstance->accountModel();
+    const auto cleanup = qScopeGuard([&] {
+        accountModel.removeAccount(accountId);
+        EXPECT_TRUE(QTest::qWaitFor([&] { return !accountModel.hasAccount(accountId); }));
+    });
+
+    server->stop();
+    ASSERT_TRUE(server->start(0));
+    baseUrl = QStringLiteral("http://127.0.0.1:%1").arg(server->port());
+
+    QWebSocket ws;
+    QSignalSpy connectedSpy(&ws, &QWebSocket::connected);
+    QSignalSpy messages(&ws, &QWebSocket::textMessageReceived);
+    ws.open(QUrl(QStringLiteral("ws://127.0.0.1:%1/api?accessToken=%2").arg(server->port()).arg(testToken)));
+    ASSERT_TRUE(QTest::qWaitFor([&] { return connectedSpy.count() == 1; }));
+
+    auto& configuration = ConfigurationManager::instance();
+    const auto feedMode = QString::number(static_cast<int>(lrc::api::conversation::Mode::FEED));
+    for (const bool silent : {true, false}) {
+        const QString id = silent ? "silent-invite" : "normal-invite";
+        MapStringString request {{"id", id}, {"from", "feed-publisher"}, {"mode", feedMode}};
+        if (silent)
+            request["silent"] = "true";
+        Q_EMIT configuration.conversationRequestReceived(accountId, id, request);
+
+        QJsonObject event;
+        ASSERT_TRUE(QTest::qWaitFor([&] {
+            while (!messages.isEmpty()) {
+                const auto msg = QJsonDocument::fromJson(messages.takeFirst().at(0).toString().toUtf8()).object();
+                const auto data = msg["data"].toObject();
+                if (msg["type"].toString() == "conversation-request" && data["conversationId"].toString() == id) {
+                    event = data;
+                    return true;
+                }
+            }
+            return false;
+        }));
+        EXPECT_EQ(event.value("silent"), QJsonValue(silent));
+
+        const auto response = get("/api/conversation-requests");
+        ASSERT_EQ(response.statusCode, 200);
+        QJsonObject listed;
+        for (const auto& entry : response.jsonArr()) {
+            if (entry.toObject().value("conversationId").toString() == id) {
+                listed = entry.toObject();
+                break;
+            }
+        }
+        ASSERT_FALSE(listed.isEmpty());
+        EXPECT_EQ(listed.value("silent"), QJsonValue(silent));
+    }
 }
 
 TEST_F(ApiServerFixture, WebSocketRejectsLegacyTokenQueryParameter)
