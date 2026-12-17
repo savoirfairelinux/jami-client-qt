@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e455041a_718074b6",
+        "filename": "docs/superpowers/plans/2026-12-16-cubist-welcome-opacity.md",
+        "patchSetId": 1
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-17T02:54:56Z",
+      "side": 1,
+      "message": "[warning] Line 1: 🟡 These agent-generated planning/spec docs (docs/superpowers/...) are workflow artifacts, not project documentation. They include local details (sudo install, /home/cyrille paths, \u0027agentic workers\u0027 instructions) and don\u0027t belong in the repository. Drop both files from the commit and keep only the QML change.",
+      "revId": "dd8c927d46c9084aa0e6b43eeb1fe96968069825",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "df27b360_1ce797dd",
+        "filename": "src/app/wizardview/components/WelcomePage.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 70,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-17T02:54:56Z",
+      "side": 1,
+      "message": "[warning] Line 70: 🟡 Opacity 0.5 is applied in both wide and narrow layouts, and in both light and dark themes, although the stated goal is only readability of text overlaid in the narrow layout. In the wide layout the image sits beside the text, so it is dimmed for no reason. On a dark background, 50% opacity may also make the painting look washed out. Consider `opacity: root.wide ? 1 : 0.5`, or move the value to a JamiTheme property so it can be tuned per theme. Also, the commit message has no subject/description body beyond the trailer.",
+      "revId": "dd8c927d46c9084aa0e6b43eeb1fe96968069825",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
