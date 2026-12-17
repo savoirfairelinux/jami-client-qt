@@ -23,7 +23,7 @@
 
 - The image remains available offline and is the bundled resource: test its QRC URL and `Image.Ready` status.
 - Theme changes must retain the same image and update the scrim: test both themes and restore the original theme after the test.
-- Narrow and wide layouts must keep the image, scrim, and content full-bleed and correctly layered: extend the existing 600/900 px test.
+- Narrow and wide layouts must keep the image, scrim, and content full-bleed and correctly layered: extend the existing 600/900 px test to 1600 px and verify centered cropping.
 - The top-left back button must remain above the scrim and usable: assert its z-order above the scrim.
 - The welcome title and actions must remain legible over the photo in both themes: visually inspect the installed app in light and dark themes.
 
@@ -51,7 +51,7 @@ In `tst_WizardWelcomePage.qml`, import `net.jami.Constants 1.1` and add
 - The image source is identical after `JamiTheme.setTheme(false)` and `JamiTheme.setTheme(true)`.
 - The middle gradient stop's color changes between themes; restore the original theme in a `finally` block.
 
-Extend `test_fullBleedPaintingAtNarrowAndWideWidths()` to check that the scrim also matches the page width and that the painting, scrim, content, and back button have increasing z-order.
+Extend `test_fullBleedPaintingAtNarrowAndWideWidths()` to cover 600, 900, and 1600 px; check that the scrim matches the page width, centered vertical cropping preserves the subject, and the painting, scrim, content, and back button have increasing z-order.
 
 - [x] **Step 2: Run the focused test and confirm it fails**
 
@@ -145,7 +145,7 @@ symlink.
 
 - [x] **Step 3: Install and relaunch for final visual verification**
 
-Install with `sudo cmake --install build-global-sunset`. Identify the running Jami process and stop only its specific PID, then launch `/usr/local/bin/jami -d` from `/` with `NO_COLOR=1` and `JAMI_LOG_DHTNET=1`, redirecting output to `~/jami-debug-sunset-welcome.log`. Confirm the process starts and the log is readable. Inspect at 600x700 and 900x700 in both themes; confirm the horizon and silhouettes remain visible and the title and actions are readable.
+Install with `sudo cmake --install build-global-sunset`. Identify the running Jami process and stop only its specific PID, then launch `/usr/local/bin/jami -d` from `/` with `NO_COLOR=1` and `JAMI_LOG_DHTNET=1`, redirecting output to `~/jami-debug-sunset-welcome.log`. Confirm the process starts and the log is readable. Inspect at 600x700, 900x700, and 1600x700 in both themes; confirm the horizon and silhouettes remain visible and the title and actions are readable.
 
 - [x] **Step 4: Commit the implementation and asset record**
 

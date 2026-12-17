@@ -63,7 +63,7 @@ Rectangle {
         source: JamiTheme.welcomePaintingHome
         opacity: 0.5
         fillMode: Image.PreserveAspectCrop
-        verticalAlignment: Image.AlignTop
+        verticalAlignment: Image.AlignVCenter
         asynchronous: true
         cache: true
 
@@ -353,6 +353,7 @@ Rectangle {
         z: 3
         iconSize: JamiTheme.iconButtonMedium
         iconSource: JamiResources.bidirectional_arrow_back_24dp_svg
+        iconColor: JamiTheme.welcomeInk
         toolTipText: JamiStrings.back
 
         onClicked: WizardViewStepModel.previousStep()

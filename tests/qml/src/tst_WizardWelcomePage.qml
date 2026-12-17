@@ -45,7 +45,7 @@ TestWrapper {
             verify(backButton);
 
             const originalWidth = uut.width;
-            const widths = [600, 900];
+            const widths = [600, 900, 1600];
             for (const testWidth of widths) {
                 uut.width = testWidth;
                 wait(0);
@@ -56,6 +56,7 @@ TestWrapper {
                 verify(contentArea.z > scrim.z);
                 verify(backButton.z > contentArea.z);
             }
+            compare(painting.verticalAlignment, Image.AlignVCenter);
             uut.width = originalWidth;
         }
 
@@ -90,6 +91,24 @@ TestWrapper {
             verify(logo);
             compare(Math.round(logo.mapToItem(uut, 0, 0).y), 32);
             compare(Math.round(logo.mapToItem(uut, logo.width / 2, 0).x), Math.round(uut.width / 2));
+        }
+
+        function test_backButtonUsesWelcomeInkForPhotoContrast() {
+            const backButton = findChild(uut, "welcomePageBackButton");
+            verify(backButton);
+
+            const originalTheme = JamiTheme.darkTheme;
+            try {
+                JamiTheme.setTheme(false);
+                wait(0);
+                tryCompare(backButton, "iconColor", JamiTheme.welcomeInk);
+
+                JamiTheme.setTheme(true);
+                wait(0);
+                tryCompare(backButton, "iconColor", JamiTheme.welcomeInk);
+            } finally {
+                JamiTheme.setTheme(originalTheme);
+            }
         }
 
         Component {
