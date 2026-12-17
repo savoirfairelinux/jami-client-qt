@@ -68,8 +68,8 @@ Item {
     property string displayQRCode: qsTr("Display QR code")
     property string openSettings: qsTr("Open settings")
     property string closeSettings: qsTr("Close settings")
-    property string addAccount: qsTr("Add another account")
-    property string manageAccount: qsTr("Manage account")
+    property string addAccount: qsTr("Add an identity or SIP account")
+    property string manageAccount: qsTr("Manage identity")
 
     // ContactPicker
     property string addToConference: qsTr("Add to conference")
@@ -79,35 +79,35 @@ Item {
     property string selectContacts: qsTr("Select contacts")
 
     // Device import/linking
-    property string scanToImportAccount: qsTr("To continue the import account operation, scan the following QR code on the source device.")
+    property string scanToImportAccount: qsTr("To continue importing the identity, scan this QR code on the source device.")
     property string waitingForToken: qsTr("Please wait…")
     property string scanQRCode: qsTr("Scan QR code")
-    property string connectingToDevice: qsTr("Action required. Please confirm account on the source device.")
+    property string connectingToDevice: qsTr("Action required. Please confirm the identity transfer on the source device.")
     property string confirmAccountImport: qsTr("Authenticating device")
-    property string transferringAccount: qsTr("Transferring account…")
+    property string transferringAccount: qsTr("Transferring identity…")
     property string cantScanQRCode: qsTr("If you are unable to scan the QR code, enter the following token on the source device.")
     property string optionConfirm: qsTr("Confirm")
     property string optionTryAgain: qsTr("Try again")
-    property string importFailed: qsTr("An error occurred while importing the account.")
-    property string importFromAnotherAccount: qsTr("Import from another account")
-    property string connectToAccount: qsTr("Connect to account")
+    property string importFailed: qsTr("An error occurred while importing the identity.")
+    property string importFromAnotherAccount: qsTr("Import from another identity")
+    property string connectToAccount: qsTr("Connect to identity")
     property string authenticationError: qsTr("An authentication error occurred while linking the device. Please check credentials and try again.")
 
     // AccountMigrationDialog
     property string authenticationRequired: qsTr("Authentication required")
-    property string migrationReason: qsTr("The session has expired or has been revoked on this device. Please enter the account password.")
+    property string migrationReason: qsTr("The session has expired or has been revoked on this device. Please enter the identity password.")
     property string jamsServer: qsTr("Management server")
     property string authenticate: qsTr("Authenticate")
-    property string deleteAccount: qsTr("Delete account")
+    property string deleteAccount: qsTr("Delete identity")
     property string inProgress: qsTr("In progress…")
-    property string authenticationFailed: qsTr("An error occurred while authenticating the account.")
+    property string authenticationFailed: qsTr("An error occurred while authenticating the identity.")
     property string password: qsTr("Password")
     property string username: qsTr("Username")
     property string alias: qsTr("Alias")
 
     // AdvancedCallSettings
     property string allowCallsUnknownContacs: qsTr("Allow incoming calls from unknown contacts")
-    property string rendezVous: qsTr("Convert account into rendezvous point")
+    property string rendezVous: qsTr("Convert this identity into a rendezvous point")
     property string autoAcceptCalls: qsTr("Automatically accept calls")
     property string enableCustomRingtone: qsTr("Enable custom ringtone")
     property string selectCustomRingtone: qsTr("Select custom ringtone")
@@ -200,11 +200,14 @@ Item {
 
     // SettingsHeader
     property string back: qsTr("Back")
-    property string accountSettingsMenuTitle: qsTr("Account")
+    property string accountSettingsMenuTitle: qsTr("Identity")
+    property string sipAccountSettingsMenuTitle: qsTr("Account")
     property string generalSettingsTitle: qsTr("General")
     property string extensionSettingsTitle: qsTr("Extensions")
-    property string enableAccountSettingsTitle: qsTr("Enable account")
-    property string manageAccountSettingsTitle: qsTr("Manage account")
+    property string enableAccountSettingsTitle: qsTr("Enable identity")
+    property string manageAccountSettingsTitle: qsTr("Manage identity")
+    property string enableSipAccountSettingsTitle: qsTr("Enable account")
+    property string manageSipAccountSettingsTitle: qsTr("Manage account")
     property string linkedDevicesSettingsTitle: qsTr("Linked devices")
     property string callSettingsTitle: qsTr("Call settings")
     property string chatSettingsTitle: qsTr("Chat")
@@ -213,29 +216,29 @@ Item {
 
     // AppAccessPage
     property string appAccessSettingsTitle: qsTr("App access")
-    property string appAccessSettingsDescription: qsTr("Manage how external applications, bots, or scripts can access this account through the local API.")
+    property string appAccessSettingsDescription: qsTr("Manage access for external applications, bots, or scripts through the local API.")
     property string appAccessEnableServerButton: qsTr("Enable server")
     property string appAccessServerDisabledTitle: qsTr("Local API server disabled")
-    property string appAccessServerDisabledMessage: qsTr("The local API server is disabled in application settings. Enable it to generate and manage API tokens for this account.")
+    property string appAccessServerDisabledMessage: qsTr("The local API server is disabled in application settings. Enable it to generate and manage API tokens.")
     property string appAccessTokenLabelPlaceholder: qsTr("Token label (e.g. my-bot)")
     property string appAccessCreateToken: qsTr("Generate token")
     property string appAccessTokensListTitle: qsTr("Active tokens")
-    property string appAccessNoTokens: qsTr("No API tokens configured for this account.")
+    property string appAccessNoTokens: qsTr("No API tokens configured.")
     property string appAccessTokenCreatedAt: qsTr("Created %1")
     property string appAccessTokenExpiresAt: qsTr("Expires %1")
     property string appAccessTokenCreatedTitle: qsTr("API token created")
     property string appAccessTokenCreatedMessage: qsTr("Copy this token now. It will not be shown again.")
-    property string appAccessTokenCopyWarning: qsTr("This token grants access to your account. Keep it secret.")
-    property string appAccessBotAccounts: qsTr("Bot Accounts")
+    property string appAccessTokenCopyWarning: qsTr("This token grants access through the local API. Keep it secret.")
+    property string appAccessBotAccounts: qsTr("Bot Identities")
     property string appAccessCreateBotAccount: qsTr("Create Bot")
     property string appAccessBotHelp: qsTr("How do bots work?")
-    property string appAccessNoBotsConfigured: qsTr("No bots configured for this account.")
+    property string appAccessNoBotsConfigured: qsTr("No bots configured here.")
     property string appAccessBotOnline: qsTr("Online")
     property string appAccessBotOffline: qsTr("Offline")
     property string appAccessCopyBotUri: qsTr("Copy URI")
     property string appAccessShareBot: qsTr("Share bot")
     property string appAccessShareBotDialogTitle: qsTr("Send bot to contact")
-    property string appAccessShareBotMessage: qsTr("Add **%1** on Jami!\n Account ID: ```%2```")
+    property string appAccessShareBotMessage: qsTr("Add **%1** on Jami!\n Jami ID: ```%2```")
 
     // CreateBotDialog
     property string createNewBot: qsTr("Create new bot")
@@ -243,10 +246,10 @@ Item {
     property string botTokenInfo: qsTr("This is the only time you will see the token. Keep it a secret and take note of it somewhere!")
 
     // AboutBotAccountsPopup
-    property string aboutBotAccountsTitle: qsTr("About Bot Accounts")
-    property string aboutBotAccountsTypeInfo: qsTr("A bot account is a regular Jami account with additional properties.")
-    property string aboutBotAccountsDescription: qsTr("A bot account is designed to be controlled by external applications or scripts. It will have an API token associated with it once created.")
-    property string aboutBotAccountsProfileInfo: qsTr("A bot account includes profile markers indicating that it is a bot and the account controlling it.")
+    property string aboutBotAccountsTitle: qsTr("About Bot Identities")
+    property string aboutBotAccountsTypeInfo: qsTr("A bot identity is a regular Jami identity with additional properties.")
+    property string aboutBotAccountsDescription: qsTr("A bot identity is designed to be controlled by external applications or scripts. It will have an API token associated with it once created.")
+    property string aboutBotAccountsProfileInfo: qsTr("A bot identity includes profile markers indicating that it is a bot and the identity controlling it.")
 
     // SharedServicesSettingsPage
     property string sharedServicesSettingsTitle: qsTr("Shared services")
@@ -312,7 +315,7 @@ Item {
     property string sharedServicesNoDevices: qsTr("No devices found for this contact. They may be offline.")
     property string sharedServicesUnreachable: qsTr("Could not reach any of this contact's devices.")
     property string sharedServicesTimeout: qsTr("This contact's device did not respond in time.")
-    property string sharedServicesInternalError: qsTr("Service discovery is unavailable on this account.")
+    property string sharedServicesInternalError: qsTr("Service discovery is unavailable on this identity.")
     property string sharedServicesRefresh: qsTr("Refresh")
     property string sharedServicesOpenTunnel: qsTr("Open local tunnel")
     property string sharedServicesCloseTunnel: qsTr("Stop")
@@ -354,13 +357,13 @@ Item {
     property string noCamera: qsTr("No camera available")
 
     // BackupKeyPage
-    property string whyBackupAccount: qsTr("Why should I back-up this account?")
-    property string backupAccountInfos: qsTr("Your account only exists on this device. " + "If you lose your device or uninstall the application, " + "your account will be deleted and CANNOT be recovered. " + "You can <a href='blank'> back up your account </a> now or later (in the Account Settings).")
-    property string backupAccountHere: qsTr("Back up account here")
-    property string backupAccountBtn: qsTr("Back up account")
+    property string whyBackupAccount: qsTr("Why should I back up this identity?")
+    property string backupAccountInfos: qsTr("Your identity only exists on this device. " + "If you lose your device or uninstall the application, " + "your identity will be deleted and CANNOT be recovered. " + "You can <a href='blank'> back up your identity </a> now or later (in the Identity Settings).")
+    property string backupAccountHere: qsTr("Back up identity here")
+    property string backupAccountBtn: qsTr("Back up identity")
     property string success: qsTr("Success")
     property string error: qsTr("Error")
-    property string jamiAccountFiles: qsTr("Jami account (*.jac)")
+    property string jamiAccountFiles: qsTr("Jami identity (*.jac)")
     property string allFiles: qsTr("All files (*)")
 
     // ContactItemDelegate
@@ -488,6 +491,7 @@ Item {
     property string sipResponse415Description: qsTr("Please ensure that both you and your contact have a common codec enabled.")
     property string sipResponseHowDoIChangeMyCodecs: qsTr("How do I change my codecs?")
     property string sipResponseCodecsHowTo: qsTr("<br><b>Settings > Account > Advanced settings > Video Codecs / Audio Codecs.</b>")
+    property string identityCodecsHowTo: qsTr("<br><b>Settings > Identity > Advanced settings > Video Codecs / Audio Codecs.</b>")
 
     // Share location/position
     property string shareLocation: qsTr("Share location")
@@ -526,7 +530,8 @@ Item {
     property string showExtensions: qsTr("Show available extensions")
     property string addToConversations: qsTr("Add to conversations")
     property string backendError: qsTr("A backend system error occurred: %0")
-    property string disabledAccount: qsTr("The account is disabled")
+    property string disabledAccount: qsTr("The identity is disabled")
+    property string disabledSipAccount: qsTr("The account is disabled")
     property string noNetworkConnectivity: qsTr("No network connectivity")
     property string deletedMessage: qsTr("%1 has deleted the message.")
     property string deletedMedia: qsTr("%1 has deleted the media.")
@@ -553,7 +558,7 @@ Item {
     property string jamiManagementServerURL: qsTr("Management server URL")
     property string jamsCredentials: qsTr("Enter management server credentials")
     property string connect: qsTr("Connect")
-    property string creatingAccount: qsTr("Creating account…")
+    property string creatingAccount: qsTr("Creating identity…")
 
     // CreateAccountPage
     property string chooseName: qsTr("Choose name")
@@ -567,7 +572,7 @@ Item {
     property string invalidUsername: qsTr("Invalid username")
     property string nameAlreadyTaken: qsTr("Name already taken")
     property string usernameAlreadyTaken: qsTr("Username already taken")
-    property string joinJamiNoPassword: qsTr("Do you want to create a Jami account without a username?\nIf yes, only a randomly generated 40-character identifier will be assigned to the account.")
+    property string joinJamiNoPassword: qsTr("Do you want to create a Jami identity without a username?\nIf yes, only a randomly generated 40-character identifier will be assigned to the identity.")
     property string usernameToolTip: qsTr("- 32 characters maximum\n- Special characters allowed: dash (-)")
     property string customizeProfileOptional: qsTr("Customize your profile (optional)")
     property string skip: qsTr("Skip")
@@ -577,9 +582,9 @@ Item {
     property string goodToKnow: qsTr("Good to know")
     property string local: qsTr("Local")
     property string encrypt: qsTr("Encrypt")
-    property string localAccount: qsTr("Your account will be created and stored locally.")
+    property string localAccount: qsTr("Your identity will be created and stored locally.")
     property string usernameRecommened: qsTr("Choosing a username is recommended, and a chosen username CANNOT be changed later.")
-    property string passwordOptional: qsTr("Protecting the account with a password is optional, and if the password is lost it CANNOT be recovered later.")
+    property string passwordOptional: qsTr("Protecting the identity with a password is optional, and if the password is lost it CANNOT be recovered later.")
     property string customizeOptional: qsTr("Setting a profile picture and display name is optional, and can also be changed later in the settings.")
 
     // CreateSIPAccountPage
@@ -595,38 +600,39 @@ Item {
 
     // accountSettingsPages
     property string customizeAccountDescription: qsTr("Your profile is only shared with your contacts. You can customize your profile at any time.")
-    property string usernameAccountDescription: qsTr("A chosen username can help to be found more easily on Jami. If a username is not chosen, a randomly generated 40-character identifier will be assigned to this account as a username. It is more difficult to be found and reached with this identifier.")
-    property string encryptAccountDescription: qsTr("Your Jami account is registered only on this device as an archive containing the keys of your account. Access to this archive can be protected with a password.")
-    property string saveAccountTitle: qsTr("Backup account")
-    property string saveAccountDescription: qsTr("This Jami account exists only on this device. The account will be lost if this device is lost or the application is uninstalled. It is recommended to make a backup of this account.")
-    property string deleteAccountTitle: qsTr("Delete account")
-    property string linkedAccountList: qsTr("List of the devices that are linked to this account:")
+    property string usernameAccountDescription: qsTr("A chosen username can help to be found more easily on Jami. If a username is not chosen, a randomly generated 40-character identifier will be assigned to this identity as a username. It is more difficult to be found and reached with this identifier.")
+    property string encryptAccountDescription: qsTr("Your Jami identity is registered only on this device as an archive containing the keys of your identity. Access to this archive can be protected with a password.")
+    property string saveAccountTitle: qsTr("Backup identity")
+    property string saveAccountDescription: qsTr("This Jami identity exists only on this device. The identity will be lost if this device is lost or the application is uninstalled. It is recommended to make a backup of this identity.")
+    property string deleteAccountTitle: qsTr("Delete identity")
+    property string linkedAccountList: qsTr("List of the devices that are linked to this identity:")
     property string linkedThisDevice: qsTr("This device")
     property string linkedOtherDevices: qsTr("Other linked devices")
 
     // CurrentAccountSettings && AdvancedSettings
     property string backupSuccessful: qsTr("Backup completed successfully.")
-    property string backupFailed: qsTr("An error occurred while backing up the account.")
+    property string backupFailed: qsTr("An error occurred while backing up the identity.")
     property string changePasswordSuccess: qsTr("Password changed successfully.")
-    property string changePasswordFailed: qsTr("An error occurred while changing the account password.")
+    property string changePasswordFailed: qsTr("An error occurred while changing the identity password.")
     property string setPasswordSuccess: qsTr("Password set successfully.")
-    property string setPasswordFailed: qsTr("An error occurred while setting the account password.")
+    property string setPasswordFailed: qsTr("An error occurred while setting the identity password.")
     property string changePassword: qsTr("Change password")
     property string setPassword: qsTr("Set password")
     property string setAPassword: qsTr("Set password")
     property string changeCurrentPassword: qsTr("Change current password")
-    property string tipBackupAccount: qsTr("Back up the account to a .jac file")
+    property string tipBackupAccount: qsTr("Back up the identity to a .jac file")
     property string tipAdvancedSettingsDisplay: qsTr("Display advanced settings")
     property string tipAdvancedSettingsHide: qsTr("Hide advanced settings")
-    property string advancedAccountSettings: qsTr("Advanced account settings")
-    property string encryptAccount: qsTr("Set account password")
+    property string advancedAccountSettings: qsTr("Advanced identity settings")
+    property string advancedSipAccountSettings: qsTr("Advanced account settings")
+    property string encryptAccount: qsTr("Set identity password")
     property string customizeProfile: qsTr("Customize profile")
-    property string encryptTitle: qsTr("Set account password")
-    property string encryptDescription: qsTr("A Jami account is created and stored locally only on this device, as an archive containing your account keys. Access to this archive can optionally be protected with a password.")
+    property string encryptTitle: qsTr("Set identity password")
+    property string encryptDescription: qsTr("A Jami identity is created and stored locally only on this device, as an archive containing your identity keys. Access to this archive can optionally be protected with a password.")
     property string encryptWarning: qsTr("Please note that if you lose your password, it CANNOT be recovered!")
     property string enterNickname: qsTr("Enter nickname, surname…")
-    property string linkTitle: qsTr("Use this account on other devices")
-    property string linkDescription: qsTr("This account is created and stored locally, if you want to use it on another device you have to link the new device to this account.")
+    property string linkTitle: qsTr("Use this identity on other devices")
+    property string linkDescription: qsTr("This identity is created and stored locally, if you want to use it on another device you have to link the new device to this identity.")
     property string linkAnotherDevice: qsTr("Link device")
 
     // NameRegistrationDialog
@@ -637,11 +643,11 @@ Item {
     property string identity: qsTr("Identity")
 
     // LinkedDevices
-    property string tipLinkNewDevice: qsTr("Link new device to this account")
-    property string linkDevice: qsTr("Exporting account…")
+    property string tipLinkNewDevice: qsTr("Link new device to this identity")
+    property string linkDevice: qsTr("Exporting identity…")
     property string removeDevice: qsTr("Remove device")
-    property string confirmRemoveDevice: qsTr("Do you want to unlink the selected device? To continue, enter account password and click Unlink.")
-    property string yourPinIs: qsTr("Account PIN code is:")
+    property string confirmRemoveDevice: qsTr("Do you want to unlink the selected device? To continue, enter identity password and click Unlink.")
+    property string yourPinIs: qsTr("Identity PIN code is:")
     property string linkDeviceNetWorkError: qsTr("A network error occurred while linking the device. Please try again later.")
 
     // BannedContacts
@@ -650,8 +656,11 @@ Item {
     property string blockedContacts: qsTr("Blocked contacts")
 
     // DeleteAccountDialog
-    property string confirmDeleteAccount: qsTr("Do you want to delete this account? To continue, click Delete.")
-    property string deleteAccountInfo: qsTr("If the account has not been backed up or added to another device, the account and registered username will be IRREVOCABLY LOST.")
+    property string confirmDeleteAccount: qsTr("Do you want to delete this identity? To continue, click Delete.")
+    property string deleteSipAccount: qsTr("Delete account")
+    property string confirmDeleteSipAccount: qsTr("Do you want to delete this account? To continue, click Delete.")
+    property string deleteSipAccountInfo: qsTr("This will remove the SIP account and its settings from Jami.")
+    property string deleteAccountInfo: qsTr("If the identity has not been backed up or added to another device, the identity and registered username will be IRREVOCABLY LOST.")
 
     // DeviceItemDelegate
     property string saveNewDeviceName: qsTr("Save")
@@ -679,8 +688,8 @@ Item {
     property string systemApiEnableServer: qsTr("Enable local API server")
     property string systemApiEnableServerTooltip: qsTr("Start a local HTTP server that external applications can use to interact with Jami")
     property string systemApiServerSectionTitle: qsTr("Local API server")
-    property string systemApiServerInfoTitle: qsTr("API access is managed per account")
-    property string systemApiServerInfoMessage: qsTr("Configure the local server here, then open App access in the current account settings to create and revoke tokens.")
+    property string systemApiServerInfoTitle: qsTr("API access is managed separately for each identity or SIP account")
+    property string systemApiServerInfoMessage: qsTr("Configure the local server here, then open App access for the current identity or SIP account to create and revoke tokens.")
     property string systemApiOpenAppAccess: qsTr("Open App access")
     property string systemApiServerPort: qsTr("Server port")
     property string systemApiServerRunning: qsTr("Server running on port %1")
@@ -780,13 +789,13 @@ Item {
     // ImportFromBackupPage
     property string archive: qsTr("Archive")
     property string openFile: qsTr("Open file")
-    property string importAccountArchive: qsTr("Create account from backup")
-    property string connectFromBackup: qsTr("Restore account from backup")
-    property string generatingAccount: qsTr("Generating account…")
+    property string importAccountArchive: qsTr("Create identity from backup")
+    property string connectFromBackup: qsTr("Restore identity from backup")
+    property string generatingAccount: qsTr("Generating identity…")
     property string importFromArchiveBackup: qsTr("Import from archive backup")
-    property string importFromArchiveBackupDescription: qsTr("Import Jami account from local archive file.")
+    property string importFromArchiveBackupDescription: qsTr("Import Jami identity from local archive file.")
     property string selectArchiveFile: qsTr("Select archive file")
-    property string passwordArchive: qsTr("If the account is password protected, please fill the following field.")
+    property string passwordArchive: qsTr("If the identity is password protected, please fill the following field.")
 
     // ImportFromDevicePage
     property string importButton: qsTr("Import")
@@ -794,26 +803,26 @@ Item {
 
     // LinkDevicesDialog
     property string close: qsTr("Close")
-    property string enterAccountPassword: qsTr("Enter account password")
-    property string enterPasswordPinCode: qsTr("This account is password protected, enter the password to generate PIN code.")
+    property string enterAccountPassword: qsTr("Enter identity password")
+    property string enterPasswordPinCode: qsTr("This identity is password protected, enter the password to generate PIN code.")
     property string addDevice: qsTr("Add Device")
     property string linkNewDevice: qsTr("Link new device")
     property string linkDeviceConnecting: qsTr("Connecting to the new device…")
-    property string linkDeviceInProgress: qsTr("The export account operation to the new device is in progress.\nPlease confirm the import on the new device.")
-    property string linkDeviceScanQR: qsTr("On the new device, initiate a new account.\nSelect Add account → Connect from another device.\nWhen ready, scan the QR code.")
+    property string linkDeviceInProgress: qsTr("The identity is being transferred to the new device.\nPlease confirm the import on the new device.")
+    property string linkDeviceScanQR: qsTr("On the new device, choose the option to connect from another device.\nWhen ready, scan the QR code.")
     property string linkDeviceEnterManually: qsTr("Alternatively, enter the authentication code manually.")
     property string linkDeviceEnterCodePlaceholder: qsTr("Enter authentication code")
-    property string linkDeviceAllSet: qsTr("The account was imported successfully.")
-    property string linkDeviceFoundAddress: qsTr("New device connected at the following IP address. Is that you? To continue the export account operation, click Confirm.")
+    property string linkDeviceAllSet: qsTr("The identity was imported successfully.")
+    property string linkDeviceFoundAddress: qsTr("A new device connected at the following IP address. Is that you? To continue transferring the identity, click Confirm.")
     property string linkDeviceNewDeviceIP: qsTr("New device IP address: %1")
     property string linkDeviceCloseWarningTitle: qsTr("Do you want to exit?")
-    property string linkDeviceCloseWarningMessage: qsTr("Exiting will cancel the import account operation.")
+    property string linkDeviceCloseWarningMessage: qsTr("Exiting will cancel the identity import.")
     property string linkDeviceNoVideoMessage: qsTr("No video available, please check your devices.")
 
     // PasswordDialog
     property string enterPassword: qsTr("Enter password")
     property string enterCurrentPassword: qsTr("Enter current password")
-    property string confirmRemoval: qsTr("Enter account password to confirm the removal of this device")
+    property string confirmRemoval: qsTr("Enter identity password to confirm the removal of this device")
     property string enterNewPassword: qsTr("Enter new password")
     property string confirmNewPassword: qsTr("Confirm new password")
     property string change: qsTr("Change")
@@ -870,7 +879,7 @@ Item {
     property string profile: qsTr("Profile")
 
     // RevokeDevicePasswordDialog
-    property string confirmRemovalRequest: qsTr("Enter the account password to confirm the removal of this device")
+    property string confirmRemovalRequest: qsTr("Enter the identity password to confirm the removal of this device")
 
     // SelectScreen
     property string selectScreen: qsTr("Select screen to share")
@@ -882,27 +891,27 @@ Item {
 
     // UserProfile
     property string qrCode: qsTr("QR code")
-    property string shareAccount: qsTr("Share account")
+    property string shareAccount: qsTr("Share identity")
 
     // WelcomePage
-    property string linkFromAnotherDevice: qsTr("Link this device to an existing account")
+    property string linkFromAnotherDevice: qsTr("Link this device to an existing identity")
     property string importAccountFromAnotherDevice: qsTr("Import from another device")
     property string importAccountFromBackup: qsTr("Import from an archive backup")
     property string advancedFeatures: qsTr("Advanced features")
     property string showAdvancedFeatures: qsTr("Show advanced features")
     property string hideAdvancedFeatures: qsTr("Hide advanced features")
     property string connectJAMSServer: qsTr("Connect to management server")
-    property string createFromJAMS: qsTr("Create account from management server")
+    property string createFromJAMS: qsTr("Create identity from management server")
     property string addSIPAccount: qsTr("Configure SIP account")
-    property string errorCreateAccount: qsTr("An error occurred while creating the account. Check credentials and try again.")
+    property string errorCreateAccount: qsTr("Setup failed. Check your credentials and try again.")
     property string createNewRV: qsTr("Create rendezvous point")
-    property string joinJami: qsTr("Create Jami account")
-    property string createNewJamiAccount: qsTr("Create new Jami account")
+    property string joinJami: qsTr("Create Jami identity")
+    property string createNewJamiAccount: qsTr("Create new Jami identity")
     property string createNewSipAccount: qsTr("Create new SIP account")
     property string aboutJami: qsTr("About Jami")
     property string introductionJami: qsTr("Share freely and privately with Jami")
-    property string alreadyHaveAccount: qsTr("I already have an account")
-    property string useExistingAccount: qsTr("Use existing Jami account")
+    property string alreadyHaveAccount: qsTr("I already have an identity")
+    property string useExistingAccount: qsTr("Use existing Jami identity")
     property string welcomeToJami: qsTr("Welcome to Jami")
 
     // SmartList
@@ -1110,10 +1119,11 @@ Item {
     property string identifierRegisterName: qsTr("Show registered name")
 
     // ManageAccount
-    property string enableAccountDescription: qsTr("Enabling your account allows you to be contacted on Jami")
+    property string enableAccountDescription: qsTr("Enabling your identity allows you to be contacted on Jami")
+    property string enableSipAccountDescription: qsTr("Enable this SIP account to receive calls")
 
     // CreateAccount
-    property string encryptWithPassword: qsTr("Set account password")
+    property string encryptWithPassword: qsTr("Set identity password")
     property string customizeYourProfile: qsTr("Customize profile")
 
     // General
@@ -1328,10 +1338,10 @@ Item {
     property string noParticipantsInConference: qsTr("You're the only one here!")
 
     // Accessibility
-    property string switchToAccount: qsTr("Press enter to switch to this account")
+    property string switchToAccount: qsTr("Press Enter to switch to this entry")
     property string qrCodeExplanation: qsTr("Display your QR code to allow other users to scan it and add you as a contact")
-    property string accountList: qsTr("Account list")
-    property string accountListDescription: qsTr("Use arrows to switch between available accounts")
+    property string accountList: qsTr("Identities and SIP accounts")
+    property string accountListDescription: qsTr("Use the arrow keys to switch between entries")
     property string languageComboBoxExplanation: qsTr("Select the user interface language")
     property string backButtonExplanation: qsTr("Go back to the previous page")
     property string adviceBox: qsTr("Advice Box")

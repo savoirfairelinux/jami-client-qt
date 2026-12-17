@@ -41,17 +41,22 @@ SidePanelBase {
     signal updated
 
     function getHeaders() {
+        const isSIP = CurrentAccount.type === Profile.Type.SIP;
+        const settingsTitle = isSIP ? JamiStrings.sipAccountSettingsMenuTitle : JamiStrings.accountSettingsMenuTitle;
+        const manageTitle = isSIP ? JamiStrings.manageSipAccountSettingsTitle : JamiStrings.manageAccountSettingsTitle;
+        const searchTerms = ["account", "identity"];
         if (AppVersionManager.isUpdaterEnabled()) {
             return [
                         {
-                            "title": JamiStrings.accountSettingsMenuTitle,
+                            "title": settingsTitle,
+                            "searchTerms": searchTerms,
                             "icon": JamiResources.account_24dp_svg,
                             "first": 0,
                             "last": 6,
                             "children": [
                                 {
                                     "id": 0,
-                                    "title": JamiStrings.manageAccountSettingsTitle
+                                    "title": manageTitle
                                 },
                                 {
                                     "id": 1,
@@ -154,14 +159,15 @@ SidePanelBase {
         } else {
             return [
                         {
-                            "title": JamiStrings.accountSettingsMenuTitle,
+                            "title": settingsTitle,
+                            "searchTerms": searchTerms,
                             "icon": JamiResources.account_24dp_svg,
                             "first": 0,
                             "last": 6,
                             "children": [
                                 {
                                     "id": 0,
-                                    "title": JamiStrings.manageAccountSettingsTitle
+                                    "title": manageTitle
                                 },
                                 {
                                     "id": 1,

@@ -27,6 +27,10 @@ import "../../../src/app/settingsview"
 import "../../../src/app/commoncomponents"
 
 TestWrapper {
+    DeleteAccountDialog {
+        id: deleteDialog
+    }
+
     SettingsSidePanel {
         id: uut
 
@@ -47,6 +51,18 @@ TestWrapper {
         TestCase {
             name: "WelcomePage to different account creation page and return back"
             when: windowShown
+
+            function test_deleteDialogUsesTerminologyForSelectedType_data() {
+                return [
+                    {tag: "jami", sip: false, title: "Delete identity"},
+                    {tag: "sip", sip: true, title: "Delete account"}
+                ];
+            }
+
+            function test_deleteDialogUsesTerminologyForSelectedType(data) {
+                deleteDialog.isSIP = data.sip;
+                compare(deleteDialog.titleText, data.title);
+            }
 
             function test_retranslate() {
                 spyUpdated.clear()

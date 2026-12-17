@@ -20,7 +20,9 @@ import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import QtQuick.Controls.impl
 
+import net.jami.Adapters 1.1
 import net.jami.Constants 1.1
+import net.jami.Models 1.1
 import "../mainview/components"
 
 BaseModalDialog {
@@ -63,7 +65,7 @@ BaseModalDialog {
             errorDescription = JamiStrings.sipResponse415Description;
             showHelpBox = true;
             helpBoxTextValue = JamiStrings.sipResponseHowDoIChangeMyCodecs;
-            showMoreTextValue = JamiStrings.sipResponseCodecsHowTo;
+            showMoreTextValue = CurrentAccount.type === Profile.Type.SIP ? JamiStrings.sipResponseCodecsHowTo : JamiStrings.identityCodecsHowTo;
             break;
         default:
             return;

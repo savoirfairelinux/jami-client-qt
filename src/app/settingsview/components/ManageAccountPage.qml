@@ -33,7 +33,7 @@ SettingsPageBase {
 
     onNavigateToMainView: viewNode.dismiss()
 
-    title: JamiStrings.manageAccountSettingsTitle
+    title: root.isSIP ? JamiStrings.manageSipAccountSettingsTitle : JamiStrings.manageAccountSettingsTitle
 
     flickableContent: ColumnLayout {
         id: manageAccountColumnLayout
@@ -55,7 +55,7 @@ SettingsPageBase {
                 Layout.alignment: Qt.AlignLeft
                 Layout.fillWidth: true
 
-                text: JamiStrings.enableAccountSettingsTitle
+                text: root.isSIP ? JamiStrings.enableSipAccountSettingsTitle : JamiStrings.enableAccountSettingsTitle
                 color: JamiTheme.textColor
                 horizontalAlignment: Text.AlignLeft
                 verticalAlignment: Text.AlignVCenter
@@ -70,7 +70,7 @@ SettingsPageBase {
 
                 Layout.alignment: Qt.AlignLeft
                 Layout.fillWidth: true
-                labelText: JamiStrings.enableAccountDescription
+                labelText: root.isSIP ? JamiStrings.enableSipAccountDescription : JamiStrings.enableAccountDescription
 
                 widthOfSwitch: 60
                 heightOfSwitch: 30
@@ -389,7 +389,7 @@ SettingsPageBase {
                 Layout.alignment: Qt.AlignLeft
                 Layout.preferredWidth: parent.width
 
-                text: JamiStrings.deleteAccountTitle
+                text: root.isSIP ? JamiStrings.deleteSipAccount : JamiStrings.deleteAccountTitle
                 color: JamiTheme.textColor
                 horizontalAlignment: Text.AlignLeft
                 verticalAlignment: Text.AlignVCenter
@@ -427,7 +427,7 @@ SettingsPageBase {
 
                 color: JamiTheme.buttonTintedRed
                 iconSource: JamiResources.delete_forever_24dp_svg
-                text: JamiStrings.deleteAccount
+                text: root.isSIP ? JamiStrings.deleteSipAccount : JamiStrings.deleteAccount
 
                 onClicked: {
                     var dlg = viewCoordinator.presentDialog(appWindow, "commoncomponents/DeleteAccountDialog.qml", {
