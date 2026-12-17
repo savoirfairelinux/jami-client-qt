@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "914f395f_a405b878",
+        "filename": "src/app/mainview/components/CreateConversationDialog.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 192,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-17T16:43:23Z",
+      "side": 1,
+      "message": "[warning] Line 192: 🟡 The audience page is not scrollable, but the dialog height is capped by the parent. On short windows or with enlarged fonts/long translations, the added labels and toggle can exceed the available content height, leaving controls inaccessible. Make the audience controls scrollable when they do not fit, while retaining a usable contact list.",
+      "revId": "43fb846f9b51e0d7ed9691d7fdb100a86e4cb095",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "14e4aec4_5dee390b",
+        "filename": "tests/qml/src/tst_CreateConversationDialog.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 162,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-17T16:43:23Z",
+      "side": 1,
+      "message": "[warning] Line 162: 🟡 This only checks the switch state; the creation tests never turn it off or verify the invitation behavior. Add coverage that creates feeds with notifications on and off for both selected contacts and all contacts, and checks the silent flag on invitations, including a future automatic invite.",
+      "revId": "43fb846f9b51e0d7ed9691d7fdb100a86e4cb095",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
