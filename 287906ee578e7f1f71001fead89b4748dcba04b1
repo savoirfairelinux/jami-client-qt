@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1a4149ec_b7eb7867",
+        "filename": "src/app/net/jami/Constants/JamiStrings.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 71,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-17T15:22:55Z",
+      "side": 1,
+      "message": "[warning] Line 71: 🟡 Changing `qsTr` source text while leaving the catalogs unchanged orphans the existing translations: Qt looks up the new source string, so translated builds fall back to English for these labels (and the other renamed strings in this file). Please preserve the existing translation keys or update the catalog entries alongside the source changes.",
+      "revId": "287906ee578e7f1f71001fead89b4748dcba04b1",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
