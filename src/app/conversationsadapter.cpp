@@ -1011,7 +1011,9 @@ ConversationsAdapter::invitationCandidates(const QString& conversationId, const 
 }
 
 bool
-ConversationsAdapter::inviteToConversation(const QString& conversationId, const QStringList& sourceConversationIds)
+ConversationsAdapter::inviteToConversation(const QString& conversationId,
+                                           const QStringList& sourceConversationIds,
+                                           bool silent)
 {
     auto* model = lrcInstance_->getCurrentConversationModel();
     if (!model)
@@ -1020,7 +1022,7 @@ ConversationsAdapter::inviteToConversation(const QString& conversationId, const 
     if (uris.isEmpty())
         return false;
     for (const auto& uri : uris)
-        model->addConversationMember(conversationId, uri);
+        model->addConversationMember(conversationId, uri, silent);
     return true;
 }
 
