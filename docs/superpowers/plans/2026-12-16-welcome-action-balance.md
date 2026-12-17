@@ -1,0 +1,84 @@
+# Welcome Action Balance Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Rebalance the welcome page around a vertically centered primary action and bottom-pinned utility controls.
+
+**Architecture:** Split the page's single column into anchored logo, action, and utility regions in `WelcomePage.qml`. Keep shared `WelcomeButton` styling unchanged and constrain only the primary action instance.
+
+**Tech Stack:** Qt 6, QML, Qt Quick Test, CMake/Ninja.
+
+**Spec:** `docs/superpowers/specs/2026-12-16-welcome-action-balance-design.md`
+
+## Global Constraints
+
+- Keep the logo's top edge at 32 px.
+- Center the "Get started" button's vertical midpoint on the page.
+- Set the primary button's width to 360 px, subject to available screen width.
+- Remove bold weight only from "By word of mouth."
+- Keep the language control at the bottom and "About Jami" immediately above it.
+- Preserve action copy, order, image, scrim, theme colors, and shared button defaults.
+
+## Review Focus
+
+- Short window heights: the primary center and bottom controls must not overlap; pin tests at 700 px, the current target height.
+- Narrow windows: the primary width must shrink to available content width rather than overflow; test 380 px and 600 px.
+- Wide windows: the 360 px primary width must stay visually compact; test 1600 px.
+- Theme changes: text weight and control ordering must remain stable; test the title weight and positions only.
+- Shared controls: only the welcome-page primary button changes; existing shared-button defaults must keep passing.
+
+---
+
+### Task 1: Rebalance the welcome page hierarchy
+
+**Files:**
+- Modify: `src/app/wizardview/components/WelcomePage.qml`
+- Test: `tests/qml/src/tst_WizardWelcomePage.qml`
+
+**Interfaces:**
+- Consumes: existing `welcomeLogo`, `newAccountButton`, `btnAboutPopUp`, and `langComboBoxSetting` objects.
+- Produces: a primary action centered on `root.height / 2`, a 360 px maximum-width pill, regular title weight, and a bottom utility stack ending at the page bottom.
+
+- [x] **Step 1: Add focused layout assertions**
+
+Add `test_primaryActionIsCenteredAndCompact()` to assert:
+- `Math.round(newAccountButton.mapToItem(uut, 0, height / 2).y)` equals `Math.round(uut.height / 2)`.
+- `newAccountButton.width` equals `348` at 380 px and `360` at 600, 900, and 1600 px.
+- `introduction.font.bold` is false.
+
+Add `test_utilitiesStayOrderedAtBottom()` to assert:
+- `langComboBoxSetting.mapToItem(uut, 0, height).y` equals `uut.height`.
+- `btnAboutPopUp` is immediately above the language control without overlap.
+
+- [x] **Step 2: Run the focused test and confirm it fails**
+
+Run:
+
+```bash
+QT_QPA_PLATFORM=offscreen .build-tests/tests/qml_tests \
+  -input tests/qml/src/tst_WizardWelcomePage.qml --mutejamid
+```
+
+Expected: the new tests fail because the primary button is near the top, is full-width, and the language control is not bottom-pinned.
+
+- [x] **Step 3: Split and position the welcome layout**
+
+In `WelcomePage.qml`, keep the logo at the top. Place the title, actions, and claims in an anchored column whose y position is calculated to center `newAccountButton` vertically. Give only `newAccountButton` a 360 px maximum preferred width. Place About and language controls in a bottom-anchored column with About first and language last, with no extra bottom margin. Set the title's `font.bold` to false.
+
+- [x] **Step 4: Run focused and complete QML tests**
+
+Run the Step 2 focused command and then:
+
+```bash
+ctest --test-dir .build-tests -R '^Qml_Tests$' --output-on-failure
+```
+
+Expected: focused tests pass. The full suite may retain the known four pre-existing `AllSharedServices` failures; no additional failures are acceptable.
+
+- [x] **Step 5: Build, install, relaunch, and verify**
+
+Build the production target, install to `/usr/local`, stop only the current Jami PID, and relaunch from `/` with logs at `~/jami-debug-welcome-balance.log`. Capture 600x700, 900x700, and 1600x700 for visual confirmation.
+
+- [x] **Step 6: Commit**
+
+Commit only the welcome page, focused test, spec, and plan with the subject `ui: center welcome primary action`.

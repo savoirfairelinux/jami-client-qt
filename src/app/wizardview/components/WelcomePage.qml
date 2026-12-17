@@ -29,7 +29,10 @@ Rectangle {
     id: root
 
     property int itemWidth: 188
-    property int preferredHeight: welcomePageColumnLayout.implicitHeight + 2 * JamiTheme.wizardViewPageBackButtonMargins
+    property int preferredHeight: 32 + welcomeLogo.height
+                                  + welcomePageColumnLayout.implicitHeight
+                                  + welcomeUtilityLayout.implicitHeight
+                                  + 2 * JamiTheme.wizardViewPageBackButtonMargins
 
     signal showThisPage
 
@@ -107,12 +110,10 @@ Rectangle {
         z: 2
 
         ColumnLayout {
-            id: welcomePageColumnLayout
-
             spacing: 0
 
             x: (parent.width - width) / 2
-            y: 0
+            y: 32
             width: Math.min(480, parent.width - JamiTheme.preferredMarginSize * 2)
 
             Image {
@@ -121,8 +122,6 @@ Rectangle {
                 objectName: "welcomeLogo"
 
                 Layout.alignment: Qt.AlignHCenter
-                Layout.topMargin: 32
-                Layout.bottomMargin: 28
                 Layout.preferredWidth: 234
                 Layout.preferredHeight: 234 * implicitHeight / Math.max(implicitWidth, 1)
 
@@ -131,9 +130,23 @@ Rectangle {
                 fillMode: Image.PreserveAspectFit
                 Accessible.ignored: true
             }
+        }
+
+        ColumnLayout {
+            id: welcomePageColumnLayout
+
+            objectName: "welcomeActionsArea"
+
+            spacing: 0
+
+            x: (parent.width - width) / 2
+            y: root.height / 2 - newAccountButton.y - newAccountButton.height / 2
+            width: Math.min(480, parent.width - JamiTheme.preferredMarginSize * 2)
 
             Text {
                 id: introduction
+
+                objectName: "welcomeIntroduction"
 
                 Layout.fillWidth: true
                 Layout.bottomMargin: 20
@@ -143,7 +156,7 @@ Rectangle {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 font.pixelSize: 34
-                font.bold: true
+                font.bold: false
                 font.letterSpacing: -0.3
 
                 Accessible.role: Accessible.Heading
@@ -155,7 +168,11 @@ Rectangle {
 
                 objectName: "newAccountButton"
 
+                Layout.alignment: Qt.AlignHCenter
                 Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                Layout.preferredWidth: 360
+                Layout.maximumWidth: 360
                 Layout.topMargin: 12
 
                 primary: true
@@ -239,9 +256,21 @@ Rectangle {
                     }
                 }
             }
+        }
+
+        ColumnLayout {
+            id: welcomeUtilityLayout
+
+            spacing: 0
+
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            width: Math.min(480, parent.width - JamiTheme.preferredMarginSize * 2)
 
             NewMaterialButton {
                 id: btnAboutPopUp
+
+                objectName: "aboutJamiButton"
 
                 Layout.alignment: Qt.AlignHCenter
 
@@ -253,6 +282,8 @@ Rectangle {
 
             SettingsComboBox {
                 id: langComboBoxSetting
+
+                objectName: "welcomeLanguageControl"
 
                 // This component is not yet accessible via keyboard navigation because our comboboxes
                 // are currently broken from an accessibility standpoint. The fix would be to

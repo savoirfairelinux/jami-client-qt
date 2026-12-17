@@ -111,6 +111,47 @@ TestWrapper {
             }
         }
 
+        function test_primaryActionIsCenteredAndCompact() {
+            const primaryAction = findChild(uut, "newAccountButton");
+            const actionsArea = findChild(uut, "welcomeActionsArea");
+            const introduction = findChild(uut, "welcomeIntroduction");
+            verify(primaryAction);
+            verify(actionsArea);
+            verify(introduction);
+
+            const originalWidth = uut.width;
+            const widths = [
+                {page: 380, button: 348},
+                {page: 600, button: 360},
+                {page: 900, button: 360},
+                {page: 1600, button: 360}
+            ];
+            for (const testCase of widths) {
+                uut.width = testCase.page;
+                wait(0);
+                compare(Math.round(uut.width), testCase.page);
+                compare(Math.round(actionsArea.width), Math.min(480, testCase.page - 32));
+                compare(Math.round(primaryAction.mapToItem(uut, 0, primaryAction.height / 2).y),
+                        Math.round(uut.height / 2));
+                compare(Math.round(primaryAction.width), testCase.button);
+            }
+            uut.width = originalWidth;
+
+            verify(!introduction.font.bold);
+        }
+
+        function test_utilitiesStayOrderedAtBottom() {
+            const aboutButton = findChild(uut, "aboutJamiButton");
+            const languageControl = findChild(uut, "welcomeLanguageControl");
+            verify(aboutButton);
+            verify(languageControl);
+
+            compare(Math.round(languageControl.mapToItem(uut, 0, languageControl.height).y),
+                    Math.round(uut.height));
+            compare(Math.round(aboutButton.mapToItem(uut, 0, aboutButton.height).y),
+                    Math.round(languageControl.mapToItem(uut, 0, 0).y));
+        }
+
         Component {
             id: defaultPrimaryButtonComponent
 
