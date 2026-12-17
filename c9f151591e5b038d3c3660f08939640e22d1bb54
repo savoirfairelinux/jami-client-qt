@@ -34,6 +34,24 @@
       "parentUuid": "8a190b21_42afda7a",
       "revId": "c9f151591e5b038d3c3660f08939640e22d1bb54",
       "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "54742b26_38790fbd",
+        "filename": "src/core/conversationmodel_contacts.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 691,
+      "author": {
+        "id": 1141
+      },
+      "writtenOn": "2026-12-17T16:54:26Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "95e73778_b2442c50",
+      "revId": "c9f151591e5b038d3c3660f08939640e22d1bb54",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
     }
   ]
 }
