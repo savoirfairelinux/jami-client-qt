@@ -154,7 +154,7 @@ Rectangle {
                 objectName: "welcomeIntroduction"
 
                 Layout.fillWidth: true
-                Layout.bottomMargin: 36
+                Layout.bottomMargin: 68
 
                 text: JamiStrings.welcomeTitle
                 color: JamiTheme.welcomeInk
@@ -223,7 +223,7 @@ Rectangle {
                 objectName: "welcomeClaims"
 
                 Layout.fillWidth: true
-                Layout.topMargin: 28
+                Layout.topMargin: 60
 
                 spacing: 8
 

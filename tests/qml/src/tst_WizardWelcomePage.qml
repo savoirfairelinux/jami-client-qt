@@ -182,10 +182,10 @@ TestWrapper {
 
             compare(Math.round(primaryAction.mapToItem(uut, 0, 0).y
                                - introduction.mapToItem(uut, 0, introduction.height).y),
-                    48);
+                    80);
             compare(Math.round(claims.mapToItem(uut, 0, 0).y
                                - advancedAction.mapToItem(uut, 0, advancedAction.height).y),
-                    28);
+                    60);
         }
 
         Component {

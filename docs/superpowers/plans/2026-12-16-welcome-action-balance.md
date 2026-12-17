@@ -94,3 +94,49 @@ Build the production target, install to `/usr/local`, stop only the current Jami
 - [x] **Step 6: Commit**
 
 Commit only the welcome page, focused test, spec, and plan with the subject `ui: center welcome primary action`.
+
+---
+
+### Task 2: Increase the action spacing again
+
+**Files:**
+- Modify: `src/app/wizardview/components/WelcomePage.qml`
+- Test: `tests/qml/src/tst_WizardWelcomePage.qml`
+
+**Interfaces:**
+- Consumes: the existing 48 px title/primary gap and 28 px Advanced/claims gap.
+- Produces: 80 px and 60 px gaps respectively, without changing the 360 px primary width or utility anchoring.
+
+- [x] **Step 1: Update the spacing assertions**
+
+Change `test_actionsHaveMoreVerticalBreathingRoom()` to expect 80 px between
+the title and primary action and 60 px between Advanced and claims.
+
+- [x] **Step 2: Run the focused test and confirm it fails**
+
+Run:
+
+```bash
+QT_QPA_PLATFORM=offscreen .build-tests/tests/qml_tests \
+  -input tests/qml/src/tst_WizardWelcomePage.qml --mutejamid
+```
+
+Expected: only the spacing assertion fails because the current gaps are 48 px
+and 28 px.
+
+- [x] **Step 3: Add 32 px to both QML margins**
+
+In `WelcomePage.qml`, set `introduction.Layout.bottomMargin` to 68 and
+`claims.Layout.topMargin` to 60. Recalculate and preserve the non-overlap
+behavior through `preferredHeight`.
+
+- [x] **Step 4: Run focused tests and build production**
+
+Run the Step 2 command and `cmake --build build-global-sunset --target jami
+--parallel 32`. Expected: 11 focused tests pass and the production target links.
+
+- [x] **Step 5: Install, relaunch, and commit**
+
+Install the new binary, relaunch Jami with
+`~/jami-debug-welcome-balance.log`, and commit the page, test, spec, and plan
+with subject `ui: increase welcome action spacing`.
