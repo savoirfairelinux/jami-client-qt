@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "42d16cca_5110d3c0",
+        "filename": "src/app/wizardview/components/CreateAccountPage.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-17T02:54:13Z",
+      "side": 1,
+      "message": "[warning] Line 56: 🟡 This handler drops `errorMessage` and only re-enables the button. `WizardView` passes the creation failure text here, so a failed identity creation gives the user no explanation. Accept the message and expose it in the panel, as the other account-creation pages do.",
+      "revId": "564dafec4b0b300a1048c3fe40494a8afb19820c",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
