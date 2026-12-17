@@ -41,21 +41,29 @@ SidePanelBase {
     signal updated
 
     function getHeaders() {
+        const isSIP = CurrentAccount.type === Profile.Type.SIP;
+        const settingsTitle = isSIP ? JamiStrings.sipAccountSettingsMenuTitle : JamiStrings.accountSettingsMenuTitle;
+        const manageTitle = isSIP ? JamiStrings.manageSipAccountSettingsTitle : JamiStrings.manageAccountSettingsTitle;
+        const searchTerms = ["account", "identity"];
+        const profileTerms = isSIP ? [] : ["profile", "avatar", "display name"];
         if (AppVersionManager.isUpdaterEnabled()) {
             return [
                         {
-                            "title": JamiStrings.accountSettingsMenuTitle,
+                            "title": settingsTitle,
+                            "searchTerms": searchTerms,
                             "icon": JamiResources.account_24dp_svg,
                             "first": 0,
                             "last": 6,
                             "children": [
                                 {
                                     "id": 0,
-                                    "title": JamiStrings.manageAccountSettingsTitle
+                                    "title": manageTitle,
+                                    "searchTerms": profileTerms
                                 },
                                 {
                                     "id": 1,
-                                    "title": JamiStrings.customizeProfile
+                                    "title": JamiStrings.customizeProfile,
+                                    "visible": isSIP
                                 },
                                 {
                                     "id": 2,
@@ -154,18 +162,21 @@ SidePanelBase {
         } else {
             return [
                         {
-                            "title": JamiStrings.accountSettingsMenuTitle,
+                            "title": settingsTitle,
+                            "searchTerms": searchTerms,
                             "icon": JamiResources.account_24dp_svg,
                             "first": 0,
                             "last": 6,
                             "children": [
                                 {
                                     "id": 0,
-                                    "title": JamiStrings.manageAccountSettingsTitle
+                                    "title": manageTitle,
+                                    "searchTerms": profileTerms
                                 },
                                 {
                                     "id": 1,
-                                    "title": JamiStrings.customizeProfile
+                                    "title": JamiStrings.customizeProfile,
+                                    "visible": isSIP
                                 },
                                 {
                                     "id": 2,
@@ -282,7 +293,10 @@ SidePanelBase {
 
         function onTypeChanged() {
             updateModel();
-            select(-1);
+            if (root.visible && root.currentIndex === 1 && CurrentAccount.type !== Profile.Type.SIP)
+                root.open(0);
+            else
+                root.select(-1);
         }
     }
 

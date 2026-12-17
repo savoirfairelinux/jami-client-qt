@@ -32,6 +32,15 @@ TestWrapper {
 
         width: 400
         height: 600
+        property string accountAtWizardClose
+
+        Connections {
+            target: WizardViewStepModel
+
+            function onCloseWizardView() {
+                uut.accountAtWizardClose = CurrentAccount.id;
+            }
+        }
 
         function clearSignalSpy() {
             spyAccountIsReady.clear()
@@ -55,6 +64,13 @@ TestWrapper {
 
             target: AccountAdapter
             signalName: "accountRemoved"
+        }
+
+        SignalSpy {
+            id: spyAdapterAccountAdded
+
+            target: AccountAdapter
+            signalName: "accountAdded"
         }
 
         SignalSpy {
@@ -94,6 +110,84 @@ TestWrapper {
         TestCase {
             name: "WelcomePage to different account creation page and return back"
             when: windowShown
+
+            function test_getStartedShowsUnifiedIdentityForm() {
+                const welcome = findChild(uut, "welcomePage");
+                const form = findChild(uut, "createAccountPage");
+                findChild(welcome, "newAccountButton").clicked();
+                try {
+                    tryCompare(form, "visible", true);
+                    for (const name of ["identityAvatarEditor", "displayNameEdit", "usernameEdit"]) {
+                        const field = findChild(form, name);
+                        verify(field && field.visible, name + " is visible");
+                    }
+                    compare(findChild(form, "displayNameEdit").placeholderText, "Display name");
+                    verify(findChild(form, "joinJamiButton").enabled);
+                } finally {
+                    WizardViewStepModel.previousStep();
+                }
+            }
+
+            function test_identityCreationKeepsDisplayNameAndClosesWizard() {
+                uut.clearSignalSpy();
+                const welcome = findChild(uut, "welcomePage");
+                const form = findChild(uut, "createAccountPage");
+                const displayName = "Test identity";
+                findChild(welcome, "newAccountButton").clicked();
+                findChild(form, "displayNameEdit").modifiedTextFieldContent = displayName;
+                findChild(form, "joinJamiButton").clicked();
+                try {
+                    if (spyAccountIsReady.count === 0)
+                        spyAccountIsReady.wait();
+                    compare(spyAccountIsReady.count, 1);
+                    compare(uut.accountAtWizardClose, spyAccountIsReady.signalArguments[0][0]);
+                    tryCompare(CurrentAccount, "alias", displayName);
+                    compare(spyCloseWizardView.count, 1);
+                } finally {
+                    if (spyAccountIsReady.count > 0) {
+                        AccountAdapter.deleteCurrentAccount();
+                        if (spyAccountIsRemoved.count === 0)
+                            spyAccountIsRemoved.wait();
+                    }
+                    if (spyCloseWizardView.count === 0)
+                        WizardViewStepModel.previousStep();
+                }
+            }
+
+            function test_usernameFailureKeepsCreatedIdentityAndOffersContinue() {
+                uut.clearSignalSpy();
+                spyAdapterAccountAdded.clear();
+                const accountCount = UtilsAdapter.getAccountListSize();
+                const welcome = findChild(uut, "welcomePage");
+                const form = findChild(uut, "createAccountPage");
+                const join = findChild(form, "joinJamiButton");
+                AccountAdapter.createJamiAccount({alias: "Test identity without username"});
+                try {
+                    if (spyAdapterAccountAdded.count === 0)
+                        spyAdapterAccountAdded.wait();
+                    const createdId = spyAdapterAccountAdded.signalArguments[0][0];
+                    compare(CurrentAccount.id, createdId);
+                    findChild(welcome, "newAccountButton").clicked();
+                    form.creatingIdentity = true;
+                    // Deliver the failure outcome without contacting the name service.
+                    AccountAdapter.accountAdded(createdId, 0, true, true);
+                    tryCompare(join, "text", JamiStrings.continueWithoutUsername);
+                    verify(join.enabled);
+                    compare(spyCloseWizardView.count, 0);
+                    join.clicked();
+                    compare(spyCloseWizardView.count, 1);
+                    compare(uut.accountAtWizardClose, createdId);
+                    compare(UtilsAdapter.getAccountListSize(), accountCount + 1);
+                } finally {
+                    if (UtilsAdapter.getAccountListSize() > accountCount && CurrentAccount.id.length > 0) {
+                        AccountAdapter.deleteCurrentAccount();
+                        if (spyAccountIsRemoved.count === 0)
+                            spyAccountIsRemoved.wait();
+                    }
+                    if (spyCloseWizardView.count === 0)
+                        WizardViewStepModel.previousStep();
+                }
+            }
 
             function test_welcomePageStepInStepOut() {
                 var controlPanelStackView = findChild(uut, "controlPanelStackView")
@@ -220,9 +314,6 @@ TestWrapper {
                 compare(CurrentAccount.hostname, serverName)
                 compare(CurrentAccount.password, password)
 
-                WizardViewStepModel.nextStep()
-
-                spyCloseWizardView.wait()
                 compare(spyCloseWizardView.count, 1)
 
                 AccountAdapter.deleteCurrentAccount()

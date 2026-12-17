@@ -1,19 +1,19 @@
 /*
-* Copyright (C) 2021-2026 Savoir-faire Linux Inc.
-*
-* This program is free software; you can redistribute it and/or modify
-* it under the terms of the GNU General Public License as published by
-* the Free Software Foundation; either version 3 of the License, or
-* (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program.  If not, see <https://www.gnu.org/licenses/>.
-*/
+ * Copyright (C) 2020-2026 Savoir-faire Linux Inc.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
@@ -28,27 +28,38 @@ import "../../settingsview/components"
 import "../../mainview/components"
 import "../../commoncomponents/contextmenu"
 
+// Single identity creation panel: photo, display name and username, all optional
+// except the username of a rendezvous point.
 Rectangle {
     id: root
 
     property bool isRendezVous: false
     property bool helpOpened: false
-    property int preferredHeight: createAccountStack.implicitHeight
-    property string chosenDisplayName: ""
+    property bool creatingIdentity: false
+    property string creationErrorMessage
+    readonly property bool usernameRegistrationFailed: WizardViewStepModel.accountWithFailedUsername.length > 0
+    property int preferredHeight: panel.implicitHeight + 2 * JamiTheme.wizardViewPageBackButtonMargins
+                                  + JamiTheme.wizardViewPageBackButtonSize
 
     signal showThisPage
 
     function initializeOnShowUp(isRdv) {
         root.isRendezVous = isRdv;
-        createAccountStack.currentIndex = 0;
         clearAllTextFields();
-        usernameEdit.forceActiveFocus();
+        UtilsAdapter.setTempCreationImageFromString("", "temp");
+        displayNameEdit.forceActiveFocus();
     }
 
     function clearAllTextFields() {
-        joinJamiButton.enabled = true;
-        encryptButton.enabled = true;
+        creatingIdentity = false;
+        creationErrorMessage = "";
+        displayNameEdit.modifiedTextFieldContent = "";
         usernameEdit.modifiedTextFieldContent = "";
+    }
+
+    function errorOccurred(message) {
+        creatingIdentity = false;
+        creationErrorMessage = message;
     }
 
     color: JamiTheme.secondaryBackgroundColor
@@ -57,13 +68,16 @@ Rectangle {
         target: WizardViewStepModel
 
         function onMainStepChanged() {
-            var currentMainStep = WizardViewStepModel.mainStep;
-            if (currentMainStep === WizardViewStepModel.MainSteps.NameRegistration) {
-                createAccountStack.currentIndex = nameRegistrationPage.stackIndex;
+            if (WizardViewStepModel.mainStep === WizardViewStepModel.MainSteps.NameRegistration) {
                 initializeOnShowUp(WizardViewStepModel.accountCreationOption
                                    === WizardViewStepModel.AccountCreationOption.CreateRendezVous);
                 root.showThisPage();
             }
+        }
+
+        function onCloseWizardView() {
+            if (root.creatingIdentity)
+                UtilsAdapter.setTempCreationImageFromString("", "temp");
         }
     }
 
@@ -75,177 +89,151 @@ Rectangle {
         }
     }
 
-    StackLayout {
-        id: createAccountStack
+    Rectangle {
+        id: panel
 
-        objectName: "createAccountStack"
-        anchors.fill: parent
+        objectName: "nameRegistrationPage"
 
-        Rectangle {
-            id: nameRegistrationPage
+        property real implicitHeight: panelLayout.implicitHeight + 2 * JamiTheme.preferredMarginSize
 
-            objectName: "nameRegistrationPage"
+        anchors.centerIn: parent
+        width: Math.min(480, root.width - JamiTheme.preferredMarginSize * 2)
+        height: implicitHeight
 
-            Layout.fillHeight: true
-            Layout.fillWidth: true
+        radius: 28
+        color: JamiTheme.primaryBackgroundColor
+        border.width: 1
+        border.color: JamiTheme.welcomeCardStroke
 
-            property int stackIndex: 0
+        ColumnLayout {
+            id: panelLayout
 
-            color: JamiTheme.secondaryBackgroundColor
+            anchors.fill: parent
+            anchors.margins: JamiTheme.preferredMarginSize
+            spacing: JamiTheme.wizardViewPageLayoutSpacing
 
-            ColumnLayout {
-                id: usernameColumnLayout
+            Label {
+                Layout.fillWidth: true
 
-                spacing: JamiTheme.wizardViewPageLayoutSpacing
+                text: root.isRendezVous ? JamiStrings.createNewRV : JamiStrings.createYourIdentity
+                horizontalAlignment: Text.AlignHCenter
+                color: JamiTheme.textColor
+                font.pixelSize: JamiTheme.wizardViewTitleFontPixelSize
+                font.bold: true
+                wrapMode: Text.WordWrap
 
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.verticalCenter: parent.verticalCenter
-                width: Math.max(508, root.width - 100)
+                Accessible.role: Accessible.Heading
+                Accessible.name: text
+                Accessible.focusable: true
+            }
 
-                Label {
+            Label {
+                Layout.fillWidth: true
 
-                    text: root.isRendezVous ? JamiStrings.createNewRV : JamiStrings.joinJami
-                    Layout.alignment: Qt.AlignCenter
-                    Layout.topMargin: JamiTheme.preferredMarginSize
-                    Layout.preferredWidth: Math.min(360, root.width - JamiTheme.preferredMarginSize
-                                                    * 2)
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
+                text: root.isRendezVous ? JamiStrings.chooseUsernameForRV : JamiStrings.identityOptionalSubtitle
+                horizontalAlignment: Text.AlignHCenter
+                color: JamiTheme.textColor
+                font.pixelSize: JamiTheme.wizardViewDescriptionFontPixelSize
+                wrapMode: Text.WordWrap
+                lineHeight: JamiTheme.wizardViewTextLineHeight
 
-                    color: JamiTheme.textColor
-                    font.pixelSize: JamiTheme.wizardViewTitleFontPixelSize
-                    wrapMode: Text.WordWrap
+                Accessible.role: Accessible.StaticText
+                Accessible.name: text
+                Accessible.focusable: true
+            }
 
-                    Accessible.role: Accessible.StaticText
-                    Accessible.name: text
-                    Accessible.focusable: true
-                }
+            PhotoboothView {
+                objectName: "identityAvatarEditor"
 
-                Label {
-                    text: root.isRendezVous ? JamiStrings.chooseUsernameForRV :
-                                              JamiStrings.chooseUsernameForAccount
-                    Layout.alignment: Qt.AlignCenter
-                    Layout.topMargin: JamiTheme.wizardViewDescriptionMarginSize
-                    Layout.preferredWidth: Math.min(360, root.width - JamiTheme.preferredMarginSize
-                                                    * 2)
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    color: JamiTheme.textColor
+                Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: JamiTheme.wizardViewDescriptionMarginSize
 
-                    font.pixelSize: JamiTheme.wizardViewDescriptionFontPixelSize
-                    wrapMode: Text.WordWrap
-                    lineHeight: JamiTheme.wizardViewTextLineHeight
+                avatarSize: 112
+                width: avatarSize
+                height: avatarSize
 
-                    Accessible.role: Accessible.StaticText
-                    Accessible.name: text
-                    Accessible.focusable: true
-                }
+                newItem: true
+                imageId: root.visible ? "temp" : ""
+            }
 
-                UsernameTextEdit {
-                    id: usernameEdit
-                    objectName: "usernameEdit"
+            NewMaterialTextField {
+                id: displayNameEdit
 
-                    accountId: ""
+                objectName: "displayNameEdit"
 
-                    Layout.topMargin: JamiTheme.wizardViewBlocMarginSize
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.maximumWidth: Math.min(440, root.width - JamiTheme.preferredMarginSize * 2)
+                Layout.fillWidth: true
+                enabled: !root.usernameRegistrationFailed
 
-                    textFieldContent: ""
+                leadingIconSource: JamiResources.account_24dp_svg
+                placeholderText: JamiStrings.displayName
+                supportingText: JamiStrings.identityDisplayNameHelper
 
-                    KeyNavigation.up: backButton
-                    KeyNavigation.down: joinJamiButton
+                KeyNavigation.up: backButton
+                KeyNavigation.down: usernameEdit
+            }
 
-                    Accessible.role: Accessible.EditableText
-                    Accessible.name: JamiStrings.chooseAUsername
-                }
+            UsernameTextEdit {
+                id: usernameEdit
 
-                NewMaterialButton {
-                    id: joinJamiButton
+                objectName: "usernameEdit"
 
-                    objectName: "joinJamiButton"
+                accountId: ""
+                isRendezVous: root.isRendezVous
 
-                    Layout.alignment: Qt.AlignCenter
-                    Layout.topMargin: JamiTheme.wizardViewBlocMarginSize
+                Layout.fillWidth: true
+                enabled: !root.usernameRegistrationFailed
+                Layout.topMargin: displayNameEdit.supportingText.length ? JamiTheme.newMaterialTextFieldSupportingTextTopPadding * 3 : 0
 
-                    implicitHeight: JamiTheme.newMaterialButtonSetupHeight
+                textFieldContent: ""
 
-                    z: -1
+                KeyNavigation.up: displayNameEdit
+                KeyNavigation.down: joinJamiButton
 
-                    filledButton: true
-                    toolTipText: usernameEdit.supportingText
+                Accessible.role: Accessible.EditableText
+                Accessible.name: JamiStrings.chooseAUsername
+            }
 
-                    font.capitalization: Font.AllUppercase
-                    text: !enabled ? JamiStrings.creatingAccount : root.isRendezVous
-                                     ? JamiStrings.chooseName : JamiStrings.joinJami
-                    enabled: usernameEdit.nameRegistrationState
-                             === UsernameTextEdit.NameRegistrationState.FREE
-                             || usernameEdit.nameRegistrationState
-                             === UsernameTextEdit.NameRegistrationState.BLANK
+            WelcomeButton {
+                id: joinJamiButton
 
+                objectName: "joinJamiButton"
 
-                    onClicked: {
-                        WizardViewStepModel.accountCreationInfo = JamiQmlUtils.setUpAccountCreationInputPara({
-                                                                                                                 "registeredName": usernameEdit.modifiedTextFieldContent,
-                                                                                                                 "alias": root.chosenDisplayName,
-                                                                                                                 "password": advancedButtons.chosenPassword,
-                                                                                                                 "avatar": UtilsAdapter.tempCreationImage(),
-                                                                                                                 "isRendezVous": root.isRendezVous
-                                                                                                             });
-                        if (usernameEdit.nameRegistrationState === UsernameTextEdit.NameRegistrationState.FREE) {
-                            enabled = false;
-                            encryptButton.enabled = false;
-                            WizardViewStepModel.nextStep();
-                        }
-                        if (usernameEdit.nameRegistrationState
-                                === UsernameTextEdit.NameRegistrationState.BLANK)
-                            popup.visible = true;
-                        UtilsAdapter.setTempCreationImageFromString("", "temp");
+                Layout.fillWidth: true
+                Layout.topMargin: JamiTheme.wizardViewBlocMarginSize
+
+                primary: true
+                text: root.usernameRegistrationFailed ? JamiStrings.continueWithoutUsername : root.creatingIdentity ? JamiStrings.creatingIdentity : root.isRendezVous ? JamiStrings.chooseName : JamiStrings.createMyIdentity
+                toolTipText: usernameEdit.supportingText
+                enabled: root.usernameRegistrationFailed || (!root.creatingIdentity
+                         && (usernameEdit.nameRegistrationState === UsernameTextEdit.NameRegistrationState.FREE
+                             || (!root.isRendezVous
+                                 && usernameEdit.nameRegistrationState === UsernameTextEdit.NameRegistrationState.BLANK)))
+
+                onClicked: {
+                    if (root.usernameRegistrationFailed) {
+                        WizardViewStepModel.nextStep();
+                        return;
                     }
-                    Accessible.description: usernameEdit.supportingText
+                    root.creationErrorMessage = "";
+                    root.creatingIdentity = true;
+                    WizardViewStepModel.accountCreationInfo = JamiQmlUtils.setUpAccountCreationInputPara({
+                                                                                                             "registeredName": usernameEdit.modifiedTextFieldContent,
+                                                                                                             "alias": displayNameEdit.modifiedTextFieldContent,
+                                                                                                             "password": "",
+                                                                                                             "avatar": UtilsAdapter.tempCreationImage(),
+                                                                                                             "isRendezVous": root.isRendezVous
+                                                                                                         });
+                    WizardViewStepModel.nextStep();
                 }
+                Accessible.description: usernameEdit.supportingText
+            }
 
-                RowLayout {
-                    id: advancedButtons
-
-                    Layout.alignment: Qt.AlignCenter
-
-                    property string chosenPassword: ""
-
-                    spacing: 5
-
-                    NewMaterialButton {
-                        id: encryptButton
-
-                        Layout.alignment: Qt.AlignCenter
-                        Layout.topMargin: 2 * JamiTheme.wizardViewBlocMarginSize
-
-                        textButton: true
-                        text: JamiStrings.setPassword
-                        toolTipText: JamiStrings.encryptWithPassword
-
-                        onClicked: {
-                            var dlg = viewCoordinator.presentDialog(appWindow,
-                                                                    "wizardview/components/EncryptAccountPopup.qml");
-                            dlg.accepted.connect(function (password) {
-                                advancedButtons.chosenPassword = password;
-                            });
-                        }
-                    }
-                }
-
-                NoUsernamePopup {
-                    id: popup
-
-                    objectName: "popup"
-
-                    visible: false
-
-                    onJoinClicked: {
-                        joinJamiButton.enabled = false;
-                        encryptButton.enabled = false;
-                    }
-                }
+            Label {
+                Layout.fillWidth: true
+                text: root.usernameRegistrationFailed ? JamiStrings.identityUsernameRegistrationFailed : root.creationErrorMessage
+                visible: text.length > 0
+                wrapMode: Text.WordWrap
+                color: JamiTheme.textColor
             }
         }
     }
@@ -263,15 +251,13 @@ Rectangle {
         iconSize: JamiTheme.iconButtonMedium
         iconSource: JamiResources.bidirectional_arrow_back_24dp_svg
         toolTipText: JamiStrings.back
+        enabled: !root.creatingIdentity
 
         onClicked: {
             adviceBox.checked = false;
-            if (createAccountStack.currentIndex > 0) {
-                createAccountStack.currentIndex--;
-            } else {
-                WizardViewStepModel.previousStep();
-                helpOpened = false;
-            }
+            helpOpened = false;
+            UtilsAdapter.setTempCreationImageFromString("", "temp");
+            WizardViewStepModel.previousStep();
         }
 
         Accessible.role: Accessible.Button

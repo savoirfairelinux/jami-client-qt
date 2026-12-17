@@ -247,11 +247,11 @@ getLinkDeviceString(DeviceLinkError error)
             "An authentication error occurred while linking the device. Please check credentials and try again.");
     case DeviceLinkError::NETWORK:
         return QObject::tr(
-            "A network error occurred while linking the account. Please verify your connection and try again.");
+            "A network error occurred while linking the identity. Please verify your connection and try again.");
     case DeviceLinkError::TIMEOUT:
         return QObject::tr("The operation timed out. Please try again.");
     case DeviceLinkError::STATE:
-        return QObject::tr("An error occurred while exporting the account. Please try again.");
+        return QObject::tr("An error occurred while exporting the identity. Please try again.");
     case DeviceLinkError::CANCELED:
         return QObject::tr("The operation was canceled by the user.");
     case DeviceLinkError::UNKNOWN:

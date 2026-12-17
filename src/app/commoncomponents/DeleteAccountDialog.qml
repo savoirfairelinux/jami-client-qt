@@ -28,7 +28,7 @@ BaseModalDialog {
 
     signal accepted
 
-    titleText: JamiStrings.deleteAccount
+    titleText: root.isSIP ? JamiStrings.deleteSipAccount : JamiStrings.deleteAccount
     width: parent ? Math.min(JamiTheme.secondaryDialogDimension,
                              Math.max(0, parent.width - 2 * JamiTheme.preferredMarginSize))
                   : JamiTheme.secondaryDialogDimension
@@ -73,7 +73,7 @@ BaseModalDialog {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignLeft
 
-            text: JamiStrings.confirmDeleteAccount
+            text: root.isSIP ? JamiStrings.confirmDeleteSipAccount : JamiStrings.confirmDeleteAccount
             color: JamiTheme.textColor
             wrapMode: Text.Wrap
 
@@ -250,7 +250,7 @@ BaseModalDialog {
                     id: labelWarning
 
                     Layout.fillWidth: true
-                    text: JamiStrings.deleteAccountInfo
+                    text: root.isSIP ? JamiStrings.deleteSipAccountInfo : JamiStrings.deleteAccountInfo
                     color: JamiTheme.redColor
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter

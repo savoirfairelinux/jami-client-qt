@@ -50,11 +50,32 @@ AccountAdapter::AccountAdapter(AppSettingsManager* settingsManager,
             qApp->property("AccountListModel").value<AccountListModel*>(),
             &AccountListModel::updateNotifications);
 
-    // Switch account to the specified index when an account is added.
-    connect(this, &AccountAdapter::accountAdded, this, [this](const QString&, int index, bool switchToAccount) {
-        if (!switchToAccount)
-            return;
-        changeAccount(index);
+    connect(this,
+            &AccountAdapter::accountAdded,
+            this,
+            [this](const QString& accountId, int index, bool switchToAccount, bool usernameFailed) {
+                if (!switchToAccount)
+                    return;
+                changeAccount(index);
+                if (auto* wizard = qApp->property("WizardViewStepModel").value<WizardViewStepModel*>())
+                    wizard->completeAccountSetup(accountId, usernameFailed);
+            });
+
+    connect(&lrcInstance_->accountModel(),
+            &AccountModel::nameRegistrationEnded,
+            this,
+            [this](const QString& accountId, lrc::api::account::RegisterNameStatus status, const QString&) {
+                const auto pending = accountsAwaitingUsername_.constFind(accountId);
+                if (pending == accountsAwaitingUsername_.cend())
+                    return;
+                const auto switchToAccount = *pending;
+                accountsAwaitingUsername_.erase(pending);
+                finishJamiAccountCreation(accountId,
+                                          switchToAccount,
+                                          status != lrc::api::account::RegisterNameStatus::SUCCESS);
+            });
+    connect(&lrcInstance_->accountModel(), &AccountModel::accountRemoved, this, [this](const QString& accountId) {
+        accountsAwaitingUsername_.remove(accountId);
     });
 }
 
@@ -137,29 +158,15 @@ AccountAdapter::createJamiAccount(const QVariantMap& settings)
             confProps.isRendezVous = settings["isRendezVous"].toBool();
             lrcInstance_->accountModel().setAccountConfig(accountId, confProps);
 
-            if (!registeredName.isEmpty()) {
-                QObject::disconnect(registeredNameSavedConnection_);
-                registeredNameSavedConnection_
-                    = connect(&lrcInstance_->accountModel(),
-                              &lrc::api::AccountModel::profileUpdated,
-                              this,
-                              [this, addedAccountId = accountId, switchToCreatedAccount](const QString& accountId) {
-                                  if (addedAccountId == accountId) {
-                                      Q_EMIT lrcInstance_->accountListChanged();
-                                      Q_EMIT accountAdded(accountId,
-                                                          lrcInstance_->accountModel().getAccountList().indexOf(
-                                                              accountId),
-                                                          switchToCreatedAccount);
-                                      QObject::disconnect(registeredNameSavedConnection_);
-                                  }
-                              });
+            if (registeredName.isEmpty()) {
+                finishJamiAccountCreation(accountId, switchToCreatedAccount);
+                return;
+            }
 
-                lrcInstance_->accountModel().registerName(accountId, settings["password"].toString(), registeredName);
-            } else {
-                Q_EMIT lrcInstance_->accountListChanged();
-                Q_EMIT accountAdded(accountId,
-                                    lrcInstance_->accountModel().getAccountList().indexOf(accountId),
-                                    switchToCreatedAccount);
+            accountsAwaitingUsername_.insert(accountId, switchToCreatedAccount);
+            if (!lrcInstance_->accountModel().registerName(accountId, settings["password"].toString(), registeredName)
+                && accountsAwaitingUsername_.remove(accountId)) {
+                finishJamiAccountCreation(accountId, switchToCreatedAccount, true);
             }
         },
         this,
@@ -175,6 +182,16 @@ AccountAdapter::createJamiAccount(const QVariantMap& settings)
                                                       settings["password"].toString(),
                                                       "");
     });
+}
+
+void
+AccountAdapter::finishJamiAccountCreation(const QString& accountId, bool switchToAccount, bool usernameFailed)
+{
+    const auto index = lrcInstance_->accountModel().getAccountList().indexOf(accountId);
+    if (index < 0)
+        return;
+    Q_EMIT lrcInstance_->accountListChanged();
+    Q_EMIT accountAdded(accountId, index, switchToAccount, usernameFailed);
 }
 
 void
@@ -206,7 +223,10 @@ AccountAdapter::createSIPAccount(const QVariantMap& settings)
             lrcInstance_->accountModel().setAccountConfig(accountId, confProps);
 
             Q_EMIT lrcInstance_->accountListChanged();
-            Q_EMIT accountAdded(accountId, lrcInstance_->accountModel().getAccountList().indexOf(accountId));
+            Q_EMIT accountAdded(accountId,
+                                lrcInstance_->accountModel().getAccountList().indexOf(accountId),
+                                true,
+                                false);
         },
         this,
         &AccountAdapter::accountCreationFailed);
@@ -247,7 +267,10 @@ AccountAdapter::createJAMSAccount(const QVariantMap& settings)
 #endif
             lrcInstance_->accountModel().setAccountConfig(accountId, confProps);
 
-            Q_EMIT accountAdded(accountId, lrcInstance_->accountModel().getAccountList().indexOf(accountId));
+            Q_EMIT accountAdded(accountId,
+                                lrcInstance_->accountModel().getAccountList().indexOf(accountId),
+                                true,
+                                false);
             Q_EMIT lrcInstance_->accountListChanged();
         },
         this,
@@ -393,7 +416,10 @@ AccountAdapter::provideAccountAuthentication(const QString& password)
         &lrc::api::AccountModel::accountAdded,
         [this](const QString& accountId) {
             Q_EMIT lrcInstance_->accountListChanged();
-            Q_EMIT accountAdded(accountId, lrcInstance_->accountModel().getAccountList().indexOf(accountId));
+            Q_EMIT accountAdded(accountId,
+                                lrcInstance_->accountModel().getAccountList().indexOf(accountId),
+                                true,
+                                false);
         },
         this,
         &AccountAdapter::accountCreationFailed);

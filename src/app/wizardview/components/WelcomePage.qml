@@ -1,23 +1,22 @@
 /*
-* Copyright (C) 2021-2026 Savoir-faire Linux Inc.
-*
-* This program is free software; you can redistribute it and/or modify
-* it under the terms of the GNU General Public License as published by
-* the Free Software Foundation; either version 3 of the License, or
-* (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program.  If not, see <https://www.gnu.org/licenses/>.
-*/
+ * Copyright (C) 2022-2026 Savoir-faire Linux Inc.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
-import QtMultimedia
-import Qt5Compat.GraphicalEffects
 import net.jami.Adapters 1.1
 import net.jami.Constants 1.1
 import net.jami.Enums 1.1
@@ -30,17 +29,19 @@ Rectangle {
     id: root
 
     property int itemWidth: 188
-    property int preferredHeight: welcomePageColumnLayout.implicitHeight + 2
-                                  * JamiTheme.wizardViewPageBackButtonMargins
-                                  + JamiTheme.wizardViewPageBackButtonSize
-    property bool showTab: false
-    property bool showAlreadyHave: false
-    property bool showAdvanced: false
-    property int buttonSize: JamiTheme.wizardButtonWidth
+    readonly property real actionExtentAbovePrimary: newAccountButton.y + newAccountButton.height / 2
+    readonly property real actionExtentBelowPrimary: welcomePageColumnLayout.implicitHeight - actionExtentAbovePrimary
+    property int preferredHeight: Math.ceil(2 * Math.max(
+                                                  64 + welcomeLogo.height
+                                                  + JamiTheme.preferredMarginSize
+                                                  + actionExtentAbovePrimary,
+                                                  welcomeUtilityLayout.implicitHeight
+                                                  + JamiTheme.preferredMarginSize
+                                                  + actionExtentBelowPrimary))
 
     signal showThisPage
 
-    color: JamiTheme.secondaryBackgroundColor
+    color: JamiTheme.welcomeBackground
 
     Connections {
         target: WizardViewStepModel
@@ -58,296 +59,323 @@ Rectangle {
     }
     Accessible.role: Accessible.Pane
     Accessible.name: introduction.text
-    Accessible.description: description.text
 
-    onWidthChanged: root.buttonSize = Math.min(JamiTheme.wizardButtonWidth, root.width
-                                               - JamiTheme.preferredMarginSize * 2)
+    Image {
+        id: painting
 
-    ColumnLayout {
-        id: welcomePageColumnLayout
+        objectName: "welcomePainting"
 
-        spacing: JamiTheme.wizardViewPageLayoutSpacing
+        anchors.fill: parent
+        z: 0
 
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.verticalCenter: parent.verticalCenter
-        width: 800
+        source: JamiTheme.welcomePaintingHome
+        opacity: 0.5
+        fillMode: Image.PreserveAspectCrop
+        verticalAlignment: Image.AlignVCenter
+        asynchronous: true
+        cache: true
 
-        Item {
-            Layout.alignment: Qt.AlignCenter | Qt.AlignTop
-            Layout.preferredWidth: JamiTheme.welcomeLogoWidth
-            Layout.preferredHeight: JamiTheme.welcomeLogoHeight
+        Accessible.ignored: true
+    }
 
-            Loader {
-                id: videoPlayer
+    Rectangle {
+        id: welcomeImageScrim
 
-                property var mediaInfo: UtilsAdapter.getVideoPlayer(JamiTheme.darkTheme
-                                                                    ? JamiResources.logo_dark_webm :
-                                                                      JamiResources.logo_light_webm,
-                                                                    JamiTheme.secondaryBackgroundColor)
-                anchors.fill: parent
-                anchors.margins: 2
-                sourceComponent: WITH_WEBENGINE ? avMediaComp : basicPlayer
+        objectName: "welcomeImageScrim"
 
-                // We don't need the screen reader to focus on the video player
-                activeFocusOnTab: false
+        anchors.fill: parent
+        z: 1
+        enabled: false
+        Accessible.ignored: true
 
-                Component {
-                    id: avMediaComp
-                    Loader {
-                        Component.onCompleted: {
-                            var qml = "qrc:/webengine/VideoPreview.qml";
-                            setSource(qml, {
-                                          "isVideo": mediaInfo.isVideo,
-                                          "html": mediaInfo.html
-                                      });
+        gradient: Gradient {
+            GradientStop {
+                position: 0
+                color: Qt.rgba(JamiTheme.welcomeBackground.r, JamiTheme.welcomeBackground.g, JamiTheme.welcomeBackground.b, 0.12)
+            }
+            GradientStop {
+                position: 0.55
+                color: Qt.rgba(JamiTheme.welcomeBackground.r, JamiTheme.welcomeBackground.g, JamiTheme.welcomeBackground.b, 0.22)
+            }
+            GradientStop {
+                position: 1
+                color: Qt.rgba(JamiTheme.welcomeBackground.r, JamiTheme.welcomeBackground.g, JamiTheme.welcomeBackground.b, 0.38)
+            }
+        }
+    }
+
+    Item {
+        id: contentArea
+
+        objectName: "welcomeContentArea"
+
+        x: 0
+        width: root.width
+        height: root.height
+        z: 2
+
+        ColumnLayout {
+            spacing: 0
+
+            x: (parent.width - width) / 2
+            y: 64
+            width: Math.min(480, parent.width - JamiTheme.preferredMarginSize * 2)
+
+            Image {
+                id: welcomeLogo
+
+                objectName: "welcomeLogo"
+
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: 234
+                Layout.preferredHeight: 234 * implicitHeight / Math.max(implicitWidth, 1)
+
+                source: JamiTheme.welcomeLogo
+                sourceSize.width: 468
+                fillMode: Image.PreserveAspectFit
+                Accessible.ignored: true
+            }
+        }
+
+        ColumnLayout {
+            id: welcomePageColumnLayout
+
+            objectName: "welcomeActionsArea"
+
+            spacing: 0
+
+            x: (parent.width - width) / 2
+            y: root.height / 2 - newAccountButton.y - newAccountButton.height / 2
+            width: Math.min(480, parent.width - JamiTheme.preferredMarginSize * 2)
+
+            Text {
+                id: introduction
+
+                objectName: "welcomeIntroduction"
+
+                Layout.fillWidth: true
+                Layout.bottomMargin: 68
+
+                text: JamiStrings.welcomeTitle
+                color: JamiTheme.welcomeInk
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                font.pixelSize: 34
+                font.bold: false
+                font.letterSpacing: -0.3
+
+                Accessible.role: Accessible.Heading
+                Accessible.name: text
+            }
+
+            WelcomeButton {
+                id: newAccountButton
+
+                objectName: "newAccountButton"
+
+                Layout.alignment: Qt.AlignHCenter
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                Layout.preferredWidth: 360
+                Layout.maximumWidth: 360
+                Layout.topMargin: 12
+
+                primary: true
+                largeText: true
+                text: JamiStrings.getStarted
+                toolTipText: JamiStrings.createNewJamiAccount
+
+                onClicked: WizardViewStepModel.startAccountCreationFlow(WizardViewStepModel.AccountCreationOption.CreateJamiAccount)
+            }
+
+            WelcomeButton {
+                id: alreadyHaveAccount
+
+                objectName: "alreadyHaveAccountButton"
+
+                Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: 2
+
+                largeText: true
+                text: JamiStrings.alreadyOnJami
+                toolTipText: JamiStrings.useExistingAccount
+
+                onClicked: alreadyHaveDialog.open()
+            }
+
+            WelcomeButton {
+                id: showAdvancedButton
+
+                objectName: "showAdvancedButton"
+
+                Layout.alignment: Qt.AlignHCenter
+
+                largeText: true
+                text: JamiStrings.advancedShort
+                toolTipText: JamiStrings.showAdvancedFeatures
+
+                onClicked: advancedDialog.open()
+            }
+
+            Column {
+                id: claims
+
+                objectName: "welcomeClaims"
+
+                Layout.fillWidth: true
+                Layout.topMargin: 60
+
+                spacing: 2
+
+                Repeater {
+                    model: [[JamiStrings.welcomeClaimNoPhone, JamiStrings.welcomeClaimNoEmail, JamiStrings.welcomeClaimNoAds], [JamiStrings.welcomeClaimNoStolenData, JamiStrings.welcomeClaimNoAlgorithm],[JamiStrings.welcomeClaimNoServer, JamiStrings.welcomeClaimTotallyFree]]
+
+                    Row {
+                        required property var modelData
+
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        spacing: 8
+
+                        Repeater {
+                            model: parent.modelData
+
+                            Rectangle {
+                                required property string modelData
+
+                                width: claimText.implicitWidth + 24
+                                height: claimText.implicitHeight + 4
+                                radius: height / 2
+                                color: JamiTheme.welcomeClaimBackground
+                                border.width: 1
+                                border.color: JamiTheme.welcomeClaimStroke
+
+                                Text {
+                                    id: claimText
+
+                                    anchors.centerIn: parent
+                                    text: parent.modelData
+                                    color: JamiTheme.welcomeInk
+                                    font.pixelSize: 13
+                                    font.weight: Font.Medium
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        ColumnLayout {
+            id: welcomeUtilityLayout
+
+            spacing: 0
+
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            width: Math.min(480, parent.width - JamiTheme.preferredMarginSize * 2)
+
+            NewMaterialButton {
+                id: btnAboutPopUp
+
+                objectName: "aboutJamiButton"
+
+                Layout.alignment: Qt.AlignHCenter
+
+                textButton: true
+                text: JamiStrings.aboutJami
+
+                onClicked: viewCoordinator.presentDialog(parent, "mainview/components/AboutPopUp.qml")
+            }
+
+            SettingsComboBox {
+                id: langComboBoxSetting
+
+                objectName: "welcomeLanguageControl"
+
+                // This component is not yet accessible via keyboard navigation because our comboboxes
+                // are currently broken from an accessibility standpoint. The fix would be to
+                // refactor to use the base Qt ComboBox.
+
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredHeight: JamiTheme.preferredFieldHeight + 20
+                Layout.preferredWidth: root.itemWidth
+
+                Accessible.role: Accessible.ComboBox
+                Accessible.name: JamiStrings.userInterfaceLanguage
+                Accessible.description: JamiStrings.languageComboBoxExplanation
+
+                labelText: JamiStrings.userInterfaceLanguage
+                tipText: JamiStrings.userInterfaceLanguage
+                comboModel: ListModel {
+                    id: langModel
+                    Component.onCompleted: {
+                        var supported = UtilsAdapter.supportedLang();
+                        var keys = Object.keys(supported);
+                        var currentKey = UtilsAdapter.getAppValue(Settings.Key.LANG);
+                        for (var i = 0; i < keys.length; ++i) {
+                            append({
+                                       "textDisplay": supported[keys[i]],
+                                       "id": keys[i]
+                                   });
+                            if (keys[i] === currentKey)
+                                langComboBoxSetting.modelIndex = i;
                         }
                     }
                 }
 
-                Component {
-                    id: basicPlayer
+                widthOfComboBox: itemWidth
+                role: "textDisplay"
 
-                    Item {
-                        // NOTE: Seems to crash on snap for whatever reason. For now use VideoPreview in priority
-                        MediaPlayer {
-                            id: mediaPlayer
-                            source: JamiTheme.darkTheme ? JamiResources.logo_dark_webm :
-                                                          JamiResources.logo_light_webm
-                            videoOutput: videoOutput
-                            loops: MediaPlayer.Infinite
-                        }
-
-                        VideoOutput {
-                            id: videoOutput
-                            anchors.fill: parent
-                        }
-
-                        Component.onCompleted: {
-                            mediaPlayer.play();
-                        }
-                    }
+                onActivated: {
+                    UtilsAdapter.setAppValue(Settings.Key.LANG, comboModel.get(modelIndex).id);
                 }
             }
         }
+    }
 
-        Text {
-            id: introduction
+    WelcomeChoiceDialog {
+        id: alreadyHaveDialog
 
-            Layout.alignment: Qt.AlignCenter
-            Layout.topMargin: JamiTheme.wizardViewPageBackButtonMargins
-            Layout.preferredWidth: Math.min(350, root.width - JamiTheme.preferredMarginSize * 2)
-
-            text: JamiStrings.introductionJami
-            color: JamiTheme.textColor
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-            wrapMode: Text.WordWrap
-            lineHeight: JamiTheme.wizardViewTextLineHeight
-
-            font.pixelSize: JamiTheme.wizardViewTitleFontPixelSize
-            font.kerning: true
-        }
-
-        Text {
-            id: description
-
-            Layout.alignment: Qt.AlignCenter
-            Layout.topMargin: JamiTheme.wizardViewDescriptionMarginSize
-            Layout.preferredWidth: Math.min(440, root.width - JamiTheme.preferredMarginSize * 2)
-
-            text: JamiStrings.description
-            color: JamiTheme.textColor
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-            wrapMode: Text.WordWrap
-            lineHeight: JamiTheme.wizardViewTextLineHeight
-
-            font.pixelSize: JamiTheme.wizardViewDescriptionFontPixelSize
-            font.kerning: true
-        }
-
-        NewMaterialButton {
-            id: newAccountButton
-
-            objectName: "newAccountButton"
-
-            Layout.alignment: Qt.AlignCenter
-            Layout.topMargin: JamiTheme.wizardViewBlocMarginSize
-
-            implicitWidth: root.buttonSize
-            implicitHeight: JamiTheme.newMaterialButtonSetupHeight
-
-            filledButton: true
-            text: JamiStrings.joinJami
-            toolTipText: JamiStrings.createNewJamiAccount
-
-            onClicked: WizardViewStepModel.startAccountCreationFlow(
-                           WizardViewStepModel.AccountCreationOption.CreateJamiAccount)
-        }
-
-        NewMaterialButton {
-            id: alreadyHaveAccount
-
-            Layout.alignment: Qt.AlignCenter
-
-            implicitWidth: root.buttonSize
-            implicitHeight: JamiTheme.newMaterialButtonSetupHeight
-
-            filledButton: true
-            text: JamiStrings.alreadyHaveAccount
-            toolTipText: JamiStrings.useExistingAccount
-
-            onClicked: {
-                showAlreadyHave = !showAlreadyHave;
-                showAdvanced = false;
-                fromDeviceButton.visible = showAlreadyHave;
-                fromBackupButton.visible = showAlreadyHave;
-                newRdvButton.visible = showAdvanced;
-                connectAccountManagerButton.visible = showAdvanced;
-                newSIPAccountButton.visible = showAdvanced;
+        titleText: JamiStrings.alreadyOnJami
+        choices: [
+            {
+                "text": JamiStrings.linkFromOtherDevice,
+                "objectName": "fromDeviceButton",
+                "option": WizardViewStepModel.AccountCreationOption.ImportFromDevice
+            },
+            {
+                "text": JamiStrings.linkFromBackup,
+                "objectName": "fromBackupButton",
+                "option": WizardViewStepModel.AccountCreationOption.ImportFromBackup
+            },
+            {
+                "text": JamiStrings.linkFromOrganization,
+                "objectName": "connectAccountManagerButton",
+                "option": WizardViewStepModel.AccountCreationOption.ConnectToAccountManager
             }
-        }
+        ]
 
-        NewMaterialButton {
-            id: fromDeviceButton
+        onChosen: option => WizardViewStepModel.startAccountCreationFlow(option)
+    }
 
-            objectName: "fromDeviceButton"
+    WelcomeChoiceDialog {
+        id: advancedDialog
 
-            Layout.alignment: Qt.AlignCenter
-
-            implicitWidth: root.buttonSize
-            implicitHeight: JamiTheme.newMaterialButtonSetupHeight
-
-            outlinedButton: true
-            text: JamiStrings.importAccountFromAnotherDevice
-            toolTipText: JamiStrings.linkFromAnotherDevice
-
-            visible: false
-
-            onClicked: WizardViewStepModel.startAccountCreationFlow(
-                           WizardViewStepModel.AccountCreationOption.ImportFromDevice)
-        }
-
-        NewMaterialButton {
-            id: fromBackupButton
-
-            objectName: "fromBackupButton"
-
-            Layout.alignment: Qt.AlignCenter
-
-            implicitWidth: root.buttonSize
-            implicitHeight: JamiTheme.newMaterialButtonSetupHeight
-
-            outlinedButton: true
-            text: JamiStrings.importAccountFromBackup
-            toolTipText: JamiStrings.connectFromBackup
-
-            visible: false
-
-            onClicked: WizardViewStepModel.startAccountCreationFlow(
-                           WizardViewStepModel.AccountCreationOption.ImportFromBackup)
-        }
-
-        NewMaterialButton {
-            id: showAdvancedButton
-
-            objectName: "showAdvancedButton"
-
-            Layout.alignment: Qt.AlignCenter
-            Layout.bottomMargin: newSIPAccountButton.visible ? 0 :
-                                                               JamiTheme.wizardViewPageBackButtonMargins
-            implicitWidth: root.buttonSize
-            implicitHeight: JamiTheme.newMaterialButtonSetupHeight
-
-            textButton: true
-            text: JamiStrings.advancedFeatures
-            toolTipText: showAdvanced ? JamiStrings.hideAdvancedFeatures :
-                                        JamiStrings.showAdvancedFeatures
-
-            onClicked: {
-                showAdvanced = !showAdvanced;
-                showAlreadyHave = false;
-                newRdvButton.visible = showAdvanced;
-                connectAccountManagerButton.visible = showAdvanced;
-                newSIPAccountButton.visible = showAdvanced;
-                fromDeviceButton.visible = showAlreadyHave;
-                fromBackupButton.visible = showAlreadyHave;
+        titleText: JamiStrings.advancedFeatures
+        choices: [
+            {
+                "text": JamiStrings.connectPhoneLineSip,
+                "objectName": "newSIPAccountButton",
+                "option": WizardViewStepModel.AccountCreationOption.CreateSipAccount
+            },
+            {
+                "text": JamiStrings.createNewRV,
+                "objectName": "newRdvButton",
+                "option": WizardViewStepModel.AccountCreationOption.CreateRendezVous
             }
-        }
+        ]
 
-        NewMaterialButton {
-            id: newRdvButton
-
-            objectName: "newRdvButton"
-
-            Layout.alignment: Qt.AlignCenter
-
-            implicitWidth: root.buttonSize
-            implicitHeight: JamiTheme.newMaterialButtonSetupHeight
-
-            outlinedButton: true
-            text: JamiStrings.createNewRV
-            toolTipText: JamiStrings.createNewRV
-
-            visible: false
-
-            onClicked: WizardViewStepModel.startAccountCreationFlow(
-                           WizardViewStepModel.AccountCreationOption.CreateRendezVous)
-        }
-
-        NewMaterialButton {
-            id: connectAccountManagerButton
-
-            objectName: "connectAccountManagerButton"
-
-            Layout.alignment: Qt.AlignCenter
-
-            implicitWidth: root.buttonSize
-            implicitHeight: JamiTheme.newMaterialButtonSetupHeight
-
-            outlinedButton: true
-            text: JamiStrings.connectJAMSServer
-            toolTipText: JamiStrings.createFromJAMS
-
-            visible: false
-
-            onClicked: WizardViewStepModel.startAccountCreationFlow(
-                           WizardViewStepModel.AccountCreationOption.ConnectToAccountManager)
-        }
-
-        NewMaterialButton {
-            id: newSIPAccountButton
-
-            objectName: "newSIPAccountButton"
-
-            Layout.alignment: Qt.AlignCenter
-            Layout.bottomMargin: JamiTheme.wizardViewPageBackButtonMargins
-
-            implicitWidth: root.buttonSize
-            implicitHeight: JamiTheme.newMaterialButtonSetupHeight
-
-            outlinedButton: true
-            text: JamiStrings.addSIPAccount
-            toolTipText: JamiStrings.createNewSipAccount
-
-            visible: false
-
-            onClicked: WizardViewStepModel.startAccountCreationFlow(
-                           WizardViewStepModel.AccountCreationOption.CreateSipAccount)
-        }
-
-        NewMaterialButton {
-            id: btnAboutPopUp
-
-            Layout.alignment: Qt.AlignBottom | Qt.AlignHCenter
-            Layout.bottomMargin: JamiTheme.preferredMarginSize * 3
-            Layout.topMargin: JamiTheme.wizardViewBlocMarginSizeutButtonPreferredWidth
-
-            textButton: true
-            text: JamiStrings.aboutJami
-
-            onClicked: viewCoordinator.presentDialog(parent, "mainview/components/AboutPopUp.qml")
-        }
+        onChosen: option => WizardViewStepModel.startAccountCreationFlow(option)
     }
 
     NewIconButton {
@@ -360,12 +388,13 @@ Rectangle {
         anchors.top: parent.top
         anchors.margins: JamiTheme.wizardViewPageBackButtonMargins
 
+        z: 3
         iconSize: JamiTheme.iconButtonMedium
         iconSource: JamiResources.bidirectional_arrow_back_24dp_svg
+        iconColor: JamiTheme.welcomeInk
         toolTipText: JamiStrings.back
 
         onClicked: WizardViewStepModel.previousStep()
-
 
         visible: UtilsAdapter.getAccountListSize()
 
@@ -380,47 +409,5 @@ Rectangle {
         Accessible.role: Accessible.Button
         Accessible.name: JamiStrings.backButton
         Accessible.description: JamiStrings.backButtonExplanation
-    }
-
-    SettingsComboBox {
-        id: langComboBoxSetting
-
-        // This component is not yet accessible via keyboard navigation because our comboboxes
-        // are currently broken from an accessibility standpoint. The fix would be to
-        // refactor to use the base Qt ComboBox.
-
-        height: JamiTheme.preferredFieldHeight + 20
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.margins: JamiTheme.wizardViewPageBackButtonMargins
-        Accessible.role: Accessible.ComboBox
-        Accessible.name: JamiStrings.userInterfaceLanguage
-        Accessible.description: JamiStrings.languageComboBoxExplanation
-
-        labelText: JamiStrings.userInterfaceLanguage
-        tipText: JamiStrings.userInterfaceLanguage
-        comboModel: ListModel {
-            id: langModel
-            Component.onCompleted: {
-                var supported = UtilsAdapter.supportedLang();
-                var keys = Object.keys(supported);
-                var currentKey = UtilsAdapter.getAppValue(Settings.Key.LANG);
-                for (var i = 0; i < keys.length; ++i) {
-                    append({
-                               "textDisplay": supported[keys[i]],
-                               "id": keys[i]
-                           });
-                    if (keys[i] === currentKey)
-                        langComboBoxSetting.modelIndex = i;
-                }
-            }
-        }
-
-        widthOfComboBox: itemWidth
-        role: "textDisplay"
-
-        onActivated: {
-            UtilsAdapter.setAppValue(Settings.Key.LANG, comboModel.get(modelIndex).id);
-        }
     }
 }
