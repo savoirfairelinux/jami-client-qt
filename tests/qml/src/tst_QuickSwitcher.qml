@@ -126,6 +126,21 @@ TestWrapper {
             compare(settingSpy.signalArguments[0][0], 14)
         }
 
+        function test_renamed_settings_group_keeps_old_search_term() {
+            uut.openSwitcher([], [{
+                title: "Identity",
+                searchTerms: ["account"],
+                children: [{ id: 2, title: "Linked devices" }]
+            }])
+            tryCompare(uut, "opened", true)
+            const input = findChild(uut, "quickSwitcherSearch")
+            for (const term of ["account", "identity"]) {
+                input.text = term + " linked devices"
+                compare(uut.resultCount, 1)
+                compare(uut.resultAt(0).settingIndex, 2)
+            }
+        }
+
         function test_result_activation() {
             open()
             const results = findChild(uut, "quickSwitcherResults")

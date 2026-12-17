@@ -95,6 +95,48 @@ TestWrapper {
             name: "WelcomePage to different account creation page and return back"
             when: windowShown
 
+            function test_getStartedShowsUnifiedIdentityForm() {
+                const welcome = findChild(uut, "welcomePage");
+                const form = findChild(uut, "createAccountPage");
+                findChild(welcome, "newAccountButton").clicked();
+                try {
+                    tryCompare(form, "visible", true);
+                    for (const name of ["identityAvatarEditor", "displayNameEdit", "usernameEdit"]) {
+                        const field = findChild(form, name);
+                        verify(field && field.visible, name + " is visible");
+                    }
+                    compare(findChild(form, "displayNameEdit").placeholderText, "Display name");
+                    verify(findChild(form, "joinJamiButton").enabled);
+                } finally {
+                    WizardViewStepModel.previousStep();
+                }
+            }
+
+            function test_identityCreationKeepsDisplayNameAndClosesWizard() {
+                uut.clearSignalSpy();
+                const welcome = findChild(uut, "welcomePage");
+                const form = findChild(uut, "createAccountPage");
+                const displayName = "Test identity";
+                findChild(welcome, "newAccountButton").clicked();
+                findChild(form, "displayNameEdit").modifiedTextFieldContent = displayName;
+                findChild(form, "joinJamiButton").clicked();
+                try {
+                    if (spyAccountIsReady.count === 0)
+                        spyAccountIsReady.wait();
+                    compare(spyAccountIsReady.count, 1);
+                    tryCompare(CurrentAccount, "alias", displayName);
+                    compare(spyCloseWizardView.count, 1);
+                } finally {
+                    if (spyAccountIsReady.count > 0) {
+                        AccountAdapter.deleteCurrentAccount();
+                        if (spyAccountIsRemoved.count === 0)
+                            spyAccountIsRemoved.wait();
+                    }
+                    if (spyCloseWizardView.count === 0)
+                        WizardViewStepModel.previousStep();
+                }
+            }
+
             function test_welcomePageStepInStepOut() {
                 var controlPanelStackView = findChild(uut, "controlPanelStackView")
 

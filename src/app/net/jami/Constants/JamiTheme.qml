@@ -67,6 +67,17 @@ Item {
     property color sysColor: "#F0EFEF"
     property real chatViewBackgroundTintOpacity: 0.1
 
+    // Onboarding welcome
+    property color welcomeBackground: darkTheme ? "#131A35" : "#F3ECDF"
+    property color welcomeInk: darkTheme ? "#FFFFFF" : "#12213A"
+    property color welcomeAccent: darkTheme ? "#FFC542" : "#24569A"
+    property color welcomeCtaBackground: "#FFC542"
+    property color welcomeCtaInk: "#14232E"
+    property color welcomeCardStroke: darkTheme ? "#55FFFFFF" : "#48123A63"
+    property color welcomeClaimBackground: darkTheme ? "#880A0E20" : "#B8FFFCF4"
+    property color welcomeClaimStroke: darkTheme ? "#6EFFFFFF" : "#5A123A63"
+    property string welcomePaintingHome: JamiResources.welcome_sunset_jpg
+
     property color transparentColor: "transparent"
     property color primaryForegroundColor: darkTheme ? whiteColor : blackColor
     property color primaryBackgroundColor: darkTheme ? bgDarkMode_ : whiteColor
