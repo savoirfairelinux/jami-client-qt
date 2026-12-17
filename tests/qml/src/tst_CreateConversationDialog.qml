@@ -115,6 +115,7 @@ TestWrapper {
             setTitle(dialog, "Title");
             mouseClick(dialog.button3);
             compare(field(dialog, "feedAudienceComboBox").visible, data.isFeed);
+            compare(field(dialog, "notifyInviteRecipients").visible, data.isFeed);
         }
 
         function chooseAudience(dialog, index) {
@@ -146,6 +147,24 @@ TestWrapper {
             compare(picker.selectedConversations.length, 0);
             verify(!list.visible);
             verify(!search.visible);
+        }
+
+        function test_feedNotificationToggle() {
+            const dialog = openDialog(true);
+            setTitle(dialog, "Announcements");
+            const toggle = field(dialog, "notifyInviteRecipients");
+            verify(!toggle.visible);
+            mouseClick(dialog.button3);
+            verify(toggle.visible && toggle.checked);
+            const audience = field(dialog, "feedAudienceComboBox");
+            tryVerify(() => audience.mapToItem(toggle, 0, audience.height).y <= 0);
+
+            mouseClick(toggle.toggleSwitch);
+            verify(!toggle.checked);
+            chooseAudience(dialog, 1);
+            verify(toggle.visible && !toggle.checked);
+            chooseAudience(dialog, 0);
+            verify(toggle.visible && !toggle.checked);
         }
 
         function test_createsAndSelectsConversation_data() {
@@ -189,6 +208,8 @@ TestWrapper {
             mouseClick(dialog.button3);
             const picker = field(dialog, "conversationPicker");
             const audience = field(dialog, "feedAudienceComboBox");
+            const title = field(dialog, "feedAudienceTitle");
+            const description = field(dialog, "feedAudienceDescription");
             const lists = field(dialog, "conversationPickerLists");
             picker.contactLists = ["Family", "Work"];
 
@@ -196,10 +217,13 @@ TestWrapper {
             compare(audience.textAt(0), JamiStrings.allContacts);
             compare(audience.textAt(1), JamiStrings.selectContacts);
             verify(picker.allContacts);
+            verify(title.visible && description.visible);
+            tryVerify(() => description.mapToItem(audience, 0, description.height).y <= 0);
             verify(!lists.visible);
 
             chooseAudience(dialog, 1);
             verify(!picker.allContacts);
+            verify(title.visible && !description.visible);
             verify(lists.visible);
             compare(lists.count, 2);
         }

@@ -390,6 +390,7 @@ Item {
     property string inviteMember: qsTr("Invite member")
     property string inviteMembers: qsTr("Invite members")
     property string notifyInviteRecipients: qsTr("Notify recipients")
+    property string notifyCurrentAndFutureFeedContacts: qsTr("Applies to invitations for current and future contacts.")
 
     // Contact lists
     property string addToList: qsTr("Add to list")
@@ -1081,7 +1082,7 @@ Item {
     property string selectedConversations: qsTr("Selected conversations")
     property string addAllContactsDescription: qsTr("Contacts you add later can also subscribe.")
     property string allContacts: qsTr("All contacts")
-    property string feedAudience: qsTr("Who to subscribe")
+    property string feedAudience: qsTr("Select who can subscribe to the feed")
     property string removeSelectedConversation: qsTr("Remove %1 from selection")
     property string groupCreationFailed: qsTr("Unable to create the group. Check the selected conversations and try again.")
     property string feedCreationFailed: qsTr("Unable to create the feed. Check the selected conversations and try again.")
