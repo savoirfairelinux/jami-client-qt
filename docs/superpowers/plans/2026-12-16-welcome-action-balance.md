@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Keep the logo's top edge at 32 px.
+- Keep the logo's top edge at 64 px.
 - Center the "Get started" button's vertical midpoint on the page.
 - Set the primary button's width to 360 px, subject to available screen width.
 - Remove bold weight only from "By word of mouth."
@@ -133,10 +133,53 @@ behavior through `preferredHeight`.
 - [x] **Step 4: Run focused tests and build production**
 
 Run the Step 2 command and `cmake --build build-global-sunset --target jami
---parallel 32`. Expected: 11 focused tests pass and the production target links.
+--parallel 32`. Expected: 12 focused tests pass and the production target links.
 
 - [x] **Step 5: Install, relaunch, and commit**
 
 Install the new binary, relaunch Jami with
 `~/jami-debug-welcome-balance.log`, and commit the page, test, spec, and plan
 with subject `ui: increase welcome action spacing`.
+
+If larger margins make `preferredHeight` exceed 700 px, retain the requested
+80/60 px gaps and reclaim only internal claim spacing: use a 2 px gap before the
+secondary link, 2 px between claim rows, and 4 px total extra height per claim
+pill. Add a focused assertion that `preferredHeight <= 700`.
+
+---
+
+### Task 3: Lower the welcome logo
+
+**Files:**
+- Modify: `src/app/wizardview/components/WelcomePage.qml`
+- Test: `tests/qml/src/tst_WizardWelcomePage.qml`
+
+**Interfaces:**
+- Consumes: the existing top-anchored logo column and 700 px viewport
+  constraint.
+- Produces: a logo whose top edge is 64 px below the page.
+
+- [x] **Step 1: Update the logo position assertion**
+
+Change `test_welcomeLogoHas32pxTopMargin()` to require a 64 px top margin.
+
+- [x] **Step 2: Run the focused test and confirm it fails**
+
+Run the focused `tst_WizardWelcomePage.qml` test and confirm the new assertion
+fails because the logo is still 32 px from the top.
+
+- [x] **Step 3: Lower the logo column**
+
+Set the logo column's y position to 64 px and keep the `preferredHeight`
+calculation based on the same value.
+
+- [x] **Step 4: Verify layout and build**
+
+Run the focused test, the complete QML suite, and rebuild the production
+target. Confirm the preferred height remains at or below 700 px.
+
+- [x] **Step 5: Install, relaunch, review, and commit**
+
+Install the final binary, stop only the obsolete Jami PID, relaunch from `/`
+with the existing log path, verify the process and log, and commit all welcome
+layout, test, spec, and plan changes.

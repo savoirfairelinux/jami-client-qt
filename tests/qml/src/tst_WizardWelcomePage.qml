@@ -86,10 +86,10 @@ TestWrapper {
             }
         }
 
-        function test_welcomeLogoHas32pxTopMargin() {
+        function test_welcomeLogoHas64pxTopMargin() {
             const logo = findChild(uut, "welcomeLogo");
             verify(logo);
-            compare(Math.round(logo.mapToItem(uut, 0, 0).y), 32);
+            compare(Math.round(logo.mapToItem(uut, 0, 0).y), 64);
             compare(Math.round(logo.mapToItem(uut, logo.width / 2, 0).x), Math.round(uut.width / 2));
         }
 
@@ -186,6 +186,10 @@ TestWrapper {
             compare(Math.round(claims.mapToItem(uut, 0, 0).y
                                - advancedAction.mapToItem(uut, 0, advancedAction.height).y),
                     60);
+        }
+
+        function test_defaultViewportDoesNotRequireScrolling() {
+            verify(uut.preferredHeight <= 700);
         }
 
         Component {

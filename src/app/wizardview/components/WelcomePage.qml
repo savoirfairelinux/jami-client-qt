@@ -32,7 +32,7 @@ Rectangle {
     readonly property real actionExtentAbovePrimary: newAccountButton.y + newAccountButton.height / 2
     readonly property real actionExtentBelowPrimary: welcomePageColumnLayout.implicitHeight - actionExtentAbovePrimary
     property int preferredHeight: Math.ceil(2 * Math.max(
-                                                  32 + welcomeLogo.height
+                                                  64 + welcomeLogo.height
                                                   + JamiTheme.preferredMarginSize
                                                   + actionExtentAbovePrimary,
                                                   welcomeUtilityLayout.implicitHeight
@@ -118,7 +118,7 @@ Rectangle {
             spacing: 0
 
             x: (parent.width - width) / 2
-            y: 32
+            y: 64
             width: Math.min(480, parent.width - JamiTheme.preferredMarginSize * 2)
 
             Image {
@@ -194,7 +194,7 @@ Rectangle {
                 objectName: "alreadyHaveAccountButton"
 
                 Layout.alignment: Qt.AlignHCenter
-                Layout.topMargin: 8
+                Layout.topMargin: 2
 
                 largeText: true
                 text: JamiStrings.alreadyOnJami
@@ -225,7 +225,7 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.topMargin: 60
 
-                spacing: 8
+                spacing: 2
 
                 Repeater {
                     model: [[JamiStrings.welcomeClaimNoPhone, JamiStrings.welcomeClaimNoEmail, JamiStrings.welcomeClaimNoAds], [JamiStrings.welcomeClaimNoStolenData, JamiStrings.welcomeClaimNoAlgorithm],[JamiStrings.welcomeClaimNoServer, JamiStrings.welcomeClaimTotallyFree]]
@@ -243,7 +243,7 @@ Rectangle {
                                 required property string modelData
 
                                 width: claimText.implicitWidth + 24
-                                height: claimText.implicitHeight + 10
+                                height: claimText.implicitHeight + 4
                                 radius: height / 2
                                 color: JamiTheme.welcomeClaimBackground
                                 border.width: 1
