@@ -86,7 +86,9 @@ public:
                                    bool silent = false);
     Q_INVOKABLE QVariantMap invitationCandidates(const QString& conversationId,
                                                  const QStringList& sourceConversationIds) const;
-    Q_INVOKABLE bool inviteToConversation(const QString& conversationId, const QStringList& sourceConversationIds);
+    Q_INVOKABLE bool inviteToConversation(const QString& conversationId,
+                                          const QStringList& sourceConversationIds,
+                                          bool silent = false);
     Q_INVOKABLE void setFilter(const QString& filterString);
     Q_INVOKABLE void setFilterAndSelect(const QString& filterString);
     Q_INVOKABLE void ignoreFiltering(const QVariant& hightlighted);
