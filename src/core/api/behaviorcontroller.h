@@ -71,7 +71,10 @@ Q_SIGNALS:
     /**
      * Emitted when the client receives a new trust request
      */
-    void newTrustRequest(const QString& accountId, const QString& conversationId, const QString& contactUri) const;
+    void newTrustRequest(const QString& accountId,
+                         const QString& conversationId,
+                         const QString& contactUri,
+                         bool silent = false) const;
     /**
      * Emitted when a trust request has been accepted, declined or blocked
      */
