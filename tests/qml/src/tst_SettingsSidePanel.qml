@@ -24,9 +24,30 @@ import net.jami.Constants 1.1
 import net.jami.Enums 1.1
 
 import "../../../src/app/settingsview"
+import "../../../src/app/settingsview/components"
+import "../../../src/app/mainview/components"
 import "../../../src/app/commoncomponents"
 
 TestWrapper {
+    Item {
+        id: viewNode
+        readonly property bool isSinglePane: false
+    }
+
+    Component {
+        id: managePage
+        ManageAccountPage {}
+    }
+
+    Component {
+        id: customizePage
+        CustomizeProfilePage {}
+    }
+
+    QuickSwitcher {
+        id: switcher
+    }
+
     DeleteAccountDialog {
         id: deleteDialog
     }
@@ -51,6 +72,41 @@ TestWrapper {
         TestCase {
             name: "WelcomePage to different account creation page and return back"
             when: windowShown
+
+            function test_profileEditingIsPartOfManageIdentity() {
+                const page = createTemporaryObject(managePage, uut, {isSIP: false});
+                verify(page);
+                verify(findChild(page, "profileAvatarEditor"));
+                verify(findChild(page, "profileDisplayNameEditor"));
+
+                page.isSIP = true;
+                tryVerify(() => !findChild(page, "profileAvatarEditor"));
+
+                const standalone = createTemporaryObject(customizePage, uut);
+                verify(standalone);
+                verify(findChild(standalone, "profileAvatarEditor"));
+                verify(findChild(standalone, "profileDisplayNameEditor"));
+            }
+
+            function test_profileSearchOpensManageIdentity() {
+                compare(CurrentAccount.type, Profile.Type.JAMI);
+                const groups = uut.getHeaders();
+                const profile = groups[0].children.find(item => item.id === 1);
+                verify(!profile || profile.visible === false);
+
+                switcher.openSwitcher([], groups);
+                tryCompare(switcher, "opened", true);
+                try {
+                    const input = findChild(switcher, "quickSwitcherSearch");
+                    for (const term of ["profile", "avatar", "display name"]) {
+                        input.text = term;
+                        compare(switcher.resultCount, 1);
+                        compare(switcher.resultAt(0).settingIndex, 0);
+                    }
+                } finally {
+                    switcher.close();
+                }
+            }
 
             function test_deleteDialogUsesTerminologyForSelectedType_data() {
                 return [

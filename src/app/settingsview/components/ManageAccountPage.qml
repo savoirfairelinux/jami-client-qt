@@ -43,6 +43,13 @@ SettingsPageBase {
         anchors.left: parent.left
         anchors.leftMargin: JamiTheme.preferredSettingsMarginSize
 
+        Loader {
+            Layout.fillWidth: true
+            active: !root.isSIP
+            visible: active
+            sourceComponent: ProfileEditor {}
+        }
+
         ColumnLayout {
             id: enableAccount
 

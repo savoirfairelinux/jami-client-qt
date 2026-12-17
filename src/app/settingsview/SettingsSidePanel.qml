@@ -45,6 +45,7 @@ SidePanelBase {
         const settingsTitle = isSIP ? JamiStrings.sipAccountSettingsMenuTitle : JamiStrings.accountSettingsMenuTitle;
         const manageTitle = isSIP ? JamiStrings.manageSipAccountSettingsTitle : JamiStrings.manageAccountSettingsTitle;
         const searchTerms = ["account", "identity"];
+        const profileTerms = isSIP ? [] : ["profile", "avatar", "display name"];
         if (AppVersionManager.isUpdaterEnabled()) {
             return [
                         {
@@ -56,11 +57,13 @@ SidePanelBase {
                             "children": [
                                 {
                                     "id": 0,
-                                    "title": manageTitle
+                                    "title": manageTitle,
+                                    "searchTerms": profileTerms
                                 },
                                 {
                                     "id": 1,
-                                    "title": JamiStrings.customizeProfile
+                                    "title": JamiStrings.customizeProfile,
+                                    "visible": isSIP
                                 },
                                 {
                                     "id": 2,
@@ -167,11 +170,13 @@ SidePanelBase {
                             "children": [
                                 {
                                     "id": 0,
-                                    "title": manageTitle
+                                    "title": manageTitle,
+                                    "searchTerms": profileTerms
                                 },
                                 {
                                     "id": 1,
-                                    "title": JamiStrings.customizeProfile
+                                    "title": JamiStrings.customizeProfile,
+                                    "visible": isSIP
                                 },
                                 {
                                     "id": 2,
@@ -288,7 +293,10 @@ SidePanelBase {
 
         function onTypeChanged() {
             updateModel();
-            select(-1);
+            if (root.visible && root.currentIndex === 1 && CurrentAccount.type !== Profile.Type.SIP)
+                root.open(0);
+            else
+                root.select(-1);
         }
     }
 

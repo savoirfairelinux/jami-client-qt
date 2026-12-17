@@ -156,7 +156,7 @@ Popup {
                     iconSource: JamiResources.settings_24dp_svg,
                     kind: JamiStrings.settings,
                     order: order++,
-                    searchTerms: [group.title, settingAliases(setting.id)].concat(group.searchTerms || []),
+                    searchTerms: [group.title, settingAliases(setting.id)].concat(group.searchTerms || [], setting.searchTerms || []),
                     settingIndex: setting.id,
                     subtitle: group.title,
                     timestamp: 0,
