@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "67f0b7c0_3d2a93e8",
+        "filename": "src/app/net/jami/Constants/JamiStrings.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 914,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-17T03:04:33Z",
+      "side": 1,
+      "message": "[error] Line 914: 🔴 These new action labels are absent from the bundled translation catalogs, so first-run users see English for Get started, account import choices, and other welcome text even after selecting another language. Reuse the already-translated strings where possible and provide translations for the new copy before replacing the existing labels.",
+      "revId": "5b7fb4e4966036020d735df2874dc17f9a9968e4",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a665ae5f_b5dd0a6e",
+        "filename": "src/app/wizardview/components/WelcomePage.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 287,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-17T03:04:33Z",
+      "side": 1,
+      "message": "[warning] Line 287: 🟡 `parent` is now the bottom-aligned utility layout, so AboutPopUp centers on that small region rather than the window and is pushed against the bottom edge (or clipped on a short window). Parent the dialog to `appWindow` or another full-window item so it is centered and fully visible.",
+      "revId": "5b7fb4e4966036020d735df2874dc17f9a9968e4",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3f5b233d_5797bdaa",
+        "filename": "src/app/wizardview/components/WelcomePage.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 301,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-17T03:04:33Z",
+      "side": 1,
+      "message": "[warning] Line 301: 🟡 This constrains the entire SettingsComboBox to 188 px, but its inner combo box alone requests 188 px, in addition to the language label and its margin. The label is therefore squeezed or wrapped, especially in translated UIs. Size the whole control for both the label and combo box, or use a label-free language selector.",
+      "revId": "5b7fb4e4966036020d735df2874dc17f9a9968e4",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
