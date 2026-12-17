@@ -929,14 +929,15 @@ ConversationsAdapter::createConversationFromConversations(const QString& title,
                                                           const QString& avatar,
                                                           const QStringList& conversationIds,
                                                           bool isFeed,
-                                                          bool inviteAllContacts)
+                                                          bool inviteAllContacts,
+                                                          bool silent)
 {
     if (isFeed && inviteAllContacts)
-        return createFeed(title, description, avatar, {}, true);
+        return createFeed(title, description, avatar, {}, true, silent);
     const auto participants = participantsFromConversations(conversationIds);
     if (!participants)
         return {};
-    return isFeed ? createFeed(title, description, avatar, *participants)
+    return isFeed ? createFeed(title, description, avatar, *participants, false, silent)
                   : createSwarm(title, description, avatar, *participants);
 }
 
@@ -1028,7 +1029,8 @@ ConversationsAdapter::createFeed(const QString& title,
                                  const QString& description,
                                  const QString& avatar,
                                  const VectorString& participants,
-                                 bool inviteAllContacts)
+                                 bool inviteAllContacts,
+                                 bool silent)
 {
     auto convModel = lrcInstance_->getCurrentConversationModel();
     if (!convModel) {
@@ -1042,5 +1044,5 @@ ConversationsAdapter::createFeed(const QString& title,
         details["description"] = description;
     if (!avatar.isEmpty())
         details["avatar"] = avatar;
-    return convModel->createFeedConversation(participants, details, inviteAllContacts);
+    return convModel->createFeedConversation(participants, details, inviteAllContacts, silent);
 }

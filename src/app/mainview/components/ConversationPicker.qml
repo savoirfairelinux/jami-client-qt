@@ -147,11 +147,37 @@ ColumnLayout {
         ]
     }
 
+    ColumnLayout {
+        Layout.fillWidth: true
+        visible: root.allContactsAvailable
+        spacing: 5
+
+        Text {
+            objectName: "feedAudienceTitle"
+            Layout.fillWidth: true
+            text: JamiStrings.feedAudience
+            color: JamiTheme.textColor
+            font.pixelSize: JamiTheme.settingsDescriptionPixelSize
+            wrapMode: Text.WordWrap
+        }
+
+        Text {
+            objectName: "feedAudienceDescription"
+            Layout.fillWidth: true
+            visible: root.allContacts
+            text: JamiStrings.addAllContactsDescription
+            color: JamiTheme.textColor
+            font.pixelSize: JamiTheme.settingToggleDescrpitonPixelSize
+            wrapMode: Text.WordWrap
+        }
+    }
+
     SettingParaCombobox {
         id: audienceComboBox
         objectName: "feedAudienceComboBox"
         Layout.fillWidth: true
         visible: root.allContactsAvailable
+        Accessible.name: JamiStrings.feedAudience
         tooltipText: JamiStrings.feedAudience
         model: [JamiStrings.allContacts, JamiStrings.selectContacts]
         onActivated: function (index) {
@@ -161,15 +187,6 @@ ColumnLayout {
             }
             root.focusSearch();
         }
-    }
-
-    Label {
-        Layout.fillWidth: true
-        visible: root.allContacts
-        text: JamiStrings.addAllContactsDescription
-        color: JamiTheme.faddedLastInteractionFontColor
-        horizontalAlignment: Text.AlignHCenter
-        wrapMode: Text.WordWrap
     }
 
     Rectangle {

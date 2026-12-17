@@ -965,7 +965,8 @@ ConversationModel::createConversation(const VectorString& participants, const Ma
 QString
 ConversationModel::createFeedConversation(const VectorString& participants,
                                           const MapStringString& infos,
-                                          bool inviteAllContacts)
+                                          bool inviteAllContacts,
+                                          bool silent)
 {
     // The profile is applied at creation so that invitations the daemon sends
     // right away (inviteAllContacts) already carry the feed's title and avatar.
@@ -977,13 +978,16 @@ ConversationModel::createFeedConversation(const VectorString& participants,
                                      {},
                                      ConfigurationManager::instance().startFeedConversation(owner.id,
                                                                                             profile,
-                                                                                            inviteAllContacts));
+                                                                                            inviteAllContacts,
+                                                                                            silent),
+                                     silent);
 }
 
 QString
 ConversationModel::createConversationWithUid(const VectorString& participants,
                                              const MapStringString& infos,
-                                             const QString& convUid)
+                                             const QString& convUid,
+                                             bool silent)
 {
     if (convUid.isEmpty()) {
         qWarning() << Q_FUNC_INFO << "Failed to start conversation";
@@ -994,7 +998,7 @@ ConversationModel::createConversationWithUid(const VectorString& participants,
     if (!infos.isEmpty())
         updateConversationInfos(convUid, infos);
     for (const auto& participant : participants)
-        ConfigurationManager::instance().addConversationMember(owner.id, convUid, participant, false);
+        ConfigurationManager::instance().addConversationMember(owner.id, convUid, participant, silent);
     Q_EMIT newConversation(convUid);
     invalidateModel();
     Q_EMIT modelChanged();
