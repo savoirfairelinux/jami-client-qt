@@ -1458,6 +1458,7 @@ ApiServer::setupConversationRoutes()
                 requestObj["from"] = from;
                 requestObj["received"] = received;
                 requestObj["membersNames"] = membersNames;
+                requestObj["silent"] = requestConv.isSilentRequest;
                 arr.append(requestObj);
             }
 
@@ -1984,6 +1985,7 @@ ApiServer::setupWebSocket()
                             requestData["from"] = from;
                             requestData["received"] = received;
                             requestData["membersNames"] = membersNames;
+                            requestData["silent"] = optConv->get().isSilentRequest;
                             broadcastEvent(QStringLiteral("conversation-request"), requestData);
                         }
                     } catch (...) {}

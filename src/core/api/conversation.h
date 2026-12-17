@@ -144,6 +144,7 @@ struct Info
     permissions::PermissionSet permissions;
     bool needsSyncing = false;
     bool isRequest = false;
+    bool isSilentRequest = false;
 };
 
 } // namespace conversation

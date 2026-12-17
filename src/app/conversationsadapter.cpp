@@ -250,10 +250,13 @@ ConversationsAdapter::onNewReadInteraction(const QString& accountId,
 }
 
 void
-ConversationsAdapter::onNewTrustRequest(const QString& accountId, const QString& convId, const QString& peerUri)
+ConversationsAdapter::onNewTrustRequest(const QString& accountId,
+                                        const QString& convId,
+                                        const QString& peerUri,
+                                        bool silent)
 {
 #ifdef Q_OS_LINUX
-    if (!QApplication::focusWindow() || accountId != lrcInstance_->get_currentAccountId()) {
+    if (!silent && (!QApplication::focusWindow() || accountId != lrcInstance_->get_currentAccountId())) {
         auto conv = convId;
         if (conv.isEmpty()) {
             auto& convInfo = lrcInstance_->getConversationFromPeerUri(peerUri);
@@ -295,7 +298,9 @@ ConversationsAdapter::onNewTrustRequest(const QString& accountId, const QString&
     }
 #else
     Q_UNUSED(accountId)
+    Q_UNUSED(convId)
     Q_UNUSED(peerUri)
+    Q_UNUSED(silent)
 #endif
     updateConversationFilterData();
 }

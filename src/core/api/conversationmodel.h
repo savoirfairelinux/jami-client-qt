@@ -390,7 +390,7 @@ public:
      * @param conversationId conversation's id
      * @param memberId members's id
      */
-    void addConversationMember(const QString& conversationId, const QString& memberId);
+    void addConversationMember(const QString& conversationId, const QString& memberId, bool silent = false);
     /**
      * remove member from conversation
      * @param conversationId conversation's id

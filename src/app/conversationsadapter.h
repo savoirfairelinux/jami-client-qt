@@ -124,7 +124,7 @@ private Q_SLOTS:
                                 const QString& interactionId,
                                 const interaction::Info& interaction);
     void onNewReadInteraction(const QString& accountId, const QString& convUid, const QString& interactionId);
-    void onNewTrustRequest(const QString& accountId, const QString& convId, const QString& peerUri);
+    void onNewTrustRequest(const QString& accountId, const QString& convId, const QString& peerUri, bool silent);
     void onTrustRequestTreated(const QString& accountId, const QString& peerUri);
 
     // per-account slots
