@@ -636,6 +636,7 @@ ConversationModel::addConversationRequest(const MapStringString& convRequest, bo
 
     auto peerUri = convRequest["from"];
     auto mode = conversation::to_mode(convRequest["mode"].toInt());
+    const bool silent = convRequest.value("silent") == "true";
     QString callId, confId;
     const MapStringString& details = ConfigurationManager::instance().conversationInfos(owner.id, convId);
     conversation::Info conversation(convId, &owner);
@@ -645,6 +646,7 @@ ConversationModel::addConversationRequest(const MapStringString& convRequest, bo
     conversation.participants = {{owner.profileInfo.uri, member::Role::INVITED}, {peerUri, member::Role::MEMBER}};
     conversation.mode = mode;
     conversation.isRequest = true;
+    conversation.isSilentRequest = silent;
 
     MapStringString messageMap = {
         {"type", "initial"},
@@ -686,7 +688,7 @@ ConversationModel::addConversationRequest(const MapStringString& convRequest, bo
         selectConversation(convId);
     }
     if (emitToClient)
-        Q_EMIT d_->behaviorController.newTrustRequest(owner.id, convId, peerUri);
+        Q_EMIT d_->behaviorController.newTrustRequest(owner.id, convId, peerUri, silent);
 }
 
 void
