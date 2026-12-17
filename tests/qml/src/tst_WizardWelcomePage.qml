@@ -152,6 +152,42 @@ TestWrapper {
                     Math.round(languageControl.mapToItem(uut, 0, 0).y));
         }
 
+        function test_actionsDoNotOverlapUtilitiesAtMinimumHeight() {
+            const actionsArea = findChild(uut, "welcomeActionsArea");
+            const aboutButton = findChild(uut, "aboutJamiButton");
+            verify(actionsArea);
+            verify(aboutButton);
+
+            const originalHeight = uut.height;
+            const heights = [600, 700];
+            for (const viewportHeight of heights) {
+                uut.height = Math.max(viewportHeight, uut.preferredHeight);
+                wait(0);
+                const actionBottom = actionsArea.mapToItem(uut, 0, actionsArea.height).y;
+                const utilitiesTop = aboutButton.mapToItem(uut, 0, 0).y;
+                verify(actionBottom <= utilitiesTop - JamiTheme.preferredMarginSize);
+            }
+            uut.height = originalHeight;
+        }
+
+        function test_actionsHaveMoreVerticalBreathingRoom() {
+            const introduction = findChild(uut, "welcomeIntroduction");
+            const primaryAction = findChild(uut, "newAccountButton");
+            const advancedAction = findChild(uut, "showAdvancedButton");
+            const claims = findChild(uut, "welcomeClaims");
+            verify(introduction);
+            verify(primaryAction);
+            verify(advancedAction);
+            verify(claims);
+
+            compare(Math.round(primaryAction.mapToItem(uut, 0, 0).y
+                               - introduction.mapToItem(uut, 0, introduction.height).y),
+                    48);
+            compare(Math.round(claims.mapToItem(uut, 0, 0).y
+                               - advancedAction.mapToItem(uut, 0, advancedAction.height).y),
+                    28);
+        }
+
         Component {
             id: defaultPrimaryButtonComponent
 

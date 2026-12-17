@@ -29,10 +29,15 @@ Rectangle {
     id: root
 
     property int itemWidth: 188
-    property int preferredHeight: 32 + welcomeLogo.height
-                                  + welcomePageColumnLayout.implicitHeight
-                                  + welcomeUtilityLayout.implicitHeight
-                                  + 2 * JamiTheme.wizardViewPageBackButtonMargins
+    readonly property real actionExtentAbovePrimary: newAccountButton.y + newAccountButton.height / 2
+    readonly property real actionExtentBelowPrimary: welcomePageColumnLayout.implicitHeight - actionExtentAbovePrimary
+    property int preferredHeight: Math.ceil(2 * Math.max(
+                                                  32 + welcomeLogo.height
+                                                  + JamiTheme.preferredMarginSize
+                                                  + actionExtentAbovePrimary,
+                                                  welcomeUtilityLayout.implicitHeight
+                                                  + JamiTheme.preferredMarginSize
+                                                  + actionExtentBelowPrimary))
 
     signal showThisPage
 
@@ -149,7 +154,7 @@ Rectangle {
                 objectName: "welcomeIntroduction"
 
                 Layout.fillWidth: true
-                Layout.bottomMargin: 20
+                Layout.bottomMargin: 36
 
                 text: JamiStrings.welcomeTitle
                 color: JamiTheme.welcomeInk
@@ -215,8 +220,10 @@ Rectangle {
             Column {
                 id: claims
 
+                objectName: "welcomeClaims"
+
                 Layout.fillWidth: true
-                Layout.topMargin: 12
+                Layout.topMargin: 28
 
                 spacing: 8
 

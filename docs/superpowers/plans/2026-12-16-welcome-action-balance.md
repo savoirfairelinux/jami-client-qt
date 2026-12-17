@@ -16,6 +16,7 @@
 - Center the "Get started" button's vertical midpoint on the page.
 - Set the primary button's width to 360 px, subject to available screen width.
 - Remove bold weight only from "By word of mouth."
+- Add a 16 px supplement between the title and "Get started" and between "Advanced" and claims.
 - Keep the language control at the bottom and "About Jami" immediately above it.
 - Preserve action copy, order, image, scrim, theme colors, and shared button defaults.
 
@@ -50,6 +51,9 @@ Add `test_utilitiesStayOrderedAtBottom()` to assert:
 - `langComboBoxSetting.mapToItem(uut, 0, height).y` equals `uut.height`.
 - `btnAboutPopUp` is immediately above the language control without overlap.
 
+Add `test_actionsHaveMoreVerticalBreathingRoom()` to assert 48 px between the
+title and primary action, and 28 px between Advanced and claims.
+
 - [x] **Step 2: Run the focused test and confirm it fails**
 
 Run:
@@ -64,6 +68,14 @@ Expected: the new tests fail because the primary button is near the top, is full
 - [x] **Step 3: Split and position the welcome layout**
 
 In `WelcomePage.qml`, keep the logo at the top. Place the title, actions, and claims in an anchored column whose y position is calculated to center `newAccountButton` vertically. Give only `newAccountButton` a 360 px maximum preferred width. Place About and language controls in a bottom-anchored column with About first and language last, with no extra bottom margin. Set the title's `font.bold` to false.
+
+Increase the title-to-primary separation by 16 px and the
+Advanced-to-claims separation by 16 px.
+
+Calculate `preferredHeight` from the space required above and below the
+centered primary action, including a 16 px clearance before the utility
+column, so the independent regions cannot overlap at the 600 px minimum
+viewport height.
 
 - [x] **Step 4: Run focused and complete QML tests**
 
