@@ -994,7 +994,7 @@ ConversationModel::createConversationWithUid(const VectorString& participants,
     if (!infos.isEmpty())
         updateConversationInfos(convUid, infos);
     for (const auto& participant : participants)
-        ConfigurationManager::instance().addConversationMember(owner.id, convUid, participant);
+        ConfigurationManager::instance().addConversationMember(owner.id, convUid, participant, false);
     Q_EMIT newConversation(convUid);
     invalidateModel();
     Q_EMIT modelChanged();
@@ -1606,9 +1606,9 @@ ConversationModel::peersForConversation(const QString& conversationId) const
 }
 
 void
-ConversationModel::addConversationMember(const QString& conversationId, const QString& memberId)
+ConversationModel::addConversationMember(const QString& conversationId, const QString& memberId, bool silent)
 {
-    ConfigurationManager::instance().addConversationMember(owner.id, conversationId, memberId);
+    ConfigurationManager::instance().addConversationMember(owner.id, conversationId, memberId, silent);
 }
 
 void
