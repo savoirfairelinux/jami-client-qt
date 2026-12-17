@@ -421,11 +421,13 @@ public:
      * @param participants  conversation's participants
      * @param infos conversation's infos
      * @param inviteAllContacts invite all current and future contacts instead of participants
+     * @param silent suppress notifications for the invitations, including future automatic ones
      * @return new conversation id
      */
     QString createFeedConversation(const VectorString& participants,
                                    const MapStringString& infos = {},
-                                   bool inviteAllContacts = false);
+                                   bool inviteAllContacts = false,
+                                   bool silent = false);
     /**
      * update conversation info
      * @param conversationId conversation's id
@@ -784,7 +786,8 @@ private:
     void updateSwarmMembers(conversation::Info& conversation, const VectorMapStringString& members);
     QString createConversationWithUid(const VectorString& participants,
                                       const MapStringString& infos,
-                                      const QString& convUid);
+                                      const QString& convUid,
+                                      bool silent = false);
     void addOrUpdateCallMessage(const QString& callId,
                                 const QString& from,
                                 bool incoming,

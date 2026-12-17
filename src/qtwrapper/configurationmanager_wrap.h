@@ -1076,9 +1076,15 @@ public Q_SLOTS: // METHODS
         auto convId = libjami::startFeedConversation(accountId.toStdString());
         return QString(convId.c_str());
     }
-    QString startFeedConversation(const QString& accountId, const MapStringString& profile, bool inviteAllContacts)
+    QString startFeedConversation(const QString& accountId,
+                                  const MapStringString& profile,
+                                  bool inviteAllContacts,
+                                  bool silentAutomaticInvites = false)
     {
-        auto convId = libjami::startFeedConversation(accountId.toStdString(), convertMap(profile), inviteAllContacts);
+        auto convId = libjami::startFeedConversation(accountId.toStdString(),
+                                                     convertMap(profile),
+                                                     inviteAllContacts,
+                                                     silentAutomaticInvites);
         return QString(convId.c_str());
     }
     void acceptConversationRequest(const QString& accountId, const QString& conversationId)

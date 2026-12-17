@@ -21,6 +21,7 @@ import net.jami.Models 1.1
 import net.jami.Adapters 1.1
 import net.jami.Constants 1.1
 import "../../commoncomponents"
+import "../../settingsview/components"
 
 BaseModalDialog {
     id: root
@@ -42,7 +43,7 @@ BaseModalDialog {
         return parent ? Math.min(preferred, Math.max(0, parent.width - 64)) : preferred;
     }
     readonly property real fittedPageHeight: !peopleStep ? detailsLayout.implicitHeight
-                                                         : !picker.pickingContacts ? picker.implicitHeight : -1
+                                                         : !picker.pickingContacts ? audienceLayout.implicitHeight : -1
     readonly property real fittedContentHeight: fittedPageHeight < 0 ? -1
                                                 : fittedPageHeight + (creationFailedLabel.visible ? creationFailedLabel.implicitHeight + content.spacing : 0)
     height: Math.min(fittedContentHeight >= 0 ? fittedContentHeight + topPadding + bottomPadding
@@ -66,7 +67,8 @@ BaseModalDialog {
                                                                             UtilsAdapter.tempCreationImage(),
                                                                             picker.selectedIds,
                                                                             isFeed,
-                                                                            picker.allContacts);
+                                                                            picker.allContacts,
+                                                                            isFeed && !notifyRecipients.checked);
         if (!id) {
             creating = false;
             creationFailed = true;
@@ -79,6 +81,7 @@ BaseModalDialog {
 
     onAboutToShow: {
         creationAccountId = CurrentAccount.id;
+        notifyRecipients.checked = true;
         UtilsAdapter.setTempCreationImageFromString();
     }
     onOpened: title.forceTextFieldActiveFocus()
@@ -186,12 +189,29 @@ BaseModalDialog {
                 }
             }
 
-            ConversationPicker {
-                id: picker
-                objectName: "conversationPicker"
-                viewCoordinator: root.viewCoordinator
-                isFeed: root.isFeed
-                allContactsAvailable: root.isFeed
+            ColumnLayout {
+                id: audienceLayout
+                spacing: JamiTheme.preferredMarginSize
+
+                ConversationPicker {
+                    id: picker
+                    objectName: "conversationPicker"
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    viewCoordinator: root.viewCoordinator
+                    isFeed: root.isFeed
+                    allContactsAvailable: root.isFeed
+                }
+
+                ToggleSwitch {
+                    id: notifyRecipients
+                    objectName: "notifyInviteRecipients"
+                    Layout.fillWidth: true
+                    visible: root.isFeed
+                    enabled: !root.creating
+                    labelText: JamiStrings.notifyInviteRecipients
+                    descText: picker.allContacts ? JamiStrings.notifyCurrentAndFutureFeedContacts : ""
+                }
             }
         }
     }
