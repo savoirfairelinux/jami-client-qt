@@ -20,6 +20,7 @@ import QtTest
 
 import "../../../src/app/"
 import "../../../src/app/wizardview/components" as WizardComponents
+import net.jami.Constants 1.1
 
 TestWrapper {
     WizardComponents.WelcomePage {
@@ -35,9 +36,13 @@ TestWrapper {
 
         function test_fullBleedPaintingAtNarrowAndWideWidths() {
             const painting = findChild(uut, "welcomePainting");
+            const scrim = findChild(uut, "welcomeImageScrim");
             const contentArea = findChild(uut, "welcomeContentArea");
+            const backButton = findChild(uut, "welcomePageBackButton");
             verify(painting);
+            verify(scrim);
             verify(contentArea);
+            verify(backButton);
 
             const originalWidth = uut.width;
             const widths = [600, 900];
@@ -45,10 +50,39 @@ TestWrapper {
                 uut.width = testWidth;
                 wait(0);
                 compare(painting.width, testWidth);
+                compare(scrim.width, testWidth);
                 compare(contentArea.width, testWidth);
-                verify(contentArea.z > painting.z);
+                verify(scrim.z > painting.z);
+                verify(contentArea.z > scrim.z);
+                verify(backButton.z > contentArea.z);
             }
             uut.width = originalWidth;
+        }
+
+        function test_sunsetImageIsBundledAndScrimTracksTheme() {
+            const painting = findChild(uut, "welcomePainting");
+            const scrim = findChild(uut, "welcomeImageScrim");
+            verify(painting);
+            verify(scrim);
+
+            compare(painting.source.toString(), JamiResources.welcome_sunset_jpg);
+            tryCompare(painting, "status", Image.Ready);
+            compare(painting.opacity, 0.5);
+
+            const originalTheme = JamiTheme.darkTheme;
+            try {
+                JamiTheme.setTheme(false);
+                wait(0);
+                const lightSource = painting.source.toString();
+                const lightScrimColor = scrim.gradient.stops[1].color.toString();
+
+                JamiTheme.setTheme(true);
+                wait(0);
+                compare(painting.source.toString(), lightSource);
+                verify(scrim.gradient.stops[1].color.toString() !== lightScrimColor);
+            } finally {
+                JamiTheme.setTheme(originalTheme);
+            }
         }
 
         function test_welcomeLogoHas32pxTopMargin() {

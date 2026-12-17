@@ -70,6 +70,32 @@ Rectangle {
         Accessible.ignored: true
     }
 
+    Rectangle {
+        id: welcomeImageScrim
+
+        objectName: "welcomeImageScrim"
+
+        anchors.fill: parent
+        z: 1
+        enabled: false
+        Accessible.ignored: true
+
+        gradient: Gradient {
+            GradientStop {
+                position: 0
+                color: Qt.rgba(JamiTheme.welcomeBackground.r, JamiTheme.welcomeBackground.g, JamiTheme.welcomeBackground.b, 0.12)
+            }
+            GradientStop {
+                position: 0.55
+                color: Qt.rgba(JamiTheme.welcomeBackground.r, JamiTheme.welcomeBackground.g, JamiTheme.welcomeBackground.b, 0.22)
+            }
+            GradientStop {
+                position: 1
+                color: Qt.rgba(JamiTheme.welcomeBackground.r, JamiTheme.welcomeBackground.g, JamiTheme.welcomeBackground.b, 0.38)
+            }
+        }
+    }
+
     Item {
         id: contentArea
 
@@ -78,7 +104,7 @@ Rectangle {
         x: 0
         width: root.width
         height: root.height
-        z: 1
+        z: 2
 
         ColumnLayout {
             id: welcomePageColumnLayout
@@ -324,6 +350,7 @@ Rectangle {
         anchors.top: parent.top
         anchors.margins: JamiTheme.wizardViewPageBackButtonMargins
 
+        z: 3
         iconSize: JamiTheme.iconButtonMedium
         iconSource: JamiResources.bidirectional_arrow_back_24dp_svg
         toolTipText: JamiStrings.back
