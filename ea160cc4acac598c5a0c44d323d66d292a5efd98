@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ac1268cc_4b66f7a2",
+        "filename": "src/app/net/jami/Constants/JamiStrings.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 938,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-17T23:49:11Z",
+      "side": 1,
+      "message": "[warning] Line 938: 🟡 This tells users they can change everything later, but a registered username cannot be changed. Correct the subtitle and make that limitation visible before registration, rather than only in the optional help popup.",
+      "revId": "ea160cc4acac598c5a0c44d323d66d292a5efd98",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a2279ecc_6ac39f77",
+        "filename": "src/app/wizardview/components/CreateAccountPage.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 214,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-17T23:49:11Z",
+      "side": 1,
+      "message": "[error] Line 214: 🔴 Hard-coding an empty password removes the existing ability to encrypt an identity at creation, so its private-key archive is written without password protection even for users who require it. Restore an optional password choice before creation and pass it through here; setting one later does not avoid the initial unprotected exposure.",
+      "revId": "ea160cc4acac598c5a0c44d323d66d292a5efd98",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cffb1e7f_706d1dc3",
+        "filename": "src/app/wizardviewstepmodel.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-17T23:49:11Z",
+      "side": 1,
+      "message": "[error] Line 36: 🔴 This closes the wizard on the model\u0027s `accountAdded`, before `AccountAdapter::createJamiAccount()` has switched to the new account. With a username, that switch is deferred until a later `profileUpdated` after registration, so the main view can open on the previous account (or no account), and a registration failure can leave it there indefinitely. Close only after the created account is selected and handle registration failure explicitly.",
+      "revId": "ea160cc4acac598c5a0c44d323d66d292a5efd98",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
