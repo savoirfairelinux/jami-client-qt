@@ -16,6 +16,24 @@
       "message": "[warning] Line 691: 🟡 This now honors the peer-supplied `silent` field for every conversation request, whereas the previous guard limited it to FEED mode. A non-feed requester can therefore suppress the Linux desktop trust-request alert, contrary to this change\u0027s feed-only scope. Keep the mode check (or otherwise restrict this flag to feed invitations) while still passing the flag through for feeds.",
       "revId": "c9f151591e5b038d3c3660f08939640e22d1bb54",
       "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "95e73778_b2442c50",
+        "filename": "src/core/conversationmodel_contacts.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 691,
+      "author": {
+        "id": 1141
+      },
+      "writtenOn": "2026-12-17T16:40:39Z",
+      "side": 1,
+      "message": "The feed check was removed intentionally. Sending silent invitations is for feeds only, but receiving a silent invitation should be honoured regardless of the conversation type. This is to cover potential future implementations where we may want to silence invitations for different conversation types.",
+      "parentUuid": "8a190b21_42afda7a",
+      "revId": "c9f151591e5b038d3c3660f08939640e22d1bb54",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
     }
   ]
 }
