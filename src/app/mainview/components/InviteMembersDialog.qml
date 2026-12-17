@@ -21,6 +21,7 @@ import net.jami.Models 1.1
 import net.jami.Adapters 1.1
 import net.jami.Constants 1.1
 import "../../commoncomponents"
+import "../../settingsview/components"
 
 BaseModalDialog {
     id: root
@@ -48,7 +49,10 @@ BaseModalDialog {
         candidates = ConversationsAdapter.invitationCandidates(conversationId, picker.selectedIds);
     }
 
-    onAboutToShow: accountId = CurrentAccount.id
+    onAboutToShow: {
+        accountId = CurrentAccount.id;
+        notifyRecipients.checked = true;
+    }
     onOpened: {
         refreshCandidates();
         picker.focusSearch();
@@ -110,7 +114,7 @@ BaseModalDialog {
             return;
         inviting = true;
         invitationFailed = false;
-        if (!ConversationsAdapter.inviteToConversation(conversationId, picker.selectedIds)) {
+        if (!ConversationsAdapter.inviteToConversation(conversationId, picker.selectedIds, isFeed && !notifyRecipients.checked)) {
             inviting = false;
             invitationFailed = true;
             refreshCandidates();
@@ -138,6 +142,15 @@ BaseModalDialog {
             excludedConversationId: root.conversationId
             lockedContactUris: Array.from(root.candidates.lockedUris || [])
             onSelectedIdsChanged: root.refreshCandidates()
+        }
+
+        ToggleSwitch {
+            id: notifyRecipients
+            Layout.fillWidth: true
+            visible: root.isFeed
+            enabled: !root.inviting
+            labelText: JamiStrings.notifyInviteRecipients
+            objectName: "notifyInviteRecipients"
         }
     }
 }
