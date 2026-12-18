@@ -160,7 +160,7 @@ TestWrapper {
                 const welcome = findChild(uut, "welcomePage");
                 const form = findChild(uut, "createAccountPage");
                 findChild(welcome, "newAccountButton").clicked();
-                const encryption = findChild(form, "encryptIdentityCheckBox");
+                const encryption = findChild(form, "encryptIdentitySwitch");
                 const password = findChild(form, "identityPasswordEdit");
                 const confirmation = findChild(form, "identityPasswordConfirmation");
                 const join = findChild(form, "joinJamiButton");
@@ -168,11 +168,14 @@ TestWrapper {
                     verify(encryption && password && confirmation);
                     verify(!encryption.checked && !password.visible && !confirmation.visible);
                     tryVerify(() => encryption.mapToItem(form, 0, 0).y >= join.mapToItem(form, 0, join.height).y, 1000,
-                              "The encryption checkbox is below the create button");
-                    encryption.checked = true;
+                              "The encryption switch is below the create button");
+                    join.forceActiveFocus();
+                    keyClick(Qt.Key_Down);
+                    verify(encryption.toggleSwitch.activeFocus);
+                    keyClick(Qt.Key_Space);
                     verify(password.visible && confirmation.visible && !join.enabled);
                     tryVerify(() => password.mapToItem(form, 0, 0).y >= encryption.mapToItem(form, 0, encryption.height).y, 1000,
-                              "The password fields open below the checkbox");
+                              "The password fields open below the switch");
                     password.modifiedTextFieldContent = "Test identity password";
                     confirmation.modifiedTextFieldContent = "Does not match";
                     verify(!join.enabled);

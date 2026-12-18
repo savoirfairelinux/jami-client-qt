@@ -33,6 +33,14 @@ TestWrapper {
         height: 700
     }
 
+    Component {
+        id: identityCreationPage
+
+        WizardComponents.CreateAccountPage {
+            visible: false
+        }
+    }
+
     TestCase {
         name: "WizardWelcomePageImmersiveLayout"
         when: windowShown
@@ -63,26 +71,29 @@ TestWrapper {
             uut.width = originalWidth;
         }
 
-        function test_sunsetImageIsBundledAndScrimTracksTheme() {
+        function test_backgroundImageAndScrimTrackTheme() {
             const painting = findChild(uut, "welcomePainting");
             const scrim = findChild(uut, "welcomeImageScrim");
+            const creationPage = createTemporaryObject(identityCreationPage, wrapper, {width: 900, height: 700});
+            verify(creationPage);
+            const creationBackground = findChild(creationPage, "identityCreationBackground");
             verify(painting);
             verify(scrim);
+            verify(creationBackground);
 
-            compare(painting.source.toString(), JamiResources.welcome_sunset_jpg);
-            tryCompare(painting, "status", Image.Ready);
             compare(painting.opacity, 0.5);
 
             const originalTheme = JamiTheme.darkTheme;
             try {
                 JamiTheme.setTheme(false);
-                wait(0);
-                const lightSource = painting.source.toString();
+                compare(painting.source.toString(), JamiResources.welcome_bg_light_jpg);
+                compare(creationBackground.source.toString(), JamiResources.welcome_bg_light_jpg);
+                tryCompare(painting, "status", Image.Ready);
                 const lightScrimColor = scrim.gradient.stops[1].color.toString();
 
                 JamiTheme.setTheme(true);
-                wait(0);
-                compare(painting.source.toString(), lightSource);
+                compare(painting.source.toString(), JamiResources.welcome_bg_dark_jpg);
+                compare(creationBackground.source.toString(), JamiResources.welcome_bg_dark_jpg);
                 verify(scrim.gradient.stops[1].color.toString() !== lightScrimColor);
             } finally {
                 JamiTheme.setTheme(originalTheme);
@@ -143,16 +154,20 @@ TestWrapper {
             verify(!introduction.font.bold);
         }
 
-        function test_utilitiesStayOrderedAtBottom() {
+        function test_utilitiesStayInBottomCorners() {
             const aboutButton = findChild(uut, "aboutJamiButton");
             const languageControl = findChild(uut, "welcomeLanguageControl");
             verify(aboutButton);
             verify(languageControl);
 
-            compare(Math.round(languageControl.mapToItem(uut, 0, languageControl.height).y),
-                    Math.round(uut.height));
-            compare(Math.round(aboutButton.mapToItem(uut, 0, aboutButton.height).y),
-                    Math.round(languageControl.mapToItem(uut, 0, 0).y));
+            const margin = JamiTheme.preferredMarginSize;
+            const languageCenter = languageControl.mapToItem(uut, 0, languageControl.height / 2);
+            const aboutCenter = aboutButton.mapToItem(uut, aboutButton.width, aboutButton.height / 2);
+            fuzzyCompare(languageCenter.x, margin, 1);
+            fuzzyCompare(aboutCenter.x, uut.width - margin, 1);
+            fuzzyCompare(languageCenter.y, aboutCenter.y, 1);
+            fuzzyCompare(Math.max(languageCenter.y + languageControl.height / 2,
+                                  aboutCenter.y + aboutButton.height / 2), uut.height - margin, 1);
         }
 
         function test_aboutDialogIsCenteredInTheWindow() {
@@ -175,8 +190,10 @@ TestWrapper {
         function test_actionsDoNotOverlapUtilitiesAtMinimumHeight() {
             const actionsArea = findChild(uut, "welcomeActionsArea");
             const aboutButton = findChild(uut, "aboutJamiButton");
+            const languageControl = findChild(uut, "welcomeLanguageControl");
             verify(actionsArea);
             verify(aboutButton);
+            verify(languageControl);
 
             const originalHeight = uut.height;
             const heights = [600, 700];
@@ -184,7 +201,8 @@ TestWrapper {
                 uut.height = Math.max(viewportHeight, uut.preferredHeight);
                 wait(0);
                 const actionBottom = actionsArea.mapToItem(uut, 0, actionsArea.height).y;
-                const utilitiesTop = aboutButton.mapToItem(uut, 0, 0).y;
+                const utilitiesTop = Math.min(aboutButton.mapToItem(uut, 0, 0).y,
+                                             languageControl.mapToItem(uut, 0, 0).y);
                 verify(actionBottom <= utilitiesTop - JamiTheme.preferredMarginSize);
             }
             uut.height = originalHeight;
