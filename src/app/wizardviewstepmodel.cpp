@@ -31,19 +31,6 @@ WizardViewStepModel::WizardViewStepModel(LRCInstance* lrcInstance,
     , appSettingsManager_(appSettingsManager)
 {
     reset();
-    connect(&lrcInstance_->accountModel(), &AccountModel::accountAdded, this, [this](const QString& accountId) {
-        auto accountCreationOption = get_accountCreationOption();
-        // JAMS/SIP/Import: close here. Jami/RendezVous: stay open on ProfileCustomization, close on nextStep.
-        bool shouldClose = (accountCreationOption != AccountCreationOption::None)
-                           && mainStep_ != MainSteps::ProfileCustomization;
-        if (shouldClose) {
-            Q_EMIT closeWizardView();
-            reset();
-        }
-
-        Q_EMIT accountIsReady(accountId);
-    });
-
     // Connect to account model signals to track import progress
     connect(&lrcInstance_->accountModel(),
             &AccountModel::deviceAuthStateChanged,
@@ -76,12 +63,12 @@ WizardViewStepModel::nextStep()
     switch (mainStep_) {
     case MainSteps::Initial:
         break;
-    case MainSteps::ProfileCustomization:
-        Q_EMIT closeWizardView();
-        break;
     case MainSteps::NameRegistration:
+        if (!get_accountWithFailedUsername().isEmpty()) {
+            completeAccountSetup(get_accountWithFailedUsername(), false);
+            break;
+        }
         Q_EMIT createAccountRequested(accountCreationOption_);
-        set_mainStep(MainSteps::ProfileCustomization);
         break;
     default:
         Q_EMIT createAccountRequested(accountCreationOption_);
@@ -107,10 +94,6 @@ WizardViewStepModel::previousStep()
         reset();
         break;
     }
-    case MainSteps::ProfileCustomization: {
-        set_mainStep(MainSteps::NameRegistration);
-        break;
-    }
     case MainSteps::DeviceAuthorization: {
         reset();
         break;
@@ -119,10 +102,27 @@ WizardViewStepModel::previousStep()
 }
 
 void
+WizardViewStepModel::completeAccountSetup(const QString& accountId, bool usernameFailed)
+{
+    if (get_accountCreationOption() == AccountCreationOption::None || accountId.isEmpty()
+        || accountId != lrcInstance_->get_currentAccountId()) {
+        return;
+    }
+    if (usernameFailed) {
+        set_accountWithFailedUsername(accountId);
+        return;
+    }
+    Q_EMIT closeWizardView();
+    reset();
+    Q_EMIT accountIsReady(accountId);
+}
+
+void
 WizardViewStepModel::reset()
 {
     set_accountCreationOption(AccountCreationOption::None);
     set_mainStep(MainSteps::Initial);
+    set_accountWithFailedUsername({});
     set_deviceAuthState(lrc::api::account::DeviceAuthState::INIT);
     set_deviceLinkDetails({});
 }

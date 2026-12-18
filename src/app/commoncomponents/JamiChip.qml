@@ -43,6 +43,7 @@ Control {
     property color color: JamiTheme.tintedBlue
     property color filledTextColor: JamiTheme.darkTheme ? JamiTheme.blackColor : JamiTheme.whiteColor
     property color outlineColor: withAlpha(contentColor, highlighted ? 1 : neutral ? 0.23 : 0.5)
+    property color outlinedBackgroundColor: withAlpha(contentColor, highlighted ? 0.06 : 0)
 
     property alias text: chipText.text
     property string avatarId: ""
@@ -167,7 +168,7 @@ Control {
 
         color: {
             if (root.outlined)
-                return root.withAlpha(root.contentColor, root.highlighted ? 0.06 : 0);
+                return root.outlinedBackgroundColor;
             if (root.neutral)
                 return root.withAlpha(JamiTheme.textColor, (JamiTheme.darkTheme ? 0.16 : 0.08) + (root.highlighted ? 0.06 : 0));
             return Qt.tint(root.color, root.withAlpha(root.filledTextColor, root.highlighted ? 0.1 : 0));

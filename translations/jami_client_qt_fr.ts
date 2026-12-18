@@ -204,6 +204,26 @@
 <context>
     <name>JamiStrings</name>
     <message>
+        <source>Only visible to your contacts</source>
+        <translation>Visible uniquement par vos contacts</translation>
+    </message>
+    <message>
+        <source>Encrypt my identity</source>
+        <translation>Chiffrer mon identité</translation>
+    </message>
+    <message>
+        <source>Everything is optional. You can change your display name and picture later, but not a registered username.</source>
+        <translation>Tout est facultatif. Vous pourrez modifier votre nom d’affichage et votre photo plus tard, mais pas un nom d’utilisateur enregistré.</translation>
+    </message>
+    <message>
+        <source>Your identity was created, but the username could not be registered. You can try again in the identity settings.</source>
+        <translation>Votre identité a été créée, mais le nom d’utilisateur n’a pas pu être enregistré. Vous pouvez réessayer dans les paramètres de l’identité.</translation>
+    </message>
+    <message>
+        <source>Continue without a username</source>
+        <translation>Continuer sans nom d’utilisateur</translation>
+    </message>
+    <message>
         <location filename="../src/app/net/jami/Constants/JamiStrings.qml" line="28"/>
         <source>Accept</source>
         <translation>Accepter</translation>

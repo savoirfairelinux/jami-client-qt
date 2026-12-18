@@ -53,11 +53,10 @@ class WizardViewStepModel : public QObject
 
 public:
     enum class MainSteps {
-        Initial,             // Initial welcome step.
-        AccountCreation,     // General account creation step.
-        NameRegistration,    // Name registration step : CreateJamiAccount, CreateRendezVous
-        DeviceAuthorization, // Add new step for device authorization.
-        ProfileCustomization
+        Initial,            // Initial welcome step.
+        AccountCreation,    // General account creation step.
+        NameRegistration,   // Name registration step : CreateJamiAccount, CreateRendezVous
+        DeviceAuthorization // Add new step for device authorization.
     };
     Q_ENUM(MainSteps)
 
@@ -75,6 +74,7 @@ public:
     QML_PROPERTY(MainSteps, mainStep)
     QML_PROPERTY(AccountCreationOption, accountCreationOption)
     QML_PROPERTY(QVariantMap, accountCreationInfo)
+    QML_RO_PROPERTY(QString, accountWithFailedUsername)
     QML_PROPERTY(lrc::api::account::DeviceAuthState, deviceAuthState)
     QML_PROPERTY(QVariantMap, deviceLinkDetails)
 
@@ -92,6 +92,7 @@ public:
     Q_INVOKABLE void startAccountCreationFlow(AccountCreationOption accountCreationOption);
     Q_INVOKABLE void nextStep();
     Q_INVOKABLE void previousStep();
+    void completeAccountSetup(const QString& accountId, bool usernameFailed);
 
 Q_SIGNALS:
     void accountIsReady(QString accountId);

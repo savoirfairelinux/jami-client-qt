@@ -45,7 +45,7 @@ ColumnLayout {
             verticalAlignment: Text.AlignVCenter
             color: JamiTheme.textColor
 
-            text: JamiStrings.advancedAccountSettings
+            text: root.isSIP ? JamiStrings.advancedSipAccountSettings : JamiStrings.advancedAccountSettings
             elide: Text.ElideRight
         }
 

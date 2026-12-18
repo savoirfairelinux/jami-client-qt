@@ -1,0 +1,259 @@
+/*
+ * Copyright (C) 2026 Savoir-faire Linux Inc.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+import QtQuick
+import QtTest
+
+import "../../../src/app/"
+import "../../../src/app/commoncomponents" as CommonComponents
+import "../../../src/app/wizardview/components" as WizardComponents
+import net.jami.Constants 1.1
+
+TestWrapper {
+    id: wrapper
+
+    WizardComponents.WelcomePage {
+        id: uut
+
+        width: 900
+        height: 700
+    }
+
+    TestCase {
+        name: "WizardWelcomePageImmersiveLayout"
+        when: windowShown
+
+        function test_fullBleedPaintingAtNarrowAndWideWidths() {
+            const painting = findChild(uut, "welcomePainting");
+            const scrim = findChild(uut, "welcomeImageScrim");
+            const contentArea = findChild(uut, "welcomeContentArea");
+            const backButton = findChild(uut, "welcomePageBackButton");
+            verify(painting);
+            verify(scrim);
+            verify(contentArea);
+            verify(backButton);
+
+            const originalWidth = uut.width;
+            const widths = [600, 900, 1600];
+            for (const testWidth of widths) {
+                uut.width = testWidth;
+                wait(0);
+                compare(painting.width, testWidth);
+                compare(scrim.width, testWidth);
+                compare(contentArea.width, testWidth);
+                verify(scrim.z > painting.z);
+                verify(contentArea.z > scrim.z);
+                verify(backButton.z > contentArea.z);
+            }
+            compare(painting.verticalAlignment, Image.AlignVCenter);
+            uut.width = originalWidth;
+        }
+
+        function test_sunsetImageIsBundledAndScrimTracksTheme() {
+            const painting = findChild(uut, "welcomePainting");
+            const scrim = findChild(uut, "welcomeImageScrim");
+            verify(painting);
+            verify(scrim);
+
+            compare(painting.source.toString(), JamiResources.welcome_sunset_jpg);
+            tryCompare(painting, "status", Image.Ready);
+            compare(painting.opacity, 0.5);
+
+            const originalTheme = JamiTheme.darkTheme;
+            try {
+                JamiTheme.setTheme(false);
+                wait(0);
+                const lightSource = painting.source.toString();
+                const lightScrimColor = scrim.gradient.stops[1].color.toString();
+
+                JamiTheme.setTheme(true);
+                wait(0);
+                compare(painting.source.toString(), lightSource);
+                verify(scrim.gradient.stops[1].color.toString() !== lightScrimColor);
+            } finally {
+                JamiTheme.setTheme(originalTheme);
+            }
+        }
+
+        function test_welcomeLogoHas64pxTopMargin() {
+            const logo = findChild(uut, "welcomeLogo");
+            verify(logo);
+            compare(Math.round(logo.mapToItem(uut, 0, 0).y), 64);
+            compare(Math.round(logo.mapToItem(uut, logo.width / 2, 0).x), Math.round(uut.width / 2));
+        }
+
+        function test_backButtonUsesWelcomeInkForPhotoContrast() {
+            const backButton = findChild(uut, "welcomePageBackButton");
+            verify(backButton);
+
+            const originalTheme = JamiTheme.darkTheme;
+            try {
+                JamiTheme.setTheme(false);
+                wait(0);
+                tryCompare(backButton, "iconColor", JamiTheme.welcomeInk);
+
+                JamiTheme.setTheme(true);
+                wait(0);
+                tryCompare(backButton, "iconColor", JamiTheme.welcomeInk);
+            } finally {
+                JamiTheme.setTheme(originalTheme);
+            }
+        }
+
+        function test_primaryActionIsCenteredAndCompact() {
+            const primaryAction = findChild(uut, "newAccountButton");
+            const actionsArea = findChild(uut, "welcomeActionsArea");
+            const introduction = findChild(uut, "welcomeIntroduction");
+            verify(primaryAction);
+            verify(actionsArea);
+            verify(introduction);
+
+            const originalWidth = uut.width;
+            const widths = [
+                {page: 380, button: 348},
+                {page: 600, button: 360},
+                {page: 900, button: 360},
+                {page: 1600, button: 360}
+            ];
+            for (const testCase of widths) {
+                uut.width = testCase.page;
+                wait(0);
+                compare(Math.round(uut.width), testCase.page);
+                compare(Math.round(actionsArea.width), Math.min(480, testCase.page - 32));
+                compare(Math.round(primaryAction.mapToItem(uut, 0, primaryAction.height / 2).y),
+                        Math.round(uut.height / 2));
+                compare(Math.round(primaryAction.width), testCase.button);
+            }
+            uut.width = originalWidth;
+
+            verify(!introduction.font.bold);
+        }
+
+        function test_utilitiesStayOrderedAtBottom() {
+            const aboutButton = findChild(uut, "aboutJamiButton");
+            const languageControl = findChild(uut, "welcomeLanguageControl");
+            verify(aboutButton);
+            verify(languageControl);
+
+            compare(Math.round(languageControl.mapToItem(uut, 0, languageControl.height).y),
+                    Math.round(uut.height));
+            compare(Math.round(aboutButton.mapToItem(uut, 0, aboutButton.height).y),
+                    Math.round(languageControl.mapToItem(uut, 0, 0).y));
+        }
+
+        function test_aboutDialogIsCenteredInTheWindow() {
+            const aboutButton = findChild(uut, "aboutJamiButton");
+            aboutButton.clicked();
+            tryVerify(() => !!wrapper.viewManager.getView("AboutPopUp"));
+            const dialog = wrapper.viewManager.getView("AboutPopUp");
+            try {
+                tryCompare(dialog, "opened", true);
+                const content = wrapper.appWindow.contentItem;
+                const center = dialog.parent.mapToItem(content, dialog.x + dialog.width / 2,
+                                                       dialog.y + dialog.height / 2);
+                fuzzyCompare(center.x, content.width / 2, 1);
+                fuzzyCompare(center.y, content.height / 2, 1);
+            } finally {
+                dialog.close();
+            }
+        }
+
+        function test_actionsDoNotOverlapUtilitiesAtMinimumHeight() {
+            const actionsArea = findChild(uut, "welcomeActionsArea");
+            const aboutButton = findChild(uut, "aboutJamiButton");
+            verify(actionsArea);
+            verify(aboutButton);
+
+            const originalHeight = uut.height;
+            const heights = [600, 700];
+            for (const viewportHeight of heights) {
+                uut.height = Math.max(viewportHeight, uut.preferredHeight);
+                wait(0);
+                const actionBottom = actionsArea.mapToItem(uut, 0, actionsArea.height).y;
+                const utilitiesTop = aboutButton.mapToItem(uut, 0, 0).y;
+                verify(actionBottom <= utilitiesTop - JamiTheme.preferredMarginSize);
+            }
+            uut.height = originalHeight;
+        }
+
+        function test_actionsHaveMoreVerticalBreathingRoom() {
+            const introduction = findChild(uut, "welcomeIntroduction");
+            const primaryAction = findChild(uut, "newAccountButton");
+            const existingAccountAction = findChild(uut, "alreadyHaveAccountButton");
+            const advancedAction = findChild(uut, "showAdvancedButton");
+            const claims = findChild(uut, "welcomeClaims");
+            verify(introduction);
+            verify(primaryAction);
+            verify(existingAccountAction);
+            verify(advancedAction);
+            verify(claims);
+
+            compare(Math.round(primaryAction.mapToItem(uut, 0, 0).y
+                               - introduction.mapToItem(uut, 0, introduction.height).y),
+                    80);
+            compare(Math.round(claims.mapToItem(uut, 0, 0).y
+                               - advancedAction.mapToItem(uut, 0, advancedAction.height).y),
+                    60);
+            const firstGap = existingAccountAction.mapToItem(uut, 0, 0).y
+                             - primaryAction.mapToItem(uut, 0, primaryAction.height).y;
+            const secondGap = advancedAction.mapToItem(uut, 0, 0).y
+                              - existingAccountAction.mapToItem(uut, 0, existingAccountAction.height).y;
+            verify(firstGap > 2);
+            compare(firstGap, secondGap);
+        }
+
+        function test_defaultViewportDoesNotRequireScrolling() {
+            verify(uut.preferredHeight <= 700);
+        }
+
+        Component {
+            id: defaultPrimaryButtonComponent
+
+            WizardComponents.WelcomeButton {
+                visible: false
+            }
+        }
+
+        Component {
+            id: defaultSecondaryButtonComponent
+
+            CommonComponents.NewMaterialButton {
+                visible: false
+                textButton: true
+            }
+        }
+
+        function test_welcomeActionsUseLargerTextAndSharedButtonsKeepDefaults() {
+            const primaryAction = findChild(uut, "newAccountButton");
+            const existingAccountAction = findChild(uut, "alreadyHaveAccountButton");
+            const advancedAction = findChild(uut, "showAdvancedButton");
+            verify(primaryAction);
+            verify(existingAccountAction);
+            verify(advancedAction);
+            compare(primaryAction.contentItem.font.pixelSize, 19);
+            compare(existingAccountAction.contentItem.font.pixelSize, 17);
+            compare(advancedAction.contentItem.font.pixelSize, 17);
+
+            const defaultPrimaryButton = createTemporaryObject(defaultPrimaryButtonComponent, uut);
+            const defaultSecondaryButton = createTemporaryObject(defaultSecondaryButtonComponent, uut);
+            verify(defaultPrimaryButton);
+            verify(defaultSecondaryButton);
+            compare(defaultPrimaryButton.contentItem.font.pixelSize, 17);
+            compare(defaultSecondaryButton.contentItem.font.pixelSize, JamiTheme.buttontextFontPixelSize);
+        }
+    }
+}

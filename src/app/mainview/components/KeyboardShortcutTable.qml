@@ -38,7 +38,7 @@ Window {
 
             ListElement {
                 shortcut: "Ctrl+J"
-                description: qsTr("Open account list")
+                description: qsTr("Open the identity and SIP account list")
             }
             ListElement {
                 shortcut: "Ctrl+K"
@@ -198,7 +198,7 @@ Window {
 
             ListElement {
                 shortcut: "Ctrl+Alt+I"
-                description: qsTr("Open account settings")
+                description: qsTr("Open settings for the current identity or SIP account")
             }
             ListElement {
                 shortcut: "Ctrl+G"
@@ -214,7 +214,7 @@ Window {
             }
             ListElement {
                 shortcut: "Ctrl+Shift+N"
-                description: qsTr("Open account creation wizard")
+                description: qsTr("Open the setup wizard")
             }
             ListElement {
                 shortcut: "F10"
