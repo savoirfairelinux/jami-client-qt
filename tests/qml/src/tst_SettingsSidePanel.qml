@@ -80,12 +80,16 @@ TestWrapper {
                 const avatar = findChild(page, "profileAvatarEditor");
                 const displayName = findChild(page, "profileDisplayNameEditor");
                 const label = findChild(page, "profileDisplayNameLabel");
-                verify(enableSection && avatar && displayName && label);
+                const subtitle = findChild(page, "profileDisplayNameSubtitle");
+                verify(enableSection && avatar && displayName && label && subtitle);
                 tryVerify(() => enableSection.mapToItem(page, 0, enableSection.height).y
                                  <= avatar.mapToItem(page, 0, 0).y);
                 verify(label.visible);
                 compare(label.text, "Display name");
-                verify(label.mapToItem(page, 0, label.height).y <= displayName.mapToItem(page, 0, 0).y);
+                verify(subtitle.visible);
+                compare(subtitle.text, JamiStrings.customizeAccountDescription);
+                verify(label.mapToItem(page, 0, label.height).y <= subtitle.mapToItem(page, 0, 0).y);
+                verify(subtitle.mapToItem(page, 0, subtitle.height).y <= displayName.mapToItem(page, 0, 0).y);
                 verify(!findChild(page, "profileSharingDescription").visible);
 
                 page.isSIP = true;

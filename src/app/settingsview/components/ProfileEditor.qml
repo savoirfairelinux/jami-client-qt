@@ -62,6 +62,20 @@ ColumnLayout {
                 wrapMode: Text.WordWrap
             }
 
+            Text {
+                objectName: "profileDisplayNameSubtitle"
+
+                Layout.fillWidth: true
+                visible: root.inManageIdentity
+
+                text: JamiStrings.customizeAccountDescription
+                color: JamiTheme.textColor
+                wrapMode: Text.WordWrap
+                font.pixelSize: JamiTheme.settingsDescriptionPixelSize
+                font.kerning: true
+                lineHeight: JamiTheme.wizardViewTextLineHeight
+            }
+
             NewMaterialTextField {
                 objectName: "profileDisplayNameEditor"
 
