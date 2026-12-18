@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6783426f_66f25a15",
+        "filename": "extras/packaging/gnu-linux/rules/debian-qt/control",
+        "patchSetId": 1
+      },
+      "lineNbr": 334,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-18T21:48:19Z",
+      "side": 1,
+      "message": "[info] Line 334: Alternative `nasm [amd64 i386] | yasm [amd64 i386]` is fine for Debian dependency syntax. Note that Qt\u0027s bundled Chromium (qtwebengine) build must actually pick up nasm; if its build system only checks for yasm on older Qt versions, verify the package build in CI. Debian\u0027s `libvpx` in the Chromium tree uses yasm/nasm autodetect, so this is likely OK, but confirm with the Jenkins build.",
+      "revId": "4c9b1f8c35bc637aabccca4b64f1c8e92883d511",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
