@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3e8a5a6a_c33ff755",
+        "filename": "src/app/commoncomponents/TextMessageDelegate.qml",
+        "patchSetId": 5
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-18T21:52:59Z",
+      "side": 1,
+      "message": "[warning] Line 52: 🟡 isLongMessage depends on textEditId.implicitHeight, which depends on width, which depends on the delegate\u0027s width. If the width changes (window resize) the message can flip between long/short and toggle collapse state, resetting the user\u0027s expanded choice. Also, once collapsed, the Qt.callLater workaround for a SIGSEGV hides a root cause; consider documenting the underlying crash or finding a non-deferred approach (e.g. initialising in Component.onCompleted).",
+      "revId": "5da49c2ecc12c20820cfcff461f0d2f382929339",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "db78e475_c8a0766d",
+        "filename": "src/app/commoncomponents/TextMessageDelegate.qml",
+        "patchSetId": 5
+      },
+      "lineNbr": 133,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-18T21:52:59Z",
+      "side": 1,
+      "message": "[warning] Line 133: 🟡 Collapsing by forcing the TextEdit height does not clip: TextEdit does not clip its content, so text beyond 240px may paint over the footer and following items unless the parent clips. Add `clip: true` on textEditId or confirm innerContent clips. Also, selection/copy of hidden text remains possible, which is fine, but the cursor can scroll the content.",
+      "revId": "5da49c2ecc12c20820cfcff461f0d2f382929339",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
