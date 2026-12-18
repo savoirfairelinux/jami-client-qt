@@ -98,7 +98,11 @@ Window {
         }
         sourceComponent: GenericErrorsRow {
             id: genericError
-            text: CurrentAccount.enabled ? JamiStrings.noNetworkConnectivity : JamiStrings.disabledAccount
+            text: {
+                if (CurrentAccount.enabled)
+                    return JamiStrings.noNetworkConnectivity;
+                return CurrentAccount.type === Profile.Type.SIP ? JamiStrings.disabledSipAccount : JamiStrings.disabledAccount;
+            }
             height: visible ? JamiTheme.qwkTitleBarHeight : 0
         }
     }

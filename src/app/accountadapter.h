@@ -22,6 +22,7 @@
 #include "api/accountmodel.h"
 #include "apitokenmanager.h"
 
+#include <QHash>
 #include <QSettings>
 #include <QString>
 #include <QQmlEngine>   // QML registration
@@ -91,7 +92,7 @@ Q_SIGNALS:
     // Send report failure to QML to make it show the right UI state .
     void reportFailure();
     void accountCreationFailed();
-    void accountAdded(const QString& accountId, int index, bool switchToAccount = true);
+    void accountAdded(const QString& accountId, int index, bool switchToAccount, bool usernameFailed);
     void accountRemoved(const QString& accountId);
     void accountConfigFinalized();
 
@@ -99,7 +100,9 @@ private:
     // Implement what to do when account creation fails.
     void connectFailure();
 
-    QMetaObject::Connection registeredNameSavedConnection_;
+    void finishJamiAccountCreation(const QString& accountId, bool switchToAccount, bool usernameFailed = false);
+
+    QHash<QString, bool> accountsAwaitingUsername_;
 
     // The account ID of the last used import account.
     QString importAccountId_;

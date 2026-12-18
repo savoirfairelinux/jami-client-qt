@@ -45,6 +45,7 @@ T.Button {
     property bool textButton: false // Text
 
     property color color: JamiTheme.buttonTintedBlue
+    property color textColor: JamiTheme.textColor
     property string iconSource: ""
     property string toolTipText: ""
 
@@ -56,6 +57,7 @@ T.Button {
     padding: JamiTheme.newMaterialButtonPadding
     horizontalPadding: JamiTheme.newMaterialButtonHorizontalPadding
     spacing: JamiTheme.newMaterialButtonSpacing
+    font.pixelSize: JamiTheme.buttontextFontPixelSize
 
     icon.source: root.iconSource
     icon.width: JamiTheme.newMaterialButtonIconSize
@@ -74,7 +76,7 @@ T.Button {
             else if (root.outlinedButton)
                 root.color;
             else if (root.textButton)
-                JamiTheme.textColor;
+                root.textColor;
         }
     }
 
@@ -92,7 +94,7 @@ T.Button {
 
         icon: root.icon
         text: root.text
-        font.pixelSize: JamiTheme.buttontextFontPixelSize
+        font: root.font
         color: {
             if (root.enabled && (root.hovered || (root.activeFocus && validFocusReason))) {
                 if (root.filledButton)
@@ -107,7 +109,7 @@ T.Button {
                 else if (root.outlinedButton)
                     root.color;
                 else if (root.textButton)
-                    JamiTheme.textColor;
+                    root.textColor;
             }
         }
 
