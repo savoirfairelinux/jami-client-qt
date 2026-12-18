@@ -1,0 +1,188 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "034f6df7_f4299c23",
+        "filename": "src/app/net/jami/Constants/JamiStrings.qml",
+        "patchSetId": 2
+      },
+      "lineNbr": 941,
+      "author": {
+        "id": 1141
+      },
+      "writtenOn": "2026-12-18T15:58:30Z",
+      "side": 1,
+      "message": "Would \"Only visible to your contacts\" be better here? Acceptance feels irrelevant given the context.",
+      "range": {
+        "startLine": 941,
+        "startChar": 53,
+        "endLine": 941,
+        "endChar": 90
+      },
+      "revId": "77bec3b724bd7feae9feeae82c026d5b9e2e639a",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "28997e3b_467039ce",
+        "filename": "src/app/wizardview/components/CreateAccountPage.qml",
+        "patchSetId": 2
+      },
+      "lineNbr": 169,
+      "author": {
+        "id": 1141
+      },
+      "writtenOn": "2026-12-18T15:58:30Z",
+      "side": 1,
+      "message": "While technically the correct use of the supportingText property, it doesn\u0027t quite work in this page. The label appears between two textfields which makes it difficult discern between which of the two textfields it applies to.",
+      "range": {
+        "startLine": 169,
+        "startChar": 0,
+        "endLine": 169,
+        "endChar": 2
+      },
+      "revId": "77bec3b724bd7feae9feeae82c026d5b9e2e639a",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "407a08ba_0aaa090c",
+        "filename": "src/app/wizardview/components/WelcomeButton.qml",
+        "patchSetId": 2
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 1141
+      },
+      "writtenOn": "2026-12-18T15:58:30Z",
+      "side": 1,
+      "message": "The custom yellow buttons are good, but the I don\u0027t believe it\u0027s necessary to create custom outlined/text ones given the existing \"outlinedButton\" and \"textButton\" variants of the `NewMaterialButton`. Using it would better follow the existing design language.",
+      "range": {
+        "startLine": 24,
+        "startChar": 0,
+        "endLine": 24,
+        "endChar": 6
+      },
+      "revId": "77bec3b724bd7feae9feeae82c026d5b9e2e639a",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3c5b32c5_7a43988b",
+        "filename": "src/app/wizardview/components/WelcomePage.qml",
+        "patchSetId": 2
+      },
+      "lineNbr": 218,
+      "author": {
+        "id": 1141
+      },
+      "writtenOn": "2026-12-18T15:58:30Z",
+      "side": 1,
+      "message": "The spacing between the three buttons is too small imo.",
+      "range": {
+        "startLine": 171,
+        "startChar": 12,
+        "endLine": 218,
+        "endChar": 13
+      },
+      "revId": "77bec3b724bd7feae9feeae82c026d5b9e2e639a",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c7f27a90_b55965d2",
+        "filename": "src/app/wizardview/components/WelcomePage.qml",
+        "patchSetId": 2
+      },
+      "lineNbr": 228,
+      "author": {
+        "id": 1141
+      },
+      "writtenOn": "2026-12-18T15:58:30Z",
+      "side": 1,
+      "message": "Vertical/horizontal spacing between the chips are uneven, consider a compromised value to use across both.",
+      "range": {
+        "startLine": 228,
+        "startChar": 0,
+        "endLine": 228,
+        "endChar": 2
+      },
+      "revId": "77bec3b724bd7feae9feeae82c026d5b9e2e639a",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ead24093_4469c314",
+        "filename": "src/app/wizardview/components/WelcomePage.qml",
+        "patchSetId": 2
+      },
+      "lineNbr": 231,
+      "author": {
+        "id": 1141
+      },
+      "writtenOn": "2026-12-18T15:58:30Z",
+      "side": 1,
+      "message": "Formatting",
+      "range": {
+        "startLine": 231,
+        "startChar": 20,
+        "endLine": 231,
+        "endChar": 275
+      },
+      "revId": "77bec3b724bd7feae9feeae82c026d5b9e2e639a",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3d44fd0a_ed2a1ab0",
+        "filename": "src/app/wizardview/components/WelcomePage.qml",
+        "patchSetId": 2
+      },
+      "lineNbr": 261,
+      "author": {
+        "id": 1141
+      },
+      "writtenOn": "2026-12-18T15:58:30Z",
+      "side": 1,
+      "message": "Can probably find a way to reuse the existing JamiChip component.",
+      "range": {
+        "startLine": 239,
+        "startChar": 24,
+        "endLine": 261,
+        "endChar": 29
+      },
+      "revId": "77bec3b724bd7feae9feeae82c026d5b9e2e639a",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f7afe9c5_9a962750",
+        "filename": "src/app/wizardview/components/WelcomePage.qml",
+        "patchSetId": 2
+      },
+      "lineNbr": 288,
+      "author": {
+        "id": 1141
+      },
+      "writtenOn": "2026-12-18T15:58:30Z",
+      "side": 1,
+      "message": "The \"About Jami\" popup is not verticallty centered when clicked in the welcome view now.",
+      "range": {
+        "startLine": 277,
+        "startChar": 0,
+        "endLine": 288,
+        "endChar": 13
+      },
+      "revId": "77bec3b724bd7feae9feeae82c026d5b9e2e639a",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
