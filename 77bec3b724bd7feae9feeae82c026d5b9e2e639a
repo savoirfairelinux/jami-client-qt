@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7956984b_6d324152",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1141
+      },
+      "writtenOn": "2026-12-18T15:59:26Z",
+      "side": 1,
+      "message": "Additional comment, there is no option to set a password for the identity in the creation page.",
+      "revId": "77bec3b724bd7feae9feeae82c026d5b9e2e639a",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "034f6df7_f4299c23",
