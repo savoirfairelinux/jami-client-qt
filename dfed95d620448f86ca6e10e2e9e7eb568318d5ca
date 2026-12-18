@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2194aedd_165d0836",
+        "filename": "src/app/wizardview/components/CreateAccountPage.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 276,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-18T18:45:04Z",
+      "side": 1,
+      "message": "[warning] Line 276: 🟡 This replaces an accessible checkbox with `ToggleSwitch`, whose inner `JamiSwitch` explicitly exposes `Accessible.Button` rather than a checkable role. Screen-reader users may not be told that this controls a persistent on/off encryption setting. Expose it as `Accessible.CheckBox` (or an appropriate switch role) with its checked state, and cover that in the accessibility test.",
+      "revId": "dfed95d620448f86ca6e10e2e9e7eb568318d5ca",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
