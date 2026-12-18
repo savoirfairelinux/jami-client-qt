@@ -329,7 +329,7 @@ Build-Depends: debhelper (>= 9),
                ruby,
 # xauth,
 # xvfb,
-               yasm [amd64 i386],
+               nasm [amd64 i386] | yasm [amd64 i386],
                yui-compressor,
 # =======================================
 # qtwebkit (currently mainly for qttools)
