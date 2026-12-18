@@ -79,7 +79,6 @@ RowLayout {
         hoverEnabled: true
         toolTipText: tooltipText
 
-        Accessible.role: Accessible.Button
         Accessible.name: root.labelText
         Accessible.description: root.tooltipText
 

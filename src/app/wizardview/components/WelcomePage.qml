@@ -23,12 +23,10 @@ import net.jami.Enums 1.1
 import net.jami.Models 1.1
 import "../../commoncomponents"
 import "../../mainview/components"
-import "../../settingsview/components"
 
 Rectangle {
     id: root
 
-    property int itemWidth: 188
     readonly property real actionExtentAbovePrimary: newAccountButton.y + newAccountButton.height / 2
     readonly property real actionExtentBelowPrimary: welcomePageColumnLayout.implicitHeight - actionExtentAbovePrimary
     property int preferredHeight: Math.ceil(2 * Math.max(
@@ -36,7 +34,7 @@ Rectangle {
                                                   + JamiTheme.preferredMarginSize
                                                   + actionExtentAbovePrimary,
                                                   welcomeUtilityLayout.implicitHeight
-                                                  + JamiTheme.preferredMarginSize
+                                                  + 2 * JamiTheme.preferredMarginSize
                                                   + actionExtentBelowPrimary))
 
     signal showThisPage
@@ -68,7 +66,7 @@ Rectangle {
         anchors.fill: parent
         z: 0
 
-        source: JamiTheme.welcomePaintingHome
+        source: JamiTheme.welcomeBg
         opacity: 0.5
         fillMode: Image.PreserveAspectCrop
         verticalAlignment: Image.AlignVCenter
@@ -268,48 +266,31 @@ Rectangle {
             }
         }
 
-        ColumnLayout {
+        RowLayout {
             id: welcomeUtilityLayout
 
-            spacing: 0
-
-            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.left: parent.left
+            anchors.right: parent.right
             anchors.bottom: parent.bottom
-            width: Math.min(480, parent.width - JamiTheme.preferredMarginSize * 2)
+            anchors.margins: JamiTheme.preferredMarginSize
+            spacing: JamiTheme.preferredMarginSize
 
-            NewMaterialButton {
-                id: btnAboutPopUp
-
-                objectName: "aboutJamiButton"
-
-                Layout.alignment: Qt.AlignHCenter
-
-                textButton: true
-                text: JamiStrings.aboutJami
-
-                onClicked: viewCoordinator.presentDialog(Overlay.overlay, "mainview/components/AboutPopUp.qml")
-            }
-
-            SettingsComboBox {
+            SettingParaCombobox {
                 id: langComboBoxSetting
 
                 objectName: "welcomeLanguageControl"
 
-                // This component is not yet accessible via keyboard navigation because our comboboxes
-                // are currently broken from an accessibility standpoint. The fix would be to
-                // refactor to use the base Qt ComboBox.
-
-                Layout.alignment: Qt.AlignHCenter
-                Layout.preferredHeight: JamiTheme.preferredFieldHeight + 20
-                Layout.preferredWidth: root.itemWidth
+                Layout.preferredWidth: 188
 
                 Accessible.role: Accessible.ComboBox
                 Accessible.name: JamiStrings.userInterfaceLanguage
                 Accessible.description: JamiStrings.languageComboBoxExplanation
 
-                labelText: JamiStrings.userInterfaceLanguage
-                tipText: JamiStrings.userInterfaceLanguage
-                comboModel: ListModel {
+                font.pointSize: JamiTheme.buttonFontSize
+                font.kerning: true
+                tooltipText: JamiStrings.userInterfaceLanguage
+                textRole: "textDisplay"
+                model: ListModel {
                     id: langModel
                     Component.onCompleted: {
                         var supported = UtilsAdapter.supportedLang();
@@ -321,17 +302,27 @@ Rectangle {
                                        "id": keys[i]
                                    });
                             if (keys[i] === currentKey)
-                                langComboBoxSetting.modelIndex = i;
+                                langComboBoxSetting.currentIndex = i;
                         }
                     }
                 }
 
-                widthOfComboBox: itemWidth
-                role: "textDisplay"
+                onActivated: index => UtilsAdapter.setAppValue(Settings.Key.LANG, langModel.get(index).id)
+            }
 
-                onActivated: {
-                    UtilsAdapter.setAppValue(Settings.Key.LANG, comboModel.get(modelIndex).id);
-                }
+            Item {
+                Layout.fillWidth: true
+            }
+
+            NewIconButton {
+                objectName: "aboutJamiButton"
+
+                iconSize: JamiTheme.iconButtonMedium
+                iconSource: JamiResources.informations_black_24dp_svg
+                iconColor: JamiTheme.buttonTintedBlue
+                toolTipText: JamiStrings.aboutJami
+
+                onClicked: viewCoordinator.presentDialog(Overlay.overlay, "mainview/components/AboutPopUp.qml")
             }
         }
     }

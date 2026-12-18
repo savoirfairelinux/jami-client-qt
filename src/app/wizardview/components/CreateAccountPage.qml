@@ -55,7 +55,7 @@ Rectangle {
         creationErrorMessage = "";
         displayNameEdit.modifiedTextFieldContent = "";
         usernameEdit.modifiedTextFieldContent = "";
-        encryptIdentityCheckBox.checked = false;
+        encryptIdentitySwitch.checked = false;
         clearPasswordFields();
     }
 
@@ -73,6 +73,18 @@ Rectangle {
 
     color: JamiTheme.secondaryBackgroundColor
 
+    Image {
+        objectName: "identityCreationBackground"
+
+        anchors.fill: parent
+        source: JamiTheme.welcomeBg
+        opacity: 0.5
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+
+        Accessible.ignored: true
+    }
+
     Connections {
         target: WizardViewStepModel
 
@@ -82,7 +94,7 @@ Rectangle {
                                    === WizardViewStepModel.AccountCreationOption.CreateRendezVous);
                 root.showThisPage();
             } else {
-                encryptIdentityCheckBox.checked = false;
+                encryptIdentitySwitch.checked = false;
                 root.clearPasswordFields();
             }
         }
@@ -212,7 +224,7 @@ Rectangle {
                 textFieldContent: ""
 
                 KeyNavigation.up: displayNameEdit
-                KeyNavigation.down: joinJamiButton.enabled ? joinJamiButton : encryptIdentityCheckBox
+                KeyNavigation.down: joinJamiButton.enabled ? joinJamiButton : encryptIdentitySwitch.toggleSwitch
 
                 Accessible.role: Accessible.EditableText
                 Accessible.name: JamiStrings.chooseAUsername
@@ -227,12 +239,12 @@ Rectangle {
                 Layout.topMargin: JamiTheme.wizardViewBlocMarginSize + (usernameEdit.supportingText.length ? JamiTheme.newMaterialTextFieldSupportingTextTopPadding * 3 : 0)
 
                 KeyNavigation.up: usernameEdit
-                KeyNavigation.down: encryptIdentityCheckBox
+                KeyNavigation.down: encryptIdentitySwitch.toggleSwitch
 
                 text: root.usernameRegistrationFailed ? JamiStrings.continueWithoutUsername : root.creatingIdentity ? JamiStrings.creatingIdentity : root.isRendezVous ? JamiStrings.chooseName : JamiStrings.createMyIdentity
                 toolTipText: usernameEdit.supportingText
                 enabled: root.usernameRegistrationFailed || (!root.creatingIdentity
-                         && (!encryptIdentityCheckBox.checked
+                         && (!encryptIdentitySwitch.checked
                              || (passwordEdit.modifiedTextFieldContent.length > 0
                                  && passwordEdit.modifiedTextFieldContent === passwordConfirmation.modifiedTextFieldContent))
                          && (usernameEdit.nameRegistrationState === UsernameTextEdit.NameRegistrationState.FREE
@@ -251,7 +263,7 @@ Rectangle {
                     WizardViewStepModel.accountCreationInfo = {
                         "registeredName": usernameEdit.modifiedTextFieldContent,
                         "alias": displayNameEdit.modifiedTextFieldContent,
-                        "password": encryptIdentityCheckBox.checked ? passwordEdit.modifiedTextFieldContent : "",
+                        "password": encryptIdentitySwitch.checked ? passwordEdit.modifiedTextFieldContent : "",
                         "avatar": UtilsAdapter.tempCreationImage(),
                         "isRendezVous": root.isRendezVous
                     };
@@ -261,17 +273,17 @@ Rectangle {
                 Accessible.description: usernameEdit.supportingText
             }
 
-            CheckBox {
-                id: encryptIdentityCheckBox
+            ToggleSwitch {
+                id: encryptIdentitySwitch
 
-                objectName: "encryptIdentityCheckBox"
+                objectName: "encryptIdentitySwitch"
                 Layout.fillWidth: true
 
-                text: JamiStrings.encryptMyIdentity
+                labelText: JamiStrings.encryptMyIdentity
                 visible: !root.usernameRegistrationFailed
                 enabled: !root.creatingIdentity
-                KeyNavigation.up: joinJamiButton.enabled ? joinJamiButton : usernameEdit
-                KeyNavigation.down: checked ? passwordEdit : null
+                toggleSwitch.KeyNavigation.up: joinJamiButton.enabled ? joinJamiButton : usernameEdit
+                toggleSwitch.KeyNavigation.down: checked ? passwordEdit : null
 
                 onCheckedChanged: {
                     if (!checked)
@@ -281,7 +293,7 @@ Rectangle {
 
             ColumnLayout {
                 Layout.fillWidth: true
-                visible: encryptIdentityCheckBox.visible && encryptIdentityCheckBox.checked
+                visible: encryptIdentitySwitch.visible && encryptIdentitySwitch.checked
                 enabled: !root.creatingIdentity
 
                 PasswordTextEdit {
@@ -291,7 +303,7 @@ Rectangle {
                     Layout.fillWidth: true
 
                     firstEntry: true
-                    KeyNavigation.up: encryptIdentityCheckBox
+                    KeyNavigation.up: encryptIdentitySwitch.toggleSwitch
                     KeyNavigation.down: passwordConfirmation
                 }
 
