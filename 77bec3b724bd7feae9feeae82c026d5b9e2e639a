@@ -20,6 +20,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "5ae4e0c9_ac749e14",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 943
+      },
+      "writtenOn": "2026-12-18T16:09:06Z",
+      "side": 1,
+      "message": "Although this might not be directly related, since we\u0027re already standardizing the strings, could we also take the opportunity to address the GitLab issue \"Inconsistent Call Status Strings Across Jami Apps\" at https://git.jami.net/savoirfairelinux/jami-client-qt/-/work_items/2247 at the same time?",
+      "revId": "77bec3b724bd7feae9feeae82c026d5b9e2e639a",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "034f6df7_f4299c23",
         "filename": "src/app/net/jami/Constants/JamiStrings.qml",
         "patchSetId": 2
