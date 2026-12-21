@@ -18,6 +18,24 @@
       "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6bd4f0f1_9dc19bbe",
+        "filename": "src/app/commoncomponents/TextMessageDelegate.qml",
+        "patchSetId": 5
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1141
+      },
+      "writtenOn": "2026-12-21T18:39:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3e8a5a6a_c33ff755",
+      "revId": "5da49c2ecc12c20820cfcff461f0d2f382929339",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "db78e475_c8a0766d",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-12-18T21:52:59Z",
       "side": 1,
       "message": "[warning] Line 133: 🟡 Collapsing by forcing the TextEdit height does not clip: TextEdit does not clip its content, so text beyond 240px may paint over the footer and following items unless the parent clips. Add `clip: true` on textEditId or confirm innerContent clips. Also, selection/copy of hidden text remains possible, which is fine, but the cursor can scroll the content.",
+      "revId": "5da49c2ecc12c20820cfcff461f0d2f382929339",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "06e80bfe_072ca716",
+        "filename": "src/app/commoncomponents/TextMessageDelegate.qml",
+        "patchSetId": 5
+      },
+      "lineNbr": 133,
+      "author": {
+        "id": 1141
+      },
+      "writtenOn": "2026-12-21T18:39:40Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "db78e475_c8a0766d",
       "revId": "5da49c2ecc12c20820cfcff461f0d2f382929339",
       "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
     }
