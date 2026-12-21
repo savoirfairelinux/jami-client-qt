@@ -31,6 +31,8 @@ NewMaterialTextField {
     property string registeredName: CurrentAccount.registeredName
     property int nameRegistrationState: UsernameTextEdit.NameRegistrationState.BLANK
     property bool isRendezVous
+    // Set when a username is required but was left blank; cleared on edit.
+    property bool missingNameError: false
 
     enum NameRegistrationState {
         BLANK,
@@ -108,6 +110,8 @@ NewMaterialTextField {
     supportingTextColor: "#CC0022"
 
     borderColor: {
+        if (root.missingNameError)
+            return "#CC0022";
         switch (root.nameRegistrationState) {
         case UsernameTextEdit.NameRegistrationState.INVALID:
         case UsernameTextEdit.NameRegistrationState.TAKEN:
@@ -117,7 +121,10 @@ NewMaterialTextField {
         }
     }
 
-    onModifiedTextFieldContentChanged: lookupTimer.restart()
+    onModifiedTextFieldContentChanged: {
+        missingNameError = false;
+        lookupTimer.restart();
+    }
 
     Popup {
         id: infoPopup

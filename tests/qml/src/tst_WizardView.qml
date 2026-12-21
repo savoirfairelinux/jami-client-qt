@@ -134,6 +134,7 @@ TestWrapper {
                 const form = findChild(uut, "createAccountPage");
                 const displayName = "Test identity";
                 findChild(welcome, "newAccountButton").clicked();
+                findChild(form, "anonymousIdentitySwitch").checked = true;
                 findChild(form, "displayNameEdit").modifiedTextFieldContent = displayName;
                 findChild(form, "joinJamiButton").clicked();
                 try {
@@ -186,6 +187,7 @@ TestWrapper {
                     password.modifiedTextFieldContent = "Test identity password";
                     confirmation.modifiedTextFieldContent = password.modifiedTextFieldContent;
                     verify(join.enabled);
+                    findChild(form, "anonymousIdentitySwitch").checked = true;
                     join.clicked();
                     if (spyAccountIsReady.count === 0)
                         spyAccountIsReady.wait();
@@ -198,6 +200,39 @@ TestWrapper {
                     }
                     if (spyCloseWizardView.count === 0)
                         WizardViewStepModel.previousStep();
+                }
+            }
+
+            function test_identityRequiresUsernameUnlessAnonymous() {
+                uut.clearSignalSpy();
+                const welcome = findChild(uut, "welcomePage");
+                const form = findChild(uut, "createAccountPage");
+                findChild(welcome, "newAccountButton").clicked();
+                const username = findChild(form, "usernameEdit");
+                const anonymous = findChild(form, "anonymousIdentitySwitch");
+                const join = findChild(form, "joinJamiButton");
+                try {
+                    tryCompare(form, "visible", true);
+                    verify(!anonymous.checked && username.visible);
+                    tryVerify(() => username.mapToItem(form, 0, 0).y
+                              < findChild(form, "displayNameEdit").mapToItem(form, 0, 0).y, 1000,
+                              "The username is above the display name");
+
+                    findChild(form, "displayNameEdit").forceActiveFocus();
+                    join.clicked();
+                    verify(username.missingNameError);
+                    verify(username.textFieldActiveFocus);
+                    compare(spyAccountIsReady.count, 0);
+                    compare(spyCloseWizardView.count, 0);
+
+                    username.modifiedTextFieldContent = "a";
+                    verify(!username.missingNameError);
+
+                    anonymous.checked = true;
+                    verify(!username.visible);
+                    compare(username.modifiedTextFieldContent, "");
+                } finally {
+                    WizardViewStepModel.previousStep();
                 }
             }
 
