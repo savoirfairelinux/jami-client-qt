@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2a84aaa6_43b8a966",
+        "filename": "src/app/commoncomponents/FeedReactionPills.qml",
+        "patchSetId": 2
+      },
+      "lineNbr": 86,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-21T21:48:37Z",
+      "side": 1,
+      "message": "[warning] Line 86: The shared ReactionPill transform compares `chip.y \u003d\u003d\u003d leadingActionLoader.y`. The add-emoji pill now gets a forced implicitHeight equal to the last pill, so it matches, but when `lastPill` is null the button is hidden; OK. Note that `Repeater.onItemAdded` only tracks the last pill when it is added: if the summary model reorders/inserts an item before the end (the Repeater adds items by index), lastPill may reference a stale pill that is no longer last. Prefer `reactionPills.itemAt(reactionPills.count - 1)` re-evaluated on countChanged.",
+      "revId": "6ee61696a0c34107668d8b389cffe0c6961d8bea",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
