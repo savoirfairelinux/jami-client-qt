@@ -18,6 +18,24 @@
       "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "70f6636c_39198113",
+        "filename": "src/core/api/conversationmodel.h",
+        "patchSetId": 1
+      },
+      "lineNbr": 393,
+      "author": {
+        "id": 1141
+      },
+      "writtenOn": "2026-12-21T19:25:40Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "b98e91ab_d46d7dfd",
+      "revId": "dc45224fbe1d8f70e4a78d38de5fc58a82691fcb",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b8070dbd_3faaf31a",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-12-17T16:41:38Z",
       "side": 1,
       "message": "[warning] Line 689: 🟡 The silent flag is discarded after this signal, while `newConversation` has already caused ApiServer to broadcast a `conversation-request` event without it. WebSocket clients therefore cannot distinguish silent invitations and may notify the user anyway. Preserve the flag on the request and expose it in the request event (and request listing) so consumers can honor it.",
+      "revId": "dc45224fbe1d8f70e4a78d38de5fc58a82691fcb",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "187052d8_a833211d",
+        "filename": "src/core/conversationmodel_contacts.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 689,
+      "author": {
+        "id": 1141
+      },
+      "writtenOn": "2026-12-21T19:25:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b8070dbd_3faaf31a",
       "revId": "dc45224fbe1d8f70e4a78d38de5fc58a82691fcb",
       "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
     }
