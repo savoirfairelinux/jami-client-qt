@@ -56,7 +56,7 @@ Rectangle {
             forceActiveFocus();
     }
     Accessible.role: Accessible.Pane
-    Accessible.name: introduction.text
+    Accessible.name: JamiStrings.welcomeToJami
 
     Image {
         id: painting
@@ -146,26 +146,6 @@ Rectangle {
             y: root.height / 2 - newAccountButton.y - newAccountButton.height / 2
             width: Math.min(480, parent.width - JamiTheme.preferredMarginSize * 2)
 
-            Text {
-                id: introduction
-
-                objectName: "welcomeIntroduction"
-
-                Layout.fillWidth: true
-                Layout.bottomMargin: 68
-
-                text: JamiStrings.welcomeTitle
-                color: JamiTheme.welcomeInk
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.WordWrap
-                font.pixelSize: 34
-                font.bold: false
-                font.letterSpacing: -0.3
-
-                Accessible.role: Accessible.Heading
-                Accessible.name: text
-            }
-
             WelcomeButton {
                 id: newAccountButton
 
@@ -185,17 +165,19 @@ Rectangle {
                 onClicked: WizardViewStepModel.startAccountCreationFlow(WizardViewStepModel.AccountCreationOption.CreateJamiAccount)
             }
 
-            NewMaterialButton {
+            WelcomeButton {
                 id: alreadyHaveAccount
 
                 objectName: "alreadyHaveAccountButton"
 
                 Layout.alignment: Qt.AlignHCenter
-                Layout.topMargin: 7
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                Layout.preferredWidth: 360
+                Layout.maximumWidth: 360
+                Layout.topMargin: 12
 
-                textButton: true
-                textColor: JamiTheme.welcomeInk
-                font.pixelSize: 17
+                secondary: true
                 text: JamiStrings.alreadyOnJami
                 toolTipText: JamiStrings.useExistingAccount
 
@@ -208,7 +190,7 @@ Rectangle {
                 objectName: "showAdvancedButton"
 
                 Layout.alignment: Qt.AlignHCenter
-                Layout.topMargin: 7
+                Layout.topMargin: 12
 
                 textButton: true
                 textColor: JamiTheme.welcomeInk
