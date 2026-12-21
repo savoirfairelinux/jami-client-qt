@@ -38,6 +38,7 @@ Rectangle {
     property bool creatingIdentity: false
     property string creationErrorMessage
     readonly property bool usernameRegistrationFailed: WizardViewStepModel.accountWithFailedUsername.length > 0
+    readonly property real fieldWidth: panelLayout.width * 0.75
     property int preferredHeight: panel.implicitHeight + 2 * JamiTheme.wizardViewPageBackButtonMargins
                                   + JamiTheme.wizardViewPageBackButtonSize
 
@@ -47,7 +48,7 @@ Rectangle {
         root.isRendezVous = isRdv;
         clearAllTextFields();
         UtilsAdapter.setTempCreationImageFromString("", "temp");
-        displayNameEdit.forceActiveFocus();
+        usernameEdit.forceActiveFocus();
     }
 
     function clearAllTextFields() {
@@ -55,7 +56,9 @@ Rectangle {
         creationErrorMessage = "";
         displayNameEdit.modifiedTextFieldContent = "";
         usernameEdit.modifiedTextFieldContent = "";
+        usernameEdit.missingNameError = false;
         encryptIdentitySwitch.checked = false;
+        anonymousIdentitySwitch.checked = false;
         clearPasswordFields();
     }
 
@@ -154,7 +157,7 @@ Rectangle {
             Label {
                 Layout.fillWidth: true
 
-                text: root.isRendezVous ? JamiStrings.chooseUsernameForRV : JamiStrings.identityOptionalSubtitle
+                text: root.isRendezVous ? JamiStrings.chooseUsernameForRV : JamiStrings.identityCreationSubtitle
                 horizontalAlignment: Text.AlignHCenter
                 color: JamiTheme.textColor
                 font.pixelSize: JamiTheme.wizardViewDescriptionFontPixelSize
@@ -181,53 +184,59 @@ Rectangle {
             }
 
             ColumnLayout {
-                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignHCenter
+                Layout.maximumWidth: root.fieldWidth
                 spacing: 4
+                visible: !anonymousIdentitySwitch.checked
 
-                NewMaterialTextField {
-                    id: displayNameEdit
+                UsernameTextEdit {
+                    id: usernameEdit
 
-                    objectName: "displayNameEdit"
+                    objectName: "usernameEdit"
+
+                    accountId: ""
+                    isRendezVous: root.isRendezVous
 
                     Layout.fillWidth: true
+                    Layout.bottomMargin: supportingText.length ? JamiTheme.newMaterialTextFieldSupportingTextTopPadding * 3 : 0
                     enabled: !root.usernameRegistrationFailed
 
-                    leadingIconSource: JamiResources.account_24dp_svg
-                    placeholderText: JamiStrings.displayName
-                    Accessible.description: JamiStrings.identityDisplayNameHelper
+                    textFieldContent: ""
 
                     KeyNavigation.up: backButton
-                    KeyNavigation.down: usernameEdit
+                    KeyNavigation.down: displayNameEdit
+
+                    Accessible.role: Accessible.EditableText
+                    Accessible.name: JamiStrings.chooseAUsername
+                    Accessible.description: JamiStrings.registerUsernameHelper
                 }
 
+                // The username error message is drawn in place of this helper.
                 Label {
                     Layout.fillWidth: true
-                    Layout.leftMargin: displayNameEdit.leftPadding
-                    text: JamiStrings.identityDisplayNameHelper
+                    visible: usernameEdit.supportingText.length === 0
+                    text: JamiStrings.registerUsernameHelper
+                    horizontalAlignment: Text.AlignHCenter
                     color: JamiTheme.textColor
                     font.pointSize: JamiTheme.smallFontSize
                     wrapMode: Text.WordWrap
                 }
             }
 
-            UsernameTextEdit {
-                id: usernameEdit
+            NewMaterialTextField {
+                id: displayNameEdit
 
-                objectName: "usernameEdit"
+                objectName: "displayNameEdit"
 
-                accountId: ""
-                isRendezVous: root.isRendezVous
-
-                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignHCenter
+                Layout.maximumWidth: root.fieldWidth
                 enabled: !root.usernameRegistrationFailed
 
-                textFieldContent: ""
+                leadingIconSource: JamiResources.account_24dp_svg
+                placeholderText: JamiStrings.displayName
 
-                KeyNavigation.up: displayNameEdit
+                KeyNavigation.up: usernameEdit.visible && usernameEdit.enabled ? usernameEdit : backButton
                 KeyNavigation.down: joinJamiButton.enabled ? joinJamiButton : encryptIdentitySwitch.toggleSwitch
-
-                Accessible.role: Accessible.EditableText
-                Accessible.name: JamiStrings.chooseAUsername
             }
 
             WelcomeButton {
@@ -236,9 +245,11 @@ Rectangle {
                 objectName: "joinJamiButton"
 
                 Layout.fillWidth: true
-                Layout.topMargin: JamiTheme.wizardViewBlocMarginSize + (usernameEdit.supportingText.length ? JamiTheme.newMaterialTextFieldSupportingTextTopPadding * 3 : 0)
+                Layout.leftMargin: JamiTheme.preferredMarginSize
+                Layout.rightMargin: JamiTheme.preferredMarginSize
+                Layout.topMargin: JamiTheme.wizardViewBlocMarginSize
 
-                KeyNavigation.up: usernameEdit
+                KeyNavigation.up: displayNameEdit
                 KeyNavigation.down: encryptIdentitySwitch.toggleSwitch
 
                 text: root.usernameRegistrationFailed ? JamiStrings.continueWithoutUsername : root.creatingIdentity ? JamiStrings.creatingIdentity : root.isRendezVous ? JamiStrings.chooseName : JamiStrings.createMyIdentity
@@ -246,10 +257,7 @@ Rectangle {
                 enabled: root.usernameRegistrationFailed || (!root.creatingIdentity
                          && (!encryptIdentitySwitch.checked
                              || (passwordEdit.modifiedTextFieldContent.length > 0
-                                 && passwordEdit.modifiedTextFieldContent === passwordConfirmation.modifiedTextFieldContent))
-                         && (usernameEdit.nameRegistrationState === UsernameTextEdit.NameRegistrationState.FREE
-                             || (!root.isRendezVous
-                                 && usernameEdit.nameRegistrationState === UsernameTextEdit.NameRegistrationState.BLANK)))
+                                 && passwordEdit.modifiedTextFieldContent === passwordConfirmation.modifiedTextFieldContent)))
 
                 onClicked: {
                     if (!enabled)
@@ -258,10 +266,16 @@ Rectangle {
                         WizardViewStepModel.nextStep();
                         return;
                     }
+                    if (!anonymousIdentitySwitch.checked
+                            && usernameEdit.nameRegistrationState !== UsernameTextEdit.NameRegistrationState.FREE) {
+                        usernameEdit.missingNameError = usernameEdit.modifiedTextFieldContent.length === 0;
+                        usernameEdit.forceTextFieldActiveFocus();
+                        return;
+                    }
                     root.creationErrorMessage = "";
                     root.creatingIdentity = true;
                     WizardViewStepModel.accountCreationInfo = {
-                        "registeredName": usernameEdit.modifiedTextFieldContent,
+                        "registeredName": anonymousIdentitySwitch.checked ? "" : usernameEdit.modifiedTextFieldContent,
                         "alias": displayNameEdit.modifiedTextFieldContent,
                         "password": encryptIdentitySwitch.checked ? passwordEdit.modifiedTextFieldContent : "",
                         "avatar": UtilsAdapter.tempCreationImage(),
@@ -273,56 +287,87 @@ Rectangle {
                 Accessible.description: usernameEdit.supportingText
             }
 
-            ToggleSwitch {
-                id: encryptIdentitySwitch
-
-                objectName: "encryptIdentitySwitch"
-                Layout.fillWidth: true
-
-                labelText: JamiStrings.encryptMyIdentity
-                visible: !root.usernameRegistrationFailed
-                enabled: !root.creatingIdentity
-                toggleSwitch.KeyNavigation.up: joinJamiButton.enabled ? joinJamiButton : usernameEdit
-                toggleSwitch.KeyNavigation.down: checked ? passwordEdit : null
-
-                onCheckedChanged: {
-                    if (!checked)
-                        root.clearPasswordFields();
-                }
-            }
-
             ColumnLayout {
                 Layout.fillWidth: true
-                visible: encryptIdentitySwitch.visible && encryptIdentitySwitch.checked
-                enabled: !root.creatingIdentity
+                Layout.leftMargin: JamiTheme.preferredMarginSize
+                Layout.rightMargin: JamiTheme.preferredMarginSize
+                spacing: 0
 
-                PasswordTextEdit {
-                    id: passwordEdit
+                ToggleSwitch {
+                    id: encryptIdentitySwitch
 
-                    objectName: "identityPasswordEdit"
+                    objectName: "encryptIdentitySwitch"
                     Layout.fillWidth: true
 
-                    firstEntry: true
-                    KeyNavigation.up: encryptIdentitySwitch.toggleSwitch
-                    KeyNavigation.down: passwordConfirmation
+                    labelText: JamiStrings.encryptMyIdentity
+                    visible: !root.usernameRegistrationFailed
+                    enabled: !root.creatingIdentity
+                    toggleSwitch.KeyNavigation.up: joinJamiButton.enabled ? joinJamiButton : displayNameEdit
+                    toggleSwitch.KeyNavigation.down: checked ? passwordEdit : (anonymousIdentitySwitch.visible ? anonymousIdentitySwitch.toggleSwitch : null)
+
+                    onCheckedChanged: {
+                        if (!checked)
+                            root.clearPasswordFields();
+                    }
                 }
 
-                PasswordTextEdit {
-                    id: passwordConfirmation
+                ColumnLayout {
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.maximumWidth: root.fieldWidth
+                    Layout.topMargin: JamiTheme.wizardViewPageLayoutSpacing
+                    Layout.bottomMargin: JamiTheme.wizardViewPageLayoutSpacing
+                    visible: encryptIdentitySwitch.visible && encryptIdentitySwitch.checked
+                    enabled: !root.creatingIdentity
 
-                    objectName: "identityPasswordConfirmation"
-                    Layout.fillWidth: true
+                    PasswordTextEdit {
+                        id: passwordEdit
 
-                    placeholderText: JamiStrings.confirmPassword
-                    KeyNavigation.up: passwordEdit
+                        objectName: "identityPasswordEdit"
+                        Layout.fillWidth: true
+
+                        firstEntry: true
+                        KeyNavigation.up: encryptIdentitySwitch.toggleSwitch
+                        KeyNavigation.down: passwordConfirmation
+                    }
+
+                    PasswordTextEdit {
+                        id: passwordConfirmation
+
+                        objectName: "identityPasswordConfirmation"
+                        Layout.fillWidth: true
+
+                        placeholderText: JamiStrings.confirmPassword
+                        KeyNavigation.up: passwordEdit
+                        KeyNavigation.down: anonymousIdentitySwitch.visible ? anonymousIdentitySwitch.toggleSwitch : null
+                    }
+
+                    Label {
+                        Layout.fillWidth: true
+                        text: JamiStrings.encryptWarning
+                        color: JamiTheme.textColor
+                        font.pointSize: JamiTheme.smallFontSize
+                        wrapMode: Text.WordWrap
+                    }
                 }
 
-                Label {
+                ToggleSwitch {
+                    id: anonymousIdentitySwitch
+
+                    objectName: "anonymousIdentitySwitch"
                     Layout.fillWidth: true
-                    text: JamiStrings.encryptWarning
-                    color: JamiTheme.textColor
-                    font.pointSize: JamiTheme.smallFontSize
-                    wrapMode: Text.WordWrap
+
+                    labelText: JamiStrings.createAnonymousIdentity
+                    // A rendezvous point needs a username to be reachable.
+                    visible: !root.usernameRegistrationFailed && !root.isRendezVous
+                    enabled: !root.creatingIdentity
+                    toggleSwitch.KeyNavigation.up: encryptIdentitySwitch.checked ? passwordConfirmation : encryptIdentitySwitch.toggleSwitch
+
+                    onCheckedChanged: {
+                        if (checked) {
+                            usernameEdit.modifiedTextFieldContent = "";
+                            usernameEdit.missingNameError = false;
+                        }
+                    }
                 }
             }
 
