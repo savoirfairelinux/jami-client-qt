@@ -343,6 +343,8 @@ Item {
     property string noiseReduction: qsTr("Noise reduction")
     property string echoSuppression: qsTr("Echo suppression")
     property string voiceActivityDetection: qsTr("Voice activity detection")
+    property string otherAudioDucking: qsTr("Lower other apps' volume during calls")
+    property string otherAudioDuckingDescription: qsTr("Changes apply from the next call.")
 
     // VideoSettings
     property string video: qsTr("Video")

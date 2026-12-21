@@ -133,6 +133,11 @@ public:
      */
     Q_INVOKABLE QString getEchoCancellation() const;
     /**
+     * Get how much other apps' audio is lowered during calls (macOS only)
+     * @return "normal" or "light"
+     */
+    Q_INVOKABLE QString getOtherAudioDucking() const;
+    /**
      * Get the current config option for voice activity detection
      * @return The voice activity detection option
      */
@@ -191,6 +196,12 @@ public:
      * @param name of the new echo cancellation option
      */
     Q_INVOKABLE void setEchoCancellation(const QString& name);
+    /**
+     * Set how much other apps' audio is lowered during calls (macOS only).
+     * Applies from the next call.
+     * @param name "normal" or "light"
+     */
+    Q_INVOKABLE void setOtherAudioDucking(const QString& name);
     /**
      * Set the current voice activity detection option
      * @param state of the new voice activity detection option

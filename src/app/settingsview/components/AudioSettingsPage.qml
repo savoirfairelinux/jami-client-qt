@@ -85,6 +85,10 @@ SettingsPageBase {
                 echoSuppressionComboBoxSettings.modelIndex = echoSuppressionComboBoxSettings.comboModel.getCurrentSettingIndex(AVModel.getEchoCancellation());
             }
 
+            if (otherAudioDuckingComboBoxSetting.comboModel.rowCount() > 0) {
+                otherAudioDuckingComboBoxSetting.modelIndex = otherAudioDuckingComboBoxSetting.comboModel.getCurrentSettingIndex(AVModel.getOtherAudioDucking());
+            }
+
             voiceActivityDetectionSwitch.checked = AVModel.getVoiceActivityDetection();
             audioManagerComboBoxSetting.visible = audioManagerComboBoxSetting.comboModel.rowCount() > 0;
         }
@@ -287,6 +291,26 @@ SettingsPageBase {
                 onActivated: {
                     var selectedEchoSuppression = comboModel.data(comboModel.index(modelIndex, 0), AudioConfigListModel.AudioConfigValue);
                     AVModel.setEchoCancellation(selectedEchoSuppression);
+                }
+            }
+
+            // Only the macOS audio layer lowers other apps' audio during calls.
+            SettingsComboBox {
+                id: otherAudioDuckingComboBoxSetting
+
+                Layout.fillWidth: true
+                visible: Qt.platform.os.toString() === "osx"
+
+                labelText: JamiStrings.otherAudioDucking
+                descText: JamiStrings.otherAudioDuckingDescription
+                fontPointSize: JamiTheme.settingsFontSize
+                comboModel: OtherAudioDuckingListModel {}
+                widthOfComboBox: itemWidth
+                role: "OtherAudioDuckingOption"
+
+                onActivated: {
+                    var selectedDucking = comboModel.data(comboModel.index(modelIndex, 0), OtherAudioDuckingListModel.OtherAudioDuckingValue);
+                    AVModel.setOtherAudioDucking(selectedDucking);
                 }
             }
 

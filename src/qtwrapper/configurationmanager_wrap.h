@@ -696,6 +696,11 @@ public Q_SLOTS: // METHODS
         return libjami::getEchoCancellationState().c_str();
     }
 
+    QString getOtherAudioDuckingState()
+    {
+        return libjami::getOtherAudioDuckingState().c_str();
+    }
+
     bool getVoiceActivityDetectionState()
     {
         return libjami::getVoiceActivityDetectionState();
@@ -862,6 +867,11 @@ public Q_SLOTS: // METHODS
     void setEchoCancellationState(QString state)
     {
         libjami::setEchoCancellationState(state.toStdString());
+    }
+
+    void setOtherAudioDuckingState(QString state)
+    {
+        libjami::setOtherAudioDuckingState(state.toStdString());
     }
 
     void setVoiceActivityDetectionState(bool state)

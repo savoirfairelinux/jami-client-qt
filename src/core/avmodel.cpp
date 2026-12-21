@@ -405,6 +405,12 @@ AVModel::getEchoCancellation() const
     return ConfigurationManager::instance().getEchoCancellationState();
 }
 
+QString
+AVModel::getOtherAudioDucking() const
+{
+    return ConfigurationManager::instance().getOtherAudioDuckingState();
+}
+
 bool
 AVModel::getVoiceActivityDetection() const
 {
@@ -501,6 +507,14 @@ AVModel::setEchoCancellation(const QString& name)
     const QString state = validStates.contains(name) ? name : QStringLiteral("auto");
 
     ConfigurationManager::instance().setEchoCancellationState(state);
+}
+
+void
+AVModel::setOtherAudioDucking(const QString& name)
+{
+    // `name` is a stable value from OtherAudioDuckingListModel
+    // (OtherAudioDuckingValue role). The daemon ignores unknown values.
+    ConfigurationManager::instance().setOtherAudioDuckingState(name);
 }
 
 void

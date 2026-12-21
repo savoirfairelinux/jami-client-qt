@@ -23,6 +23,8 @@ RowLayout {
     id: root
 
     property alias labelText: title.text
+    // Optional explanation shown under the label, like ToggleSwitch's descText.
+    property string descText: ""
     property alias comboModel: comboBoxOfLayout.model
     property alias tipText: comboBoxOfLayout.tooltipText
     property alias role: comboBoxOfLayout.textRole
@@ -39,17 +41,41 @@ RowLayout {
 
     signal activated
 
-    Text {
-        id: title
-
+    ColumnLayout {
         Layout.fillWidth: true
+        // When the parent layout sets our width, wrap the texts to the space left next to
+        // the combo box instead of pushing it off the page. When we size ourselves (no
+        // fillWidth), keep reporting the label's natural width.
+        Layout.preferredWidth: root.Layout.fillWidth ? 0 : -1
+        Layout.alignment: Qt.AlignVCenter
         Layout.rightMargin: JamiTheme.preferredMarginSize
-        font.pointSize: JamiTheme.settingsFontSize
-        font.kerning: true
-        color: JamiTheme.textColor
-        wrapMode: Text.WordWrap
-        horizontalAlignment: Text.AlignLeft
-        verticalAlignment: Text.AlignVCenter
+        spacing: 5
+
+        Text {
+            id: title
+
+            Layout.fillWidth: true
+            font.pointSize: JamiTheme.settingsFontSize
+            font.kerning: true
+            color: JamiTheme.textColor
+            wrapMode: Text.WordWrap
+            horizontalAlignment: Text.AlignLeft
+            verticalAlignment: Text.AlignVCenter
+        }
+
+        Text {
+            Layout.fillWidth: true
+            Layout.preferredWidth: 0
+            visible: root.descText !== ""
+            text: root.descText
+            // Sized in points relative to the label so it stays smaller on every platform.
+            font.pointSize: JamiTheme.textFontSize
+            font.kerning: true
+            color: JamiTheme.textColor
+            wrapMode: Text.WordWrap
+            horizontalAlignment: Text.AlignLeft
+            verticalAlignment: Text.AlignVCenter
+        }
     }
 
     SettingParaCombobox {
