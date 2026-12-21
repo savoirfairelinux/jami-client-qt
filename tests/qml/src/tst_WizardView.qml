@@ -134,6 +134,7 @@ TestWrapper {
                 const form = findChild(uut, "createAccountPage");
                 const displayName = "Test identity";
                 findChild(welcome, "newAccountButton").clicked();
+                findChild(form, "anonymousIdentitySwitch").checked = true;
                 findChild(form, "displayNameEdit").modifiedTextFieldContent = displayName;
                 findChild(form, "joinJamiButton").clicked();
                 try {
@@ -186,10 +187,81 @@ TestWrapper {
                     password.modifiedTextFieldContent = "Test identity password";
                     confirmation.modifiedTextFieldContent = password.modifiedTextFieldContent;
                     verify(join.enabled);
+                    findChild(form, "anonymousIdentitySwitch").checked = true;
                     join.clicked();
                     if (spyAccountIsReady.count === 0)
                         spyAccountIsReady.wait();
                     tryCompare(CurrentAccount, "hasArchivePassword", true);
+                } finally {
+                    if (spyAccountIsReady.count > 0) {
+                        AccountAdapter.deleteCurrentAccount();
+                        if (spyAccountIsRemoved.count === 0)
+                            spyAccountIsRemoved.wait();
+                    }
+                    if (spyCloseWizardView.count === 0)
+                        WizardViewStepModel.previousStep();
+                }
+            }
+
+            function test_identityRequiresUsernameUnlessAnonymous() {
+                uut.clearSignalSpy();
+                const welcome = findChild(uut, "welcomePage");
+                const form = findChild(uut, "createAccountPage");
+                findChild(welcome, "newAccountButton").clicked();
+                const username = findChild(form, "usernameEdit");
+                const anonymous = findChild(form, "anonymousIdentitySwitch");
+                const join = findChild(form, "joinJamiButton");
+                try {
+                    tryCompare(form, "visible", true);
+                    verify(!anonymous.checked && username.visible);
+                    const subtitle = findChild(form, "identitySubtitle");
+                    compare(subtitle.text, JamiStrings.identityCreationSubtitle);
+                    tryVerify(() => username.mapToItem(form, 0, 0).y
+                              < findChild(form, "displayNameEdit").mapToItem(form, 0, 0).y, 1000,
+                              "The username is above the display name");
+
+                    findChild(form, "displayNameEdit").forceActiveFocus();
+                    join.clicked();
+                    verify(username.missingNameError);
+                    verify(username.textFieldActiveFocus);
+                    compare(spyAccountIsReady.count, 0);
+                    compare(spyCloseWizardView.count, 0);
+
+                    username.modifiedTextFieldContent = "a";
+                    verify(!username.missingNameError);
+
+                    anonymous.checked = true;
+                    verify(!username.visible);
+                    compare(username.modifiedTextFieldContent, "");
+                    compare(subtitle.text, JamiStrings.anonymousIdentityCreationSubtitle);
+                    anonymous.checked = false;
+                    compare(subtitle.text, JamiStrings.identityCreationSubtitle);
+                } finally {
+                    WizardViewStepModel.previousStep();
+                }
+            }
+
+            function test_editingAvailableUsernameInvalidatesItBeforeLookup() {
+                uut.clearSignalSpy();
+                const welcome = findChild(uut, "welcomePage");
+                const form = findChild(uut, "createAccountPage");
+                findChild(welcome, "newAccountButton").clicked();
+                const username = findChild(form, "usernameEdit");
+                const join = findChild(form, "joinJamiButton");
+                try {
+                    tryCompare(form, "visible", true);
+                    for (const edited of ["", "available-name-edited"]) {
+                        username.modifiedTextFieldContent = "available-name";
+                        // Simulate a completed lookup for the previous text.
+                        username.nameRegistrationState = UsernameTextEdit.NameRegistrationState.FREE;
+                        username.modifiedTextFieldContent = edited;
+                        verify(username.nameRegistrationState !== UsernameTextEdit.NameRegistrationState.FREE,
+                               "stale lookup result after editing to '" + edited + "'");
+                        join.clicked();
+                        verify(username.textFieldActiveFocus);
+                        compare(form.creatingIdentity, false);
+                        compare(spyAccountIsReady.count, 0);
+                    }
                 } finally {
                     if (spyAccountIsReady.count > 0) {
                         AccountAdapter.deleteCurrentAccount();
