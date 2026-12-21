@@ -199,6 +199,7 @@ Item {
                 showThumbsUp: true
                 reactions: Reactions
                 msgId: Id
+                emojiPickerListView: root.listView
                 leadingAction: root.commentCount > 0 || root.canComment ? commentAction : null
 
                 Component {

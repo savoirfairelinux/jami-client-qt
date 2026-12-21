@@ -17,6 +17,7 @@
 
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.impl
 import net.jami.Models 1.1
 import net.jami.Adapters 1.1
 import net.jami.Constants 1.1
@@ -32,6 +33,7 @@ Flow {
     property string msgId
     property bool showThumbsUp: false
     property Component leadingAction
+    property ListView emojiPickerListView
     readonly property alias leadingItem: leadingActionLoader.item
     readonly property string thumbsUp: "\u{1F44D}"
 
@@ -71,6 +73,53 @@ Flow {
     visible: leadingItem !== null || summary.length > 0
     spacing: 6
 
+    component ReactionPill: AbstractButton {
+        id: chip
+
+        property alias toolTipText: toolTip.text
+
+        hoverEnabled: true
+        padding: 4
+        leftPadding: 10
+        rightPadding: 10
+
+        // Flow top-aligns its items; offset only the chips beside the leading action.
+        transform: Translate {
+            y: root.leadingItem && chip.y === leadingActionLoader.y
+               ? (leadingActionLoader.height - chip.height) / 2 : 0
+        }
+
+        background: Rectangle {
+            radius: height / 2
+            color: chip.checked ? Qt.rgba(JamiTheme.tintedBlue.r, JamiTheme.tintedBlue.g, JamiTheme.tintedBlue.b, 0.18) : chip.hovered ? JamiTheme.hoveredButtonColor : JamiTheme.emojiReactBubbleBgColor
+            Behavior on color {
+                ColorAnimation {
+                    duration: JamiTheme.shortFadeDuration
+                }
+            }
+            border.width: 1
+            border.color: chip.checked ? JamiTheme.tintedBlue : chip.visualFocus ? JamiTheme.chatviewSecondaryInformationColor : JamiTheme.feedPostBorderColor
+            Behavior on border.color {
+                ColorAnimation {
+                    duration: JamiTheme.shortFadeDuration
+                }
+            }
+        }
+
+        MaterialToolTip {
+            id: toolTip
+            objectName: "feedReactionToolTip"
+
+            parent: chip
+            visible: chip.enabled && (chip.hovered || chip.visualFocus) && text.length > 0
+            delay: 350
+        }
+
+        HoverHandler {
+            cursorShape: Qt.PointingHandCursor
+        }
+    }
+
     Loader {
         id: leadingActionLoader
 
@@ -80,9 +129,22 @@ Flow {
     }
 
     Repeater {
+        id: reactionPills
+
+        property Item lastPill
+
         model: root.summary
 
-        AbstractButton {
+        onItemAdded: (index, item) => {
+            if (index === root.summary.length - 1)
+                lastPill = item;
+        }
+        onItemRemoved: (index, item) => {
+            if (lastPill === item)
+                lastPill = null;
+        }
+
+        ReactionPill {
             id: pill
             objectName: "feedReactionPill"
 
@@ -93,47 +155,13 @@ Flow {
 
             // Bound, not checkable: the reaction list is the source of truth.
             checked: modelData.mine
-            hoverEnabled: true
-            padding: 4
-            leftPadding: 10
-            rightPadding: 10
-
-            // Flow top-aligns its items; offset only the chips beside the leading action.
-            transform: Translate {
-                y: root.leadingItem && pill.y === leadingActionLoader.y
-                   ? (leadingActionLoader.height - pill.height) / 2 : 0
-            }
-
-            MaterialToolTip {
-                objectName: "feedReactionToolTip"
-                parent: pill
-                text: root.showThumbsUp && pill.emoji === root.thumbsUp
-                      ? (pill.checked ? JamiStrings.unlike : JamiStrings.like) : ""
-                visible: pill.enabled && (pill.hovered || pill.visualFocus) && text.length > 0
-                delay: 350
-            }
+            toolTipText: root.showThumbsUp && emoji === root.thumbsUp
+                         ? (checked ? JamiStrings.unlike : JamiStrings.like) : ""
 
             Accessible.role: Accessible.CheckBox
             Accessible.checkable: true
             Accessible.checked: checked
             Accessible.name: count > 0 ? emoji + " " + count : emoji
-
-            background: Rectangle {
-                radius: height / 2
-                color: pill.checked ? Qt.rgba(JamiTheme.tintedBlue.r, JamiTheme.tintedBlue.g, JamiTheme.tintedBlue.b, 0.18) : pill.hovered ? JamiTheme.hoveredButtonColor : JamiTheme.emojiReactBubbleBgColor
-                Behavior on color {
-                    ColorAnimation {
-                        duration: JamiTheme.shortFadeDuration
-                    }
-                }
-                border.width: 1
-                border.color: pill.checked ? JamiTheme.tintedBlue : pill.visualFocus ? JamiTheme.chatviewSecondaryInformationColor : JamiTheme.feedPostBorderColor
-                Behavior on border.color {
-                    ColorAnimation {
-                        duration: JamiTheme.shortFadeDuration
-                    }
-                }
-            }
 
             contentItem: Row {
                 spacing: 6
@@ -166,9 +194,69 @@ Flow {
                 acceptedButtons: Qt.RightButton
                 onTapped: reactionPopup.open()
             }
+        }
+    }
 
-            HoverHandler {
-                cursorShape: Qt.PointingHandCursor
+    ReactionPill {
+        id: addEmojiButton
+        objectName: "feedAddEmojiButton"
+
+        visible: WITH_WEBENGINE && root.emojiPickerListView !== null
+                 && CurrentConversation.canReact && reactionPills.lastPill !== null
+        implicitWidth: reactionPills.lastPill?.implicitWidth ?? 0
+        implicitHeight: reactionPills.lastPill?.implicitHeight ?? 0
+        toolTipText: JamiStrings.addEmoji
+        focusPolicy: Qt.TabFocus
+        checked: pickerLoader.item?.visible ?? false
+        Accessible.role: Accessible.Button
+        Accessible.name: toolTipText
+
+        contentItem: IconImage {
+            source: JamiResources.add_reaction_24dp_svg
+            fillMode: Image.PreserveAspectFit
+            color: JamiTheme.iconButtonNeutralColor
+        }
+
+        onClicked: {
+            if (pickerLoader.active) {
+                if (pickerLoader.item?.opened)
+                    pickerLoader.item.closeEmojiPicker();
+                return;
+            }
+            const overlay = addEmojiButton.Overlay.overlay;
+            const buttonBottom = addEmojiButton.mapToItem(overlay, 0, addEmojiButton.height).y;
+            const opensBelow = buttonBottom + JamiTheme.emojiPickerHeight <= overlay.height;
+            pickerLoader.setSource("qrc:/webengine/emojipicker/EmojiPicker.qml", {
+                "objectName": "feedEmojiPicker",
+                "listView": root.emojiPickerListView,
+                "parent": addEmojiButton,
+                "width": JamiTheme.emojiPickerWidth,
+                "height": JamiTheme.emojiPickerHeight,
+                "x": (addEmojiButton.width - JamiTheme.emojiPickerWidth) / 2,
+                "y": opensBelow ? addEmojiButton.height : -JamiTheme.emojiPickerHeight,
+                "margins": 0,
+                "restoreComposerFocus": false
+            });
+            pickerLoader.active = true;
+        }
+
+        Loader {
+            id: pickerLoader
+
+            active: false
+            onLoaded: item.openEmojiPicker()
+        }
+
+        Connections {
+            target: pickerLoader.item
+
+            function onEmojiIsPicked(emoji) {
+                if (CurrentConversation.canReact)
+                    root.toggle(emoji, root.ownEmojis.includes(emoji));
+            }
+
+            function onClosed() {
+                pickerLoader.active = false;
             }
         }
     }
