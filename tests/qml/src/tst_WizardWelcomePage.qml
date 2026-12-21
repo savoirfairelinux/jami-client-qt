@@ -128,10 +128,8 @@ TestWrapper {
         function test_primaryActionIsCenteredAndCompact() {
             const primaryAction = findChild(uut, "newAccountButton");
             const actionsArea = findChild(uut, "welcomeActionsArea");
-            const introduction = findChild(uut, "welcomeIntroduction");
             verify(primaryAction);
             verify(actionsArea);
-            verify(introduction);
 
             const originalWidth = uut.width;
             const widths = [
@@ -150,8 +148,17 @@ TestWrapper {
                 compare(Math.round(primaryAction.width), testCase.button);
             }
             uut.width = originalWidth;
+        }
 
-            verify(!introduction.font.bold);
+        function test_existingAccountActionIsAProminentSecondaryButton() {
+            const primaryAction = findChild(uut, "newAccountButton");
+            const existingAccountAction = findChild(uut, "alreadyHaveAccountButton");
+            verify(primaryAction);
+            verify(existingAccountAction);
+            verify(existingAccountAction.secondary);
+            verify(!primaryAction.secondary);
+            compare(existingAccountAction.width, primaryAction.width);
+            compare(existingAccountAction.height, primaryAction.height);
         }
 
         function test_utilitiesStayInBottomCorners() {
@@ -209,20 +216,15 @@ TestWrapper {
         }
 
         function test_actionsHaveMoreVerticalBreathingRoom() {
-            const introduction = findChild(uut, "welcomeIntroduction");
             const primaryAction = findChild(uut, "newAccountButton");
             const existingAccountAction = findChild(uut, "alreadyHaveAccountButton");
             const advancedAction = findChild(uut, "showAdvancedButton");
             const claims = findChild(uut, "welcomeClaims");
-            verify(introduction);
             verify(primaryAction);
             verify(existingAccountAction);
             verify(advancedAction);
             verify(claims);
 
-            compare(Math.round(primaryAction.mapToItem(uut, 0, 0).y
-                               - introduction.mapToItem(uut, 0, introduction.height).y),
-                    80);
             compare(Math.round(claims.mapToItem(uut, 0, 0).y
                                - advancedAction.mapToItem(uut, 0, advancedAction.height).y),
                     60);
