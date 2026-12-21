@@ -18,6 +18,24 @@
       "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ac7fb35d_f06c0f74",
+        "filename": "src/app/mainview/components/CreateConversationDialog.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 192,
+      "author": {
+        "id": 1141
+      },
+      "writtenOn": "2026-12-21T19:25:35Z",
+      "side": 1,
+      "message": "All the content fits, even in the smallest possible window size allowed by the client.",
+      "parentUuid": "914f395f_a405b878",
+      "revId": "43fb846f9b51e0d7ed9691d7fdb100a86e4cb095",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "14e4aec4_5dee390b",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-12-17T16:43:23Z",
       "side": 1,
       "message": "[warning] Line 162: 🟡 This only checks the switch state; the creation tests never turn it off or verify the invitation behavior. Add coverage that creates feeds with notifications on and off for both selected contacts and all contacts, and checks the silent flag on invitations, including a future automatic invite.",
+      "revId": "43fb846f9b51e0d7ed9691d7fdb100a86e4cb095",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "143da5a1_b35402f9",
+        "filename": "tests/qml/src/tst_CreateConversationDialog.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 162,
+      "author": {
+        "id": 1141
+      },
+      "writtenOn": "2026-12-21T19:25:35Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "14e4aec4_5dee390b",
       "revId": "43fb846f9b51e0d7ed9691d7fdb100a86e4cb095",
       "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
     }
