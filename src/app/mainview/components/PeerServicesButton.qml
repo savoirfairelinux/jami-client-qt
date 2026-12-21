@@ -456,6 +456,13 @@ ComboBox {
 
     indicator: null
 
+    MaterialToolTip {
+        parent: root
+        text: JamiStrings.sharedServicesListTitle
+        visible: (root.hovered || root.activeFocus) && !servicesPopup.visible
+        delay: Qt.styleHints.mousePressAndHoldInterval
+    }
+
     contentItem: IconImage {
         anchors.centerIn: parent
 
