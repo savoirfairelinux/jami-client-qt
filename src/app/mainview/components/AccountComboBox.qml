@@ -348,7 +348,12 @@ Item {
 
                 visible: LRCInstance.currentAccountType === Profile.Type.JAMI
 
-                onClicked: multimediaMenu.popup(multimediaButton, 0, -multimediaMenu.height)
+                onClicked: {
+                    if (multimediaMenu.opened)
+                        multimediaMenu.close()
+                    else
+                        multimediaMenu.popup(multimediaButton, 0, -multimediaMenu.height)
+                }
             }
 
             NewIconButton {
