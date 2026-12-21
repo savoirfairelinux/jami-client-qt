@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "919303d5_96fc4c0a",
+        "filename": "src/app/mainview/components/AccountComboBox.qml",
+        "patchSetId": 3
+      },
+      "lineNbr": 352,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-21T16:29:56Z",
+      "side": 1,
+      "message": "[error] Line 352: 🔴 `BaseContextMenu` includes `Popup.CloseOnPressOutside`, so on a non-modal menu, pressing this button first closes the menu and the subsequent `clicked` handler sees `opened \u003d\u003d false` and opens it again. Override this menu\u0027s close policy to use `CloseOnPressOutsideParent` (the button is the popup parent), so button clicks reach this toggle before the menu is dismissed.",
+      "revId": "1b96cbe765b1b070883a19fd7ef6034b5d63a0cd",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
