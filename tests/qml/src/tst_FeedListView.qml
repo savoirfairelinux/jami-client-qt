@@ -232,6 +232,38 @@ TestWrapper {
                 tryVerify(() => reactionPill(item, emoji) === null, 10000, "clicking our pill did not remove the reaction");
             }
 
+            function test_addEmojiButtonOpensPickerForPost() {
+                if (!WITH_WEBENGINE)
+                    skip("The emoji picker requires WebEngine");
+
+                const item = post(newerPostId);
+                const button = findChild(item, "feedAddEmojiButton");
+                const thumbsUp = reactionPill(item, "\u{1F44D}");
+                const emoji = "\u{1F60E}";
+                verify(button && button.visible && button.enabled);
+                verify(button.width > button.height, "the add-emoji button should be a pill");
+                tryVerify(() => button.x >= thumbsUp.x + thumbsUp.width);
+                compare(reactionPill(item, emoji), null);
+
+                try {
+                    mouseClick(button);
+                    let picker = null;
+                    tryVerify(() => {
+                        picker = findChild(button, "feedEmojiPicker");
+                        return picker && picker.opened;
+                    }, 15000, "the post's emoji picker did not open");
+                    picker.emojiIsPicked(emoji);
+                    tryVerify(() => reactionPill(item, emoji)?.checked === true);
+                    tryVerify(() => button.x >= reactionPill(item, emoji).x + reactionPill(item, emoji).width);
+                } finally {
+                    const picker = findChild(button, "feedEmojiPicker");
+                    if (picker)
+                        picker.closeEmojiPicker();
+                    MessagesAdapter.removeEmojiReaction(CurrentConversation.id, emoji, newerPostId);
+                    tryVerify(() => !findChild(button, "feedEmojiPicker") && !reactionPill(item, emoji));
+                }
+            }
+
             function test_wrappedReactionsUseFullPostWidth() {
                 const originalWidth = uut.width;
                 const emojis = ["\u{1F602}", "\u{1F389}", "\u{1F431}", "\u{1F697}", "\u{1F680}"];

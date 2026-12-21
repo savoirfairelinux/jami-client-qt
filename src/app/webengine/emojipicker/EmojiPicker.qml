@@ -32,6 +32,7 @@ Popup {
     // is closed, so Chromium keeps the page live and paints the emoji grid once.
     // Without one, the web view stays in the popup.
     property Item warmHost
+    property bool restoreComposerFocus: true
     signal emojiIsPicked(string content)
 
     focus: true
@@ -69,7 +70,7 @@ Popup {
     onClosed: {
         if (root.warmHost)
             emojiPickerWebView.parent = root.warmHost;
-        if (messageBar)
+        if (root.restoreComposerFocus && messageBar)
             messageBar.textAreaObj.forceActiveFocus();
     }
 
