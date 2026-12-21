@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9ac022ee_0ed61401",
+        "filename": "src/app/commoncomponents/FeedReactionPills.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 243,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-21T20:26:04Z",
+      "side": 1,
+      "message": "[warning] Line 243: 🟡 Every close deactivates the Loader and destroys its WebEngineView, so reopening this picker must recreate Chromium and reload the emoji assets. `ChatViewFooter.qml` explicitly keeps the picker pre-created and reused because startup can take seconds, especially on Windows. Keep this instance alive after closing (or reuse a shared warmed picker) so subsequent reactions do not pay that startup cost.",
+      "revId": "8780f00331849450dd31ad3f8131cf80a84c4a19",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
