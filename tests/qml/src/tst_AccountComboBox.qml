@@ -204,12 +204,27 @@ TestWrapper {
             property string originalConversation
             property string tunnelId
 
+            function servicesDialog() {
+                return wrapper.viewManager.getView("AllSharedServicesDialog");
+            }
+
+            function openServicesDialog() {
+                findChild(uut, "multimediaButton").click();
+                const menuItem = findChild(uut, "sharedServicesMenuItem");
+                tryCompare(menuItem.parentMenu, "opened", true);
+                mouseClick(menuItem);
+                tryCompare(menuItem.parentMenu, "visible", false);
+                tryVerify(() => servicesDialog()?.opened === true);
+                const dialog = servicesDialog();
+                tryCompare(dialog, "loading", false);
+                return dialog;
+            }
+
             function cleanup() {
-                const dialog = wrapper.viewManager.getView("AllSharedServicesDialog");
-                if (dialog) {
-                    findChild(findChild(dialog, "sharedServicesOptionsMenu"), "showUnavailableServices").checked = true;
+                const dialog = servicesDialog();
+                if (dialog)
                     dialog.close();
-                }
+                tryVerify(() => servicesDialog() === null);
                 wrapper.viewCoordinator.dismiss("SettingsView");
                 wrapper.viewCoordinator.isTestContext = true;
                 wrapper.width = 640;
@@ -221,6 +236,7 @@ TestWrapper {
                 localIds = [];
                 if (originalConversation)
                     LRCInstance.selectConversation(originalConversation, CurrentAccount.id);
+                originalConversation = "";
             }
 
             function test_rotatesPlanetOnHover() {
@@ -245,16 +261,12 @@ TestWrapper {
             function test_manageServices(data) {
                 wrapper.width = data.width;
                 wrapper.viewCoordinator.isTestContext = false;
-                findChild(uut, "multimediaButton").click();
-                findChild(uut, "sharedServicesMenuItem").click();
-                tryVerify(() => wrapper.viewManager.getView("AllSharedServicesDialog") !== null);
-                const dialog = wrapper.viewManager.getView("AllSharedServicesDialog");
-                tryCompare(dialog, "loading", false);
+                const dialog = openServicesDialog();
                 dialog.localServices = [];
                 const manageButton = findChild(dialog.contentItem, "manageSharedServices");
                 verify(manageButton.visible);
                 mouseClick(manageButton);
-                tryCompare(dialog, "visible", false);
+                tryVerify(() => servicesDialog() === null);
                 tryVerify(() => wrapper.viewCoordinator.getView("SettingsView") !== null);
                 const settingsView = wrapper.viewCoordinator.getView("SettingsView");
                 tryCompare(settingsView, "isSinglePane", data.singlePane);
@@ -297,12 +309,7 @@ TestWrapper {
                     localIds.push(id);
                 }
 
-                findChild(uut, "multimediaButton").click();
-                findChild(uut, "sharedServicesMenuItem").click();
-                tryVerify(() => wrapper.viewManager.getView("AllSharedServicesDialog") !== null);
-                const dialog = wrapper.viewManager.getView("AllSharedServicesDialog");
-                tryCompare(dialog, "loading", false);
-                return {dialog, accountId, peerUri};
+                return {dialog: openServicesDialog(), accountId, peerUri};
             }
 
             function test_localServices() {
@@ -514,6 +521,16 @@ TestWrapper {
                 compare(grid.model[0].ownerUri, peerUri);
             }
 
+            function revealRemoteService(grid) {
+                tryVerify(() => grid.itemAtIndex(0) !== null);
+                const service = grid.itemAtIndex(0);
+                // Selecting the tile brings it into view in the outer flickable.
+                grid.currentIndex = 0;
+                grid.forceActiveFocus();
+                verify(waitForRendering(service));
+                return service;
+            }
+
             function test_remoteServiceState() {
                 const {dialog, accountId, peerUri} = openServicesWithLocalFixtures();
                 const localGrid = findChild(dialog.contentItem, "myServicesGrid");
@@ -526,8 +543,7 @@ TestWrapper {
                 SharedServicesAdapter.peerServicesReceived(0, accountId, peerUri, ok, [peerService]);
                 compare(grid.count, 1);
                 compare(grid.model[0].ownerUri, peerUri);
-                tryVerify(() => grid.itemAtIndex(0) !== null);
-                let service = grid.itemAtIndex(0);
+                let service = revealRemoteService(grid);
                 verify(CurrentConversation.id !== originalConversation);
                 mouseClick(service, service.width / 2, service.height / 2, Qt.RightButton);
                 compare(serviceTunnels().length, 0);
@@ -550,7 +566,7 @@ TestWrapper {
                 SharedServicesAdapter.peerServicesReceived(0, accountId, peerUri, ok,
                                                            [Object.assign({}, peerService, {available: false})]);
                 tryVerify(() => grid.itemAtIndex(0)?.modelData.available === false);
-                service = grid.itemAtIndex(0);
+                service = revealRemoteService(grid);
                 verify(service.enabled);
 
                 const disconnect = findChild(service, "disconnectSharedService");
@@ -562,7 +578,7 @@ TestWrapper {
                 SharedServicesAdapter.peerServicesReceived(0, accountId, peerUri, ok,
                                                            [Object.assign({}, peerService, {device: "invalid"})]);
                 tryVerify(() => grid.itemAtIndex(0)?.modelData.device === "invalid");
-                const failedService = grid.itemAtIndex(0);
+                const failedService = revealRemoteService(grid);
                 mouseClick(failedService);
                 tryCompare(failedService, "details", JamiStrings.sharedServicesConnectFailed);
                 const disabledResultIndex = localGrid.model.findIndex(service => service.name === "Disabled dashboard");
