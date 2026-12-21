@@ -919,7 +919,6 @@ Item {
     property string introductionJami: qsTr("Share freely and privately with Jami")
     property string alreadyHaveAccount: qsTr("I already have an identity")
     // Onboarding welcome
-    property string welcomeTitle: qsTr("By word of mouth.")
     property string welcomeClaimNoPhone: qsTr("No phone number")
     property string welcomeClaimNoEmail: qsTr("No email")
     property string welcomeClaimNoAds: qsTr("No ads")

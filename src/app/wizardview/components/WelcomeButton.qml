@@ -19,11 +19,12 @@ import QtQuick.Controls
 import net.jami.Constants 1.1
 import "../../commoncomponents"
 
-// Yellow call to action for onboarding.
+// Yellow call to action for onboarding, or an outlined secondary action.
 Button {
     id: root
 
     property bool largeText: false
+    property bool secondary: false
     property string toolTipText: ""
 
     implicitHeight: 54
@@ -39,9 +40,9 @@ Button {
 
     background: Rectangle {
         radius: height / 2
-        color: JamiTheme.welcomeCtaBackground
-        border.width: root.visualFocus ? 1.5 : 0
-        border.color: JamiTheme.welcomeAccent
+        color: root.secondary ? JamiTheme.welcomeClaimBackground : JamiTheme.welcomeCtaBackground
+        border.width: root.visualFocus ? 1.5 : root.secondary ? 1 : 0
+        border.color: root.secondary && !root.visualFocus ? JamiTheme.welcomeInk : JamiTheme.welcomeAccent
         opacity: root.enabled ? 1 : 0.5
 
         Rectangle {
@@ -56,7 +57,7 @@ Button {
         text: root.text
         font.pixelSize: root.largeText ? 19 : 17
         font.bold: true
-        color: JamiTheme.welcomeCtaInk
+        color: root.secondary ? JamiTheme.welcomeInk : JamiTheme.welcomeCtaInk
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
