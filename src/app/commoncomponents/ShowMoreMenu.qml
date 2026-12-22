@@ -196,7 +196,10 @@ BaseContextMenu {
             iconSource: JamiResources.content_copy_24dp_svg
             itemName: JamiStrings.copy
             onClicked: {
-                UtilsAdapter.setClipboardText(msgBody);
+                if (root.type === Interaction.Type.DATA_TRANSFER)
+                    MessagesAdapter.copyFileToClipboard(root.location);
+                else
+                    UtilsAdapter.setClipboardText(root.msgBody);
             }
         },
         GeneralMenuItem {

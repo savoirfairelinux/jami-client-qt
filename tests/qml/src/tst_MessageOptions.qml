@@ -103,6 +103,25 @@ Item {
                 "Message options popup should have emoji replied");
         }
 
+        function test_copyAttachmentPastesFile() {
+            const fileUrl = Qt.resolvedUrl("tst_MessageOptions.qml");
+            const optionsPopup = getOptionsPopup(false, getId(), fileUrl.toString(),
+                                                 Interaction.Type.DATA_TRANSFER, "attachment.txt");
+            verify(optionsPopup !== null);
+            const copyItem = optionsPopup.menuItems.find(item => item.iconSource === JamiResources.content_copy_24dp_svg);
+            verify(copyItem !== undefined);
+            copyItem.clicked();
+
+            const files = [];
+            verify(!MessagesAdapter.pasteFromClipboard(true, path => {
+                files.push(path);
+                return true;
+            }));
+            compare(files.length, 1);
+            verify(files[0].endsWith("/tst_MessageOptions.qml"));
+            optionsPopup.destroy();
+        }
+
         // Regression: the message emoji picker must open like the composer's one.
         function test_messageEmojiPickerOpens() {
             var optionsPopup = getOptionsPopup(false, getId(), "test", 0, "test");

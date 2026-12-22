@@ -494,6 +494,36 @@ MessagesAdapter::cancelFile(const QString& interactionId)
 constexpr qint64 MAX_PASTED_IMAGE_SIZE = 16 * 1024 * 1024;
 static const char* const ENCODED_IMAGE_TYPES[] = {"image/gif", "image/png", "image/jpeg", "image/webp"};
 
+void
+MessagesAdapter::copyFileToClipboard(const QString& path)
+{
+    const QUrl inputUrl(path);
+    const QFileInfo fileInfo(inputUrl.isLocalFile() ? inputUrl.toLocalFile() : path);
+    if (!fileInfo.isFile() || !fileInfo.isReadable())
+        return;
+
+    auto* mimeData = new QMimeData;
+    mimeData->setUrls({QUrl::fromLocalFile(fileInfo.absoluteFilePath())});
+
+    const auto image = QImageReader(fileInfo.absoluteFilePath()).read();
+    if (!image.isNull()) {
+        mimeData->setImageData(image);
+
+        // Keep the original encoding for recipients that support it, especially for animated images.
+        QFile file(fileInfo.absoluteFilePath());
+        if (fileInfo.size() <= MAX_PASTED_IMAGE_SIZE && file.open(QIODevice::ReadOnly)) {
+            const auto data = file.read(MAX_PASTED_IMAGE_SIZE + 1);
+            if (data.size() <= MAX_PASTED_IMAGE_SIZE) {
+                const auto mimeType = QMimeDatabase().mimeTypeForData(data).name();
+                if (mimeType.startsWith("image/"))
+                    mimeData->setData(mimeType, data);
+            }
+        }
+    }
+
+    QApplication::clipboard()->setMimeData(mimeData);
+}
+
 // Writes encoded image bytes to a temp file named after the detected
 // format and returns its path, or an empty string if the bytes are not a
 // readable image.

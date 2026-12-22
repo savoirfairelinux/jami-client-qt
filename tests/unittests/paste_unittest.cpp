@@ -226,6 +226,44 @@ TEST_F(PasteFixture, ThrowingHandlerDeclinesImage)
     EXPECT_FALSE(QFile::exists(offered.property(0).toString()));
 }
 
+TEST_F(PasteFixture, CopiedImageOffersImageDataAndPreservesOriginalBytes)
+{
+    QTemporaryDir tempDir;
+    ASSERT_TRUE(tempDir.isValid());
+    const auto gif = QByteArray::fromBase64("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7");
+    const auto path = QDir(tempDir.path()).filePath("image #1.gif");
+    QFile source(path);
+    ASSERT_TRUE(source.open(QIODevice::WriteOnly));
+    ASSERT_EQ(source.write(gif), gif.size());
+    source.close();
+
+    messagesAdapter->copyFileToClipboard(path);
+    const auto* mimeData = QApplication::clipboard()->mimeData();
+    ASSERT_NE(mimeData, nullptr);
+    EXPECT_TRUE(mimeData->hasImage());
+    EXPECT_EQ(mimeData->urls(), QList<QUrl> {QUrl::fromLocalFile(path)});
+
+    const auto [files, pasteText] = pasteClipboard();
+    ASSERT_EQ(files.size(), 1);
+    ASSERT_NE(files.first(), path);
+    const auto cleanup = qScopeGuard([&] { QFile::remove(files.first()); });
+    QFile pasted(files.first());
+    ASSERT_TRUE(pasted.open(QIODevice::ReadOnly));
+    EXPECT_EQ(pasted.readAll(), gif);
+    EXPECT_FALSE(pasteText);
+}
+
+TEST_F(PasteFixture, MissingAttachmentLeavesClipboardUnchanged)
+{
+    QTemporaryDir tempDir;
+    ASSERT_TRUE(tempDir.isValid());
+    QApplication::clipboard()->setText("previous clipboard contents");
+
+    messagesAdapter->copyFileToClipboard(QDir(tempDir.path()).filePath("missing.png"));
+
+    EXPECT_EQ(QApplication::clipboard()->text(), QString("previous clipboard contents"));
+}
+
 /*!
  * WHEN  A local file path contains spaces and URL-reserved characters.
  * THEN  the directory URL passed to the desktop shell is fully encoded.

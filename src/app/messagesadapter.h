@@ -235,6 +235,7 @@ public:
                               const QString& confId,
                               bool videoMuted = true);
     Q_INVOKABLE void copyToDownloads(const QString& interactionId, const QString& displayName);
+    Q_INVOKABLE void copyFileToClipboard(const QString& path);
     Q_INVOKABLE void userIsComposing(bool isComposing);
     Q_INVOKABLE QVariantMap isLocalImage(const QString& mimeName);
     Q_INVOKABLE QVariantMap getMediaInfo(const QString& msg);
