@@ -403,7 +403,10 @@ Loader {
                             anchors.right: isOutgoing ? parent.right : undefined
                             property real minSize: 192
                             property real maxSize: 256
-                            cache: false
+                            // Without cached frames QMovie must rewind its device on each loop;
+                            // if that fails, Qt restarts the finished movie recursively and
+                            // overflows the stack. Cached frames loop without rewinding.
+                            cache: true
                             fillMode: Image.PreserveAspectCrop
                             mipmap: true
                             antialiasing: true

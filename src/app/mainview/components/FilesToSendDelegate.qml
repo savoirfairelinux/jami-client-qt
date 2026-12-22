@@ -59,7 +59,10 @@ Item {
                 id: name
 
                 anchors.fill: parent
-                cache: false
+                // Without cached frames QMovie must rewind its device on each loop;
+                // if that fails, Qt restarts the finished movie recursively and
+                // overflows the stack. Cached frames loop without rewinding.
+                cache: true
 
                 asynchronous: true
                 fillMode: Image.PreserveAspectCrop
