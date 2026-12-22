@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4bf2b041_f033fca9",
+        "filename": "src/app/mainview/components/FeedListView.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 212,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-22T18:33:01Z",
+      "side": 1,
+      "message": "[warning] Line 212: 🟡 A selection from the WebEngine is delivered asynchronously, so a user can select an emoji on post A and open post B before that selection reaches QML. This handler then applies A\u0027s selection to B and closes B\u0027s picker. Associate each selection with the post/opening that produced it, and ignore stale selections after the target changes.",
+      "revId": "18cf9da296b1d924d781b095dbcbd59c5edb12f2",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
