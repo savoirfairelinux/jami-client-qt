@@ -61,7 +61,7 @@ public:
                          ConnectivityMonitor* connectivityMonitor,
                          bool debugMode,
                          bool muteDaemon);
-    ~LRCInstance() = default;
+    ~LRCInstance();
 
     void finish();
 
@@ -149,6 +149,7 @@ private Q_SLOTS:
 private:
     // Null when the account (or the current account, if accountId is empty) is not loaded.
     ConversationModel* conversationModelFor(const QString& accountId);
+    void waitForPendingTasks();
 
     std::unique_ptr<Lrc> lrc_;
     std::unique_ptr<AppVersionManager> updateManager_;

@@ -463,7 +463,26 @@ LRCInstance::makeConversationPermanent(const QString& convId, const QString& acc
 void
 LRCInstance::finish()
 {
+    waitForPendingTasks();
     lrc_.reset();
+}
+
+LRCInstance::~LRCInstance()
+{
+    // threadPool_ is a child object, so it would only be destroyed (and joined)
+    // after lrc_. Drain it first so no task touches the models being destroyed.
+    waitForPendingTasks();
+}
+
+void
+LRCInstance::waitForPendingTasks()
+{
+    // Queued tasks (e.g. stopAudioMeter) release audio resources, so let them
+    // run while the models are still alive instead of cancelling them. Only
+    // drop them if the models are already gone, as they would dereference them.
+    if (!lrc_)
+        threadPool_->clear();
+    threadPool_->waitForDone();
 }
 
 void
