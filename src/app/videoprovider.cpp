@@ -18,6 +18,9 @@
 #include "videoprovider.h"
 #include "utils.h"
 
+#include <QList>
+#include <QMutexLocker>
+#include <QPointer>
 #include <QReadLocker>
 #include <QWriteLocker>
 
@@ -214,13 +217,7 @@ VideoProvider::onFrameUpdated(const QString& id)
         videoFrame.unmap();
         it->second.frameMutex.unlock(); // locked by onFrameBufferRequested()
 
-        it->second.frameMutex.lockForRead();
-        it->second.subscribersMutex.lockForRead();
-        for (const auto& sink : std::as_const(it->second.subscribers)) {
-            sink->setVideoFrame(videoFrame);
-        }
-        it->second.subscribersMutex.unlock();
-        it->second.frameMutex.unlock();
+        publishFrame(id, it->second);
 
         renderersMutex_.unlock(); // locked by onFrameBufferRequested()
     } else {
@@ -248,13 +245,64 @@ VideoProvider::onFrameUpdated(const QString& id)
         videoFrame.unmap();
         it->second.frameMutex.unlock();
 
-        it->second.frameMutex.lockForRead();
-        it->second.subscribersMutex.lockForRead();
-        for (const auto& sink : std::as_const(it->second.subscribers)) {
-            sink->setVideoFrame(videoFrame);
+        publishFrame(id, it->second);
+    }
+}
+
+void
+VideoProvider::publishFrame(const QString& id, FrameObject& fo)
+{
+    {
+        QReadLocker frameLock(&fo.frameMutex);
+        QMutexLocker readyLock(&fo.readyFrameMutex);
+        fo.readyFrame = fo.videoFrame;
+    }
+
+    // The QVideoSinks live in (and are destroyed by) the GUI thread, so setting
+    // their frame from this thread could race with their destruction and corrupt
+    // the sinks and their VideoOutput. Hand the frame over to the GUI thread,
+    // coalescing frames produced faster than they can be delivered.
+    if (!fo.deliveryPending.exchange(true)) {
+        QMetaObject::invokeMethod(this, [this, id] { deliverFrame(id); }, Qt::QueuedConnection);
+    }
+}
+
+void
+VideoProvider::deliverFrame(const QString& id)
+{
+    QVideoFrame frame;
+    QList<QPointer<QVideoSink>> sinks;
+    {
+        QReadLocker lock(&renderersMutex_);
+        auto it = renderers_.find(id);
+        if (it == renderers_.end()) {
+            return;
         }
-        it->second.subscribersMutex.unlock();
-        it->second.frameMutex.unlock();
+        auto& fo = it->second;
+
+        fo.deliveryPending = false;
+        {
+            QMutexLocker readyLock(&fo.readyFrameMutex);
+            frame = fo.readyFrame;
+        }
+        if (!frame.isValid()) {
+            return;
+        }
+
+        QReadLocker subscribersLock(&fo.subscribersMutex);
+        sinks.reserve(fo.subscribers.size());
+        for (const auto& sink : std::as_const(fo.subscribers)) {
+            sinks.append(sink);
+        }
+    }
+
+    // setVideoFrame() synchronously emits videoFrameChanged, whose handlers may
+    // (un)subscribe or destroy sinks. Deliver without holding any lock to avoid
+    // self-deadlocks, and skip sinks destroyed by a previous handler.
+    for (const auto& sink : std::as_const(sinks)) {
+        if (sink) {
+            sink->setVideoFrame(frame);
+        }
     }
 }
 
@@ -281,6 +329,10 @@ VideoProvider::onRendererStopped(const QString& id)
     it->second.videoFrame = QVideoFrame();
     it->second.active = false;
     it->second.frameMutex.unlock();
+    {
+        QMutexLocker readyLock(&it->second.readyFrameMutex);
+        it->second.readyFrame = QVideoFrame();
+    }
 
     renderersMutex_.unlock();
     Q_EMIT activeRenderersChanged();
