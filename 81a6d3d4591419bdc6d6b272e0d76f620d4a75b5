@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8a9b9f4c_236af26f",
+        "filename": "src/app/apiserver.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 605,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-22T21:18:44Z",
+      "side": 1,
+      "message": "[warning] Line 605: 🟡 Please add regression coverage that removes a conversation/account while the messages request is waiting, and removes an account while a file request is waiting. Assert the requests finish safely with 404, and cover a successful load/download as well. These re-entrant destruction paths caused the reported heap corruption and are not exercised by the existing API tests.",
+      "revId": "81a6d3d4591419bdc6d6b272e0d76f620d4a75b5",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
