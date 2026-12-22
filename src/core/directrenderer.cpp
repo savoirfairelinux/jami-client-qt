@@ -22,6 +22,12 @@
 
 #include <QMutex>
 
+#include <chrono>
+#include <condition_variable>
+#include <memory>
+#include <mutex>
+#include <utility>
+
 namespace lrc {
 namespace video {
 
@@ -31,26 +37,124 @@ struct DirectRenderer::Impl : public QObject
 {
     Q_OBJECT
 public:
+    /*
+     * The sink target callbacks are invoked from daemon threads and may be
+     * called after this object is destroyed (e.g. if the daemon sink cannot
+     * be found by id when unregistering the target, leaving it registered).
+     * The callbacks therefore only capture this shared guard, which is
+     * detached when the renderer is destroyed.
+     */
+    struct TargetGuard
+    {
+        std::mutex mutex;
+        std::condition_variable cv;
+        Impl* impl {nullptr};
+        int activeCalls {0};
+        // Set while the renderer is being destroyed: no new buffer is pulled.
+        bool closing {false};
+        // A pulled buffer must be followed by a push to keep the
+        // frameBufferRequested/frameUpdated sequence balanced.
+        bool frameInFlight {false};
+    };
+
     Impl(DirectRenderer* parent)
         : QObject(nullptr)
         , parent_(parent)
+        , guard_(std::make_shared<TargetGuard>())
     {
+        guard_->impl = this;
         configureTarget();
         if (!VideoManager::instance().registerSinkTarget(parent_->id(), target))
             qWarning() << "Cannot register " << parent_->id();
     };
     ~Impl()
     {
-        parent_->stopRendering();
+        drainTarget();
         VideoManager::instance().registerSinkTarget(parent_->id(), {});
+        detachTarget();
+        parent_->stopRendering();
+    }
+
+    // Stop pulling new buffers and let an outstanding pulled buffer be pushed
+    // while the target is still registered, so unregistering cannot drop it.
+    // The daemon pulls, scales and pushes under the same sink lock, so the
+    // push normally follows immediately. Anything still pending after this is
+    // cancelled by detachTarget().
+    void drainTarget()
+    {
+        std::unique_lock lk(guard_->mutex);
+        guard_->closing = true;
+        if (!guard_->cv.wait_for(lk, std::chrono::seconds(1), [this] {
+                return guard_->activeCalls == 0 && !guard_->frameInFlight;
+            }))
+            qWarning() << "Timed out waiting for pending frame of" << parent_->id();
+    }
+
+    // Called once the target is unregistered: wait for running callbacks to
+    // return, then prevent any further callback from reaching this instance.
+    // A pulled buffer that was never pushed is cancelled by emitting
+    // frameUpdated, so the frameBufferRequested subscriber (VideoProvider)
+    // releases the frame locks it holds until the matching frameUpdated.
+    void detachTarget()
+    {
+        bool cancelFrame = false;
+        {
+            std::unique_lock lk(guard_->mutex);
+            guard_->cv.wait(lk, [this] { return guard_->activeCalls == 0; });
+            guard_->impl = nullptr;
+            cancelFrame = std::exchange(guard_->frameInFlight, false);
+        }
+        if (cancelFrame) {
+            qWarning() << "Cancelling pending frame of" << parent_->id();
+            Q_EMIT parent_->frameUpdated();
+        }
     }
 
     // sink target callbacks
     void configureTarget()
     {
-        using namespace std::placeholders;
-        target.pull = std::bind(&Impl::pullCallback, this);
-        target.push = std::bind(&Impl::pushCallback, this, _1);
+        std::weak_ptr<TargetGuard> weakGuard = guard_;
+        target.pull = [weakGuard]() -> libjami::FrameBuffer {
+            auto guard = weakGuard.lock();
+            if (!guard)
+                return nullptr;
+            Impl* impl = nullptr;
+            {
+                std::lock_guard lk(guard->mutex);
+                if (!guard->impl || guard->closing)
+                    return nullptr;
+                impl = guard->impl;
+                guard->activeCalls++;
+            }
+            auto buffer = impl->pullCallback();
+            {
+                std::lock_guard lk(guard->mutex);
+                guard->activeCalls--;
+                guard->frameInFlight = static_cast<bool>(buffer);
+            }
+            guard->cv.notify_all();
+            return buffer;
+        };
+        target.push = [weakGuard](libjami::FrameBuffer buf) {
+            auto guard = weakGuard.lock();
+            if (!guard)
+                return;
+            Impl* impl = nullptr;
+            {
+                std::lock_guard lk(guard->mutex);
+                if (!guard->impl)
+                    return;
+                impl = guard->impl;
+                guard->activeCalls++;
+            }
+            impl->pushCallback(std::move(buf));
+            {
+                std::lock_guard lk(guard->mutex);
+                guard->activeCalls--;
+                guard->frameInFlight = false;
+            }
+            guard->cv.notify_all();
+        };
     };
 
     libjami::FrameBuffer pullCallback()
@@ -59,6 +163,13 @@ public:
         if (!frameBufferPtr) {
             frameBufferPtr.reset(av_frame_alloc());
         }
+
+        // Clear any stale buffer description (e.g. left over from a previous
+        // push) so that an unanswered request is never mistaken for a valid
+        // client-provided buffer.
+        frameBufferPtr->format = AV_PIX_FMT_NONE;
+        frameBufferPtr->data[0] = nullptr;
+        frameBufferPtr->linesize[0] = 0;
 
         // A response to this signal should be used to provide client
         // allocated buffer specs via the AVFrame structure.
@@ -85,6 +196,7 @@ public:
 
 private:
     DirectRenderer* parent_;
+    std::shared_ptr<TargetGuard> guard_;
 
 public:
     libjami::SinkTarget target;
