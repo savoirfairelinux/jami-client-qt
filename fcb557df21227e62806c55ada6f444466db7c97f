@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c1e903a2_12ef8f56",
+        "filename": "src/app/lrcinstance.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 480,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-22T21:48:50Z",
+      "side": 1,
+      "message": "[error] Line 480: 🔴 `clear()` can discard a queued `stopAudioMeter()` while an earlier start is still running, leaving the audio device and meter enabled. This can persist after client shutdown when the daemon runs separately. Let queued operations finish in order, or explicitly stop the meter after draining the pool and before releasing LRC.",
+      "revId": "fcb557df21227e62806c55ada6f444466db7c97f",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
