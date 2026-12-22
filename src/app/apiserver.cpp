@@ -40,6 +40,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QMimeDatabase>
+#include <QPointer>
 #include <QTcpServer>
 #include <QTimer>
 #include <QTimeZone>
@@ -600,13 +601,17 @@ ensureMessageLoaded(const QString& accountId,
     const auto timeoutConnection = QObject::connect(&timer, &QTimer::timeout, &loop, [&]() {
         loop.quit();
     });
+    // The nested event loop may remove the conversation (and its message list).
+    const QPointer<lrc::api::MessageListModel> guard(&interactions);
+    const auto destroyedConnection = QObject::connect(&interactions, &QObject::destroyed, &loop, &QEventLoop::quit);
 
     ConfigurationManager::instance().loadConversation(accountId,
                                                       conversationId,
                                                       fromId,
                                                       std::max(limit, 1));
-    quitIfLoaded();
-    if (interactions.indexOfMessage(fromId) == -1) {
+    if (guard)
+        quitIfLoaded();
+    if (guard && interactions.indexOfMessage(fromId) == -1) {
         timer.start(1500);
         loop.exec();
     }
@@ -614,7 +619,8 @@ ensureMessageLoaded(const QString& accountId,
     QObject::disconnect(rowsInsertedConnection);
     QObject::disconnect(modelResetConnection);
     QObject::disconnect(timeoutConnection);
-    return interactions.indexOfMessage(fromId) != -1;
+    QObject::disconnect(destroyedConnection);
+    return guard && interactions.indexOfMessage(fromId) != -1;
 }
 
 QJsonArray
@@ -1127,10 +1133,16 @@ ApiServer::setupConversationRoutes()
             const auto query = QUrlQuery(request.url());
             const auto fromId = query.queryItemValue(QStringLiteral("from")).trimmed();
             const auto limit = messageQueryLimit(query);
-            auto& interactions = *optConv->get().interactions;
+            ensureMessageLoaded(accountId, convId, *optConv->get().interactions, fromId, limit);
 
-            ensureMessageLoaded(accountId, convId, interactions, fromId, limit);
-            return QHttpServerResponse(messagesToCompatJson(accInfo, interactions, fromId, limit));
+            // Loading spins a nested event loop during which the account or the
+            // conversation may be removed, so references taken before are stale.
+            const auto& loadedAccInfo = lrcInstance_->accountModel().getAccountInfo(accountId);
+            auto loadedConv = loadedAccInfo.conversationModel->getConversationForUid(convId);
+            if (!loadedConv)
+                return errorResponse(QHttpServerResponse::StatusCode::NotFound, "Conversation not found");
+            return QHttpServerResponse(
+                messagesToCompatJson(loadedAccInfo, *loadedConv->get().interactions, fromId, limit));
         } catch (...) {
             return errorResponse(QHttpServerResponse::StatusCode::NotFound, "Conversation not found");
         }
@@ -1276,12 +1288,19 @@ ApiServer::setupConversationRoutes()
                 }
             });
             auto timeoutConn = QObject::connect(&timer, &QTimer::timeout, &loop, &QEventLoop::quit);
+            // The account (and its transfer model) may be removed while waiting.
+            const QPointer<lrc::api::DataTransferModel> dtGuard(dtModel);
+            auto destroyedConn = QObject::connect(dtModel, &QObject::destroyed, &loop, &QEventLoop::quit);
 
             timer.start(30000);
             loop.exec();
 
             QObject::disconnect(statusConn);
             QObject::disconnect(timeoutConn);
+            QObject::disconnect(destroyedConn);
+
+            if (!dtGuard)
+                return errorResponse(QHttpServerResponse::StatusCode::NotFound, "File not available");
 
             // Re-query the path after download
             dtModel->fileTransferInfo(accountId, convId, fileId, path, totalSize, progress);
