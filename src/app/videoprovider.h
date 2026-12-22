@@ -29,6 +29,7 @@ extern "C" {
 #include <QVideoFrame>
 #include <QQmlEngine>
 #include <QReadWriteLock>
+#include <QMutex>
 
 #include <map>
 #include <atomic>
@@ -62,10 +63,20 @@ private:
     AVModel& avModel_;
     void copyUnaligned(QVideoFrame& dst, const video::Frame& src);
 
+    struct FrameObject;
+    // Called from the daemon's video thread once a frame is complete.
+    void publishFrame(const QString& id, FrameObject& fo);
+    // Called in the GUI thread, which owns (and destroys) the QVideoSinks.
+    void deliverFrame(const QString& id);
+
     struct FrameObject
     {
         QVideoFrame videoFrame;
         QReadWriteLock frameMutex;
+        // Last complete frame, waiting to be handed to the subscribers.
+        QVideoFrame readyFrame;
+        QMutex readyFrameMutex;
+        std::atomic_bool deliveryPending {false};
         QSet<QVideoSink*> subscribers;
         QReadWriteLock subscribersMutex;
         bool active {false};
