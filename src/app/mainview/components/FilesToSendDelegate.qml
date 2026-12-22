@@ -59,7 +59,9 @@ Item {
                 id: name
 
                 anchors.fill: parent
-                cache: false
+                // Uncached movies rewind on each loop; when that fails Qt
+                // restarts the finished movie recursively and overflows.
+                cache: true
 
                 asynchronous: true
                 fillMode: Image.PreserveAspectCrop

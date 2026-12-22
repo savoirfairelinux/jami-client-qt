@@ -74,7 +74,9 @@ Rectangle {
         source: root.mediaInfo.isAnimatedImage || (root.thumbnailSize === 0 && root.mediaInfo.isImage)
                 ? root.fileUrl : ""
         asynchronous: true
-        cache: false
+        // Uncached movies rewind on each loop; when that fails Qt
+        // restarts the finished movie recursively and overflows.
+        cache: true
         fillMode: Image.PreserveAspectCrop
     }
 

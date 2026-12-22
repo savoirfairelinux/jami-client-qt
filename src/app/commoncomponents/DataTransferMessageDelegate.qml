@@ -403,7 +403,9 @@ Loader {
                             anchors.right: isOutgoing ? parent.right : undefined
                             property real minSize: 192
                             property real maxSize: 256
-                            cache: false
+                            // Uncached movies rewind on each loop; when that fails Qt
+                            // restarts the finished movie recursively and overflows.
+                            cache: true
                             fillMode: Image.PreserveAspectCrop
                             mipmap: true
                             antialiasing: true
