@@ -30,6 +30,36 @@ ListView {
     objectName: "feedMessageList"
 
     property alias verticalScrollBar: verticalScrollBar
+    property FeedReactionPills reactionPickerTarget
+
+    function isReactionPickerOpenFor(button) {
+        const picker = reactionPickerLoader.item;
+        return picker !== null && picker.parent === button && picker.visible;
+    }
+
+    function toggleReactionPicker(button, target) {
+        const picker = reactionPickerLoader.item;
+        if (!picker)
+            return;
+        if (picker.parent === button && (picker.visible || picker.openWhenLoaded)) {
+            closeReactionPicker();
+            return;
+        }
+
+        const overlay = root.Overlay.overlay;
+        const buttonBottom = button.mapToItem(overlay, 0, button.height).y;
+        const opensBelow = buttonBottom + picker.height <= overlay.height;
+        reactionPickerTarget = target;
+        picker.parent = button;
+        picker.x = (button.width - picker.width) / 2;
+        picker.y = opensBelow ? button.height : -picker.height;
+        picker.openEmojiPicker();
+    }
+
+    function closeReactionPicker() {
+        reactionPickerTarget = null;
+        reactionPickerLoader.item?.closeEmojiPicker();
+    }
 
     // Posts whose comments are open, by id. Kept here since post delegates are recycled.
     property var expandedPosts: ({})
@@ -134,12 +164,72 @@ ListView {
         target: CurrentConversation
 
         function onIdChanged() {
+            root.closeReactionPicker();
             root.expandedPosts = {};
             root.currentIndex = -1;
         }
 
         function onScrollTo(id) {
             root.showMessage(id);
+        }
+    }
+
+    // Keep one live WebEngine view for all posts, including between openings.
+    Item {
+        id: reactionPickerWarmHost
+
+        parent: root
+        anchors.bottom: parent.bottom
+        width: 1
+        height: 1
+        clip: true
+    }
+
+    Loader {
+        id: reactionPickerLoader
+
+        active: WITH_WEBENGINE
+        Component.onCompleted: {
+            if (active) {
+                setSource("qrc:/webengine/emojipicker/EmojiPicker.qml", {
+                    "objectName": "feedEmojiPicker",
+                    "listView": root,
+                    "warmHost": reactionPickerWarmHost,
+                    "parent": root,
+                    "width": JamiTheme.emojiPickerWidth,
+                    "height": JamiTheme.emojiPickerHeight,
+                    "margins": 0,
+                    "restoreComposerFocus": false
+                });
+            }
+        }
+    }
+
+    Connections {
+        target: reactionPickerLoader.item
+
+        function onEmojiIsPicked(emoji) {
+            const target = root.reactionPickerTarget;
+            if (target && CurrentConversation.canReact)
+                target.toggle(emoji, target.ownEmojis.includes(emoji));
+        }
+
+        function onClosed() {
+            root.reactionPickerTarget = null;
+            reactionPickerLoader.item.parent = root;
+        }
+    }
+
+    Connections {
+        target: root.reactionPickerTarget
+
+        function onMsgIdChanged() {
+            root.closeReactionPicker();
+        }
+
+        function onVisibleChanged() {
+            if (!target.visible)
+                root.closeReactionPicker();
         }
     }
 

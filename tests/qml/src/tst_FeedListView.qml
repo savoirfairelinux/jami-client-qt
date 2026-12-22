@@ -240,6 +240,10 @@ TestWrapper {
                 const button = findChild(item, "feedAddEmojiButton");
                 const thumbsUp = reactionPill(item, "\u{1F44D}");
                 const emoji = "\u{1F60E}";
+                const picker = findChild(uut, "feedEmojiPicker");
+                verify(picker, "the feed should have a picker before clicking a post");
+                tryCompare(picker, "loaded", true, 15000);
+                verify(!picker.visible);
                 verify(button && button.visible && button.enabled);
                 verify(!button.checked);
                 compare(button.width, thumbsUp.width, "the add-emoji pill should match the width of a single-emoji pill");
@@ -249,11 +253,7 @@ TestWrapper {
 
                 try {
                     mouseClick(button);
-                    let picker = null;
-                    tryVerify(() => {
-                        picker = findChild(button, "feedEmojiPicker");
-                        return picker && picker.opened;
-                    }, 15000, "the post's emoji picker did not open");
+                    tryCompare(picker, "opened", true);
                     verify(button.checked, "the add-emoji pill should stay highlighted while the picker is open");
                     picker.emojiIsPicked(emoji);
                     tryVerify(() => reactionPill(item, emoji)?.checked === true);
@@ -262,13 +262,37 @@ TestWrapper {
                     tryCompare(button, "height", lastPill.height);
                     tryVerify(() => button.x >= lastPill.x + lastPill.width);
                 } finally {
-                    const picker = findChild(button, "feedEmojiPicker");
-                    if (picker)
-                        picker.closeEmojiPicker();
+                    picker.closeEmojiPicker();
                     MessagesAdapter.removeEmojiReaction(CurrentConversation.id, emoji, newerPostId);
-                    tryVerify(() => !findChild(button, "feedEmojiPicker") && !reactionPill(item, emoji));
+                    tryVerify(() => !picker.visible && !reactionPill(item, emoji));
                 }
                 verify(!button.checked, "the add-emoji pill should reset when the picker closes");
+            }
+
+            function test_reactionPickerReusesItsWebViewAcrossPosts() {
+                if (!WITH_WEBENGINE)
+                    skip("The emoji picker requires WebEngine");
+
+                const picker = findChild(uut, "feedEmojiPicker");
+                verify(picker);
+                tryCompare(picker, "loaded", true, 15000);
+                const webView = findChild(uut, JamiQmlUtils.webEngineNames.emojiPicker);
+                verify(webView);
+
+                for (const id of [newerPostId, olderPostId]) {
+                    const button = findChild(post(id), "feedAddEmojiButton");
+                    try {
+                        mouseClick(button);
+                        tryCompare(picker, "opened", true);
+                        compare(picker.parent, button);
+                        compare(findChild(picker.contentItem, JamiQmlUtils.webEngineNames.emojiPicker), webView);
+                        mouseClick(uut, 2, 2);
+                        tryCompare(picker, "visible", false);
+                    } finally {
+                        picker.closeEmojiPicker();
+                        tryCompare(picker, "visible", false);
+                    }
+                }
             }
 
             function test_wrappedReactionsUseFullPostWidth() {

@@ -207,7 +207,7 @@ Flow {
         implicitHeight: reactionPills.lastPill?.implicitHeight ?? 0
         toolTipText: JamiStrings.addEmoji
         focusPolicy: Qt.TabFocus
-        checked: pickerLoader.item?.visible ?? false
+        checked: root.emojiPickerListView?.isReactionPickerOpenFor(addEmojiButton) ?? false
         Accessible.role: Accessible.Button
         Accessible.name: toolTipText
 
@@ -217,48 +217,7 @@ Flow {
             color: JamiTheme.iconButtonNeutralColor
         }
 
-        onClicked: {
-            if (pickerLoader.active) {
-                if (pickerLoader.item?.opened)
-                    pickerLoader.item.closeEmojiPicker();
-                return;
-            }
-            const overlay = addEmojiButton.Overlay.overlay;
-            const buttonBottom = addEmojiButton.mapToItem(overlay, 0, addEmojiButton.height).y;
-            const opensBelow = buttonBottom + JamiTheme.emojiPickerHeight <= overlay.height;
-            pickerLoader.setSource("qrc:/webengine/emojipicker/EmojiPicker.qml", {
-                "objectName": "feedEmojiPicker",
-                "listView": root.emojiPickerListView,
-                "parent": addEmojiButton,
-                "width": JamiTheme.emojiPickerWidth,
-                "height": JamiTheme.emojiPickerHeight,
-                "x": (addEmojiButton.width - JamiTheme.emojiPickerWidth) / 2,
-                "y": opensBelow ? addEmojiButton.height : -JamiTheme.emojiPickerHeight,
-                "margins": 0,
-                "restoreComposerFocus": false
-            });
-            pickerLoader.active = true;
-        }
-
-        Loader {
-            id: pickerLoader
-
-            active: false
-            onLoaded: item.openEmojiPicker()
-        }
-
-        Connections {
-            target: pickerLoader.item
-
-            function onEmojiIsPicked(emoji) {
-                if (CurrentConversation.canReact)
-                    root.toggle(emoji, root.ownEmojis.includes(emoji));
-            }
-
-            function onClosed() {
-                pickerLoader.active = false;
-            }
-        }
+        onClicked: root.emojiPickerListView.toggleReactionPicker(addEmojiButton, root)
     }
 
     EmojiReactionPopup {

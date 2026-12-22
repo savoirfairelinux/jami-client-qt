@@ -41,9 +41,9 @@ Popup {
     // Close the picker when attached to a listView that receives height/scroll
     // property changes.
     property real listViewHeight: listView ? listView.height : 0
-    onListViewHeightChanged: close()
+    onListViewHeightChanged: closeEmojiPicker()
     property bool isScrolling: listView ? listView.verticalScrollBar.active : false
-    onIsScrollingChanged: close()
+    onIsScrollingChanged: closeEmojiPicker()
 
     property bool loaded: false
     property bool openWhenLoaded: false
@@ -62,9 +62,13 @@ Popup {
 
     property bool hiding: false
     function closeEmojiPicker() {
+        openWhenLoaded = false;
+        close();
+    }
+
+    onAboutToHide: {
         hiding = true;
         emojiPickerWebView.runJavaScript("prepare_to_hide();");
-        close();
     }
 
     onClosed: {
