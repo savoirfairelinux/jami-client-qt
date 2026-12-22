@@ -16,6 +16,40 @@
       "message": "Addressed in this patchset.",
       "revId": "90f2886f29c3e24003b5cee34c873fdf2e9c5060",
       "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "96ab2c6c_d1ccb3e3",
+        "filename": "src/core/directrenderer.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 106,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-22T22:39:38Z",
+      "side": 1,
+      "message": "[warning] Line 106: detachTarget() still waits for activeCalls \u003d\u003d 0 with no timeout, after drainTarget() gave up after 1s. If the destroying thread holds a lock that an in-flight callback needs (e.g. VideoProvider::onFrameBufferRequested blocked on renderersMutex_.lockForRead() while the renderer is destroyed under renderersMutex_ write), the 1s timeout is followed by an unbounded wait. That is the same deadlock class as before. Confirm that ~DirectRenderer can never run while holding renderersMutex_ or frameMutex. Otherwise make the callbacks cancellable.",
+      "revId": "90f2886f29c3e24003b5cee34c873fdf2e9c5060",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a9d76e4d_1a0b0b3d",
+        "filename": "src/core/directrenderer.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 110,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-22T22:39:38Z",
+      "side": 1,
+      "message": "[warning] Line 110: The cancel path emits frameUpdated() from the destroying thread, but the matching frameBufferRequested handler took the frame locks on the daemon thread. Unlocking a lock from a different thread than the one that locked it is undefined for QMutex. Verify that VideoProvider::onFrameUpdated only uses lock types that allow cross-thread unlock, such as QReadWriteLock. Otherwise this cancel path is unsafe.",
+      "revId": "90f2886f29c3e24003b5cee34c873fdf2e9c5060",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
     }
   ]
 }
