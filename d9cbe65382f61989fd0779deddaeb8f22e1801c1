@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "76568fc7_c346eb91",
+        "filename": "src/app/messagesadapter.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 508,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-22T18:34:14Z",
+      "side": 1,
+      "message": "[warning] Line 508: 🟡 This decodes the image synchronously before checking `fileInfo.size()` against the 16 MiB limit; that limit only applies to the later encoded-byte MIME payload. A highly compressed image with very large dimensions can still cause a costly allocation and stall the UI when Copy is clicked. Check decoded dimensions/allocation against a safe bound before `read()` and omit image data for oversized images while still publishing the file URL.",
+      "revId": "d9cbe65382f61989fd0779deddaeb8f22e1801c1",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
