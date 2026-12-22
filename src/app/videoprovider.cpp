@@ -163,6 +163,11 @@ VideoProvider::onRendererStarted(const QString& id, const QSize& size)
 void
 VideoProvider::onFrameBufferRequested(const QString& id, AVFrame* avframe)
 {
+    if (avframe == nullptr) {
+        qWarning() << Q_FUNC_INFO << "Invalid frame buffer for id:" << id;
+        return;
+    }
+
     renderersMutex_.lockForRead();
 
     auto it = renderers_.find(id);
