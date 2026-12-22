@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d9d8141c_8113451b",
+        "filename": "src/app/commoncomponents/DataTransferMessageDelegate.qml",
+        "patchSetId": 2
+      },
+      "lineNbr": 409,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-22T21:58:59Z",
+      "side": 1,
+      "message": "[error] Line 409: 🔴 Enabling the QMovie frame cache here retains every decoded frame at its original resolution, with no bound on frame count or dimensions. A received 1080p animation with 300 frames can therefore consume roughly 2.3 GiB merely by opening the conversation, and multiple previews compound this. Please enforce a decoded-frame memory budget and fall back to a still preview when it would be exceeded; the same protection is needed in the other two changed previews.",
+      "revId": "99e6f13dc04cf153e3fcb18173d76dd19d63090d",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
