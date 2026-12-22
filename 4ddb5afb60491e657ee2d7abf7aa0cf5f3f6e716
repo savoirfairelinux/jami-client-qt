@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "51c3aabb_5edb2847",
+        "filename": "src/app/wizardview/components/CreateAccountPage.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 269,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-22T00:10:02Z",
+      "side": 1,
+      "message": "[error] Line 269: 🔴 A `FREE` result can belong to the previous text: `UsernameTextEdit` retains its state until the debounce timer fires. After checking an available name, clearing it or replacing it with a taken name and immediately clicking Create bypasses this check, potentially creating an unnamed rendezvous point. Reset the lookup state synchronously on every edit and only accept `FREE` for the currently checked text; add a regression test for immediate submission after editing.",
+      "revId": "4ddb5afb60491e657ee2d7abf7aa0cf5f3f6e716",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "80dc711b_8de8c0dc",
+        "filename": "src/app/wizardview/components/CreateAccountPage.qml",
+        "patchSetId": 1
+      },
+      "lineNbr": 359,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-22T00:10:02Z",
+      "side": 1,
+      "message": "[warning] Line 359: 🟡 The subtitle still says “Everything is optional,” but the default flow now requires a username unless this switch is enabled. Update the subtitle to explain that choice so users are not told the username can simply be left blank.",
+      "revId": "4ddb5afb60491e657ee2d7abf7aa0cf5f3f6e716",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
