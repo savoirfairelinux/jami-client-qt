@@ -59,6 +59,9 @@ public:
         if (!frameBufferPtr) {
             frameBufferPtr.reset(av_frame_alloc());
         }
+        // The buffer may be recycled from a previous push; clear its
+        // description so that an unanswered request is treated as a failure.
+        frameBufferPtr->format = AV_PIX_FMT_NONE;
 
         // A response to this signal should be used to provide client
         // allocated buffer specs via the AVFrame structure.
