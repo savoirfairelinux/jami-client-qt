@@ -33,6 +33,23 @@
       "message": "Addressed in this patchset.",
       "revId": "bb2ef5b0103587b67ba8b3aed99e2a4e4910055f",
       "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "dd4ef6d1_8e76e1b0",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-22T22:36:11Z",
+      "side": 1,
+      "message": "Removing the timeout avoids dropping a late push, but does not resolve the case where unregistering the target prevents that push: `frameInFlight` then never clears and `detachTarget()` waits indefinitely. Please guarantee the push is drained before unregistering, or provide a cancellation path that releases the frame locks.",
+      "revId": "bb2ef5b0103587b67ba8b3aed99e2a4e4910055f",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
     }
   ]
 }
