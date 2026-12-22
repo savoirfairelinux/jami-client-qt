@@ -463,7 +463,22 @@ LRCInstance::makeConversationPermanent(const QString& convId, const QString& acc
 void
 LRCInstance::finish()
 {
+    waitForPendingTasks();
     lrc_.reset();
+}
+
+LRCInstance::~LRCInstance()
+{
+    // threadPool_ is a child object, so it would only be destroyed (and joined)
+    // after lrc_. Drain it first so no task touches the models being destroyed.
+    waitForPendingTasks();
+}
+
+void
+LRCInstance::waitForPendingTasks()
+{
+    threadPool_->clear();
+    threadPool_->waitForDone();
 }
 
 void
