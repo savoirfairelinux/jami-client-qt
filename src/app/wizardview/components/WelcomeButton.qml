@@ -23,14 +23,14 @@ import "../../commoncomponents"
 Button {
     id: root
 
-    property bool largeText: false
     property bool secondary: false
     property string toolTipText: ""
 
-    implicitHeight: 54
+    implicitHeight: JamiTheme.newMaterialButtonSetupHeight
     implicitWidth: contentItem.implicitWidth + leftPadding + rightPadding
     leftPadding: 18
     rightPadding: 18
+    font.pixelSize: JamiTheme.buttontextFontPixelSize
     hoverEnabled: true
     activeFocusOnTab: true
 
@@ -45,23 +45,58 @@ Button {
         border.color: root.secondary && !root.visualFocus ? JamiTheme.welcomeInk : JamiTheme.welcomeAccent
         opacity: root.enabled ? 1 : 0.5
 
+        Behavior on color {
+            ColorAnimation {
+                duration: JamiTheme.shortFadeDuration
+            }
+        }
+
+        Behavior on border.color {
+            ColorAnimation {
+                duration: JamiTheme.shortFadeDuration
+            }
+        }
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: JamiTheme.shortFadeDuration
+            }
+        }
+
         Rectangle {
             anchors.fill: parent
             radius: parent.radius
             color: JamiTheme.welcomeInk
             opacity: root.pressed ? 0.12 : root.hovered ? 0.07 : 0
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: JamiTheme.shortFadeDuration
+                }
+            }
         }
     }
 
     contentItem: Text {
         text: root.text
-        font.pixelSize: root.largeText ? 19 : 17
-        font.bold: true
+        font: root.font
         color: root.secondary ? JamiTheme.welcomeInk : JamiTheme.welcomeCtaInk
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
         opacity: root.enabled ? 1 : 0.5
+
+        Behavior on color {
+            ColorAnimation {
+                duration: JamiTheme.shortFadeDuration
+            }
+        }
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: JamiTheme.shortFadeDuration
+            }
+        }
     }
 
     MaterialToolTip {

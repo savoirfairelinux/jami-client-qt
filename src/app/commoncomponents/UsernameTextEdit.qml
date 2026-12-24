@@ -31,8 +31,6 @@ NewMaterialTextField {
     property string registeredName: CurrentAccount.registeredName
     property int nameRegistrationState: UsernameTextEdit.NameRegistrationState.BLANK
     property bool isRendezVous
-    // Set when a username is required but was left blank; cleared on edit.
-    property bool missingNameError: false
 
     enum NameRegistrationState {
         BLANK,
@@ -71,7 +69,7 @@ NewMaterialTextField {
         }
     }
 
-    placeholderText: root.isRendezVous ? JamiStrings.chooseAName : JamiStrings.chooseUsername
+    placeholderText: JamiStrings.chooseUsername
     textFieldContent: root.isActive ? registeredName : (registeredName ? registeredName : infohash)
     inputIsValid: modifiedTextFieldContent.length === 0 || nameRegistrationState === UsernameTextEdit.NameRegistrationState.FREE
     validator: RegularExpressionValidator {
@@ -100,18 +98,14 @@ NewMaterialTextField {
         case UsernameTextEdit.NameRegistrationState.FREE:
             return "";
         case UsernameTextEdit.NameRegistrationState.INVALID:
-            return root.isRendezVous ? JamiStrings.invalidName :
-                                       JamiStrings.invalidUsername;
+            return root.isRendezVous ? JamiStrings.invalidName : JamiStrings.invalidUsername;
         case UsernameTextEdit.NameRegistrationState.TAKEN:
-            return root.isRendezVous ? JamiStrings.nameAlreadyTaken :
-                                       JamiStrings.usernameAlreadyTaken;
+            return root.isRendezVous ? JamiStrings.nameAlreadyTaken : JamiStrings.usernameAlreadyTaken;
         }
     }
     supportingTextColor: "#CC0022"
 
     borderColor: {
-        if (root.missingNameError)
-            return "#CC0022";
         switch (root.nameRegistrationState) {
         case UsernameTextEdit.NameRegistrationState.INVALID:
         case UsernameTextEdit.NameRegistrationState.TAKEN:
@@ -122,7 +116,6 @@ NewMaterialTextField {
     }
 
     onModifiedTextFieldContentChanged: {
-        missingNameError = false;
         // Any previous lookup result belongs to the old text.
         nameRegistrationState = modifiedTextFieldContent.length !== 0
                 ? UsernameTextEdit.NameRegistrationState.SEARCHING

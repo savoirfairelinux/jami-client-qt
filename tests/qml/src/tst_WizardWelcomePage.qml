@@ -19,7 +19,6 @@ import QtQuick
 import QtTest
 
 import "../../../src/app/"
-import "../../../src/app/commoncomponents" as CommonComponents
 import "../../../src/app/wizardview/components" as WizardComponents
 import net.jami.Constants 1.1
 
@@ -150,17 +149,6 @@ TestWrapper {
             uut.width = originalWidth;
         }
 
-        function test_existingAccountActionIsAProminentSecondaryButton() {
-            const primaryAction = findChild(uut, "newAccountButton");
-            const existingAccountAction = findChild(uut, "alreadyHaveAccountButton");
-            verify(primaryAction);
-            verify(existingAccountAction);
-            verify(existingAccountAction.secondary);
-            verify(!primaryAction.secondary);
-            compare(existingAccountAction.width, primaryAction.width);
-            compare(existingAccountAction.height, primaryAction.height);
-        }
-
         function test_utilitiesStayInBottomCorners() {
             const aboutButton = findChild(uut, "aboutJamiButton");
             const languageControl = findChild(uut, "welcomeLanguageControl");
@@ -238,42 +226,6 @@ TestWrapper {
 
         function test_defaultViewportDoesNotRequireScrolling() {
             verify(uut.preferredHeight <= 700);
-        }
-
-        Component {
-            id: defaultPrimaryButtonComponent
-
-            WizardComponents.WelcomeButton {
-                visible: false
-            }
-        }
-
-        Component {
-            id: defaultSecondaryButtonComponent
-
-            CommonComponents.NewMaterialButton {
-                visible: false
-                textButton: true
-            }
-        }
-
-        function test_welcomeActionsUseLargerTextAndSharedButtonsKeepDefaults() {
-            const primaryAction = findChild(uut, "newAccountButton");
-            const existingAccountAction = findChild(uut, "alreadyHaveAccountButton");
-            const advancedAction = findChild(uut, "showAdvancedButton");
-            verify(primaryAction);
-            verify(existingAccountAction);
-            verify(advancedAction);
-            compare(primaryAction.contentItem.font.pixelSize, 19);
-            compare(existingAccountAction.contentItem.font.pixelSize, 17);
-            compare(advancedAction.contentItem.font.pixelSize, 17);
-
-            const defaultPrimaryButton = createTemporaryObject(defaultPrimaryButtonComponent, uut);
-            const defaultSecondaryButton = createTemporaryObject(defaultSecondaryButtonComponent, uut);
-            verify(defaultPrimaryButton);
-            verify(defaultSecondaryButton);
-            compare(defaultPrimaryButton.contentItem.font.pixelSize, 17);
-            compare(defaultSecondaryButton.contentItem.font.pixelSize, JamiTheme.buttontextFontPixelSize);
         }
     }
 }

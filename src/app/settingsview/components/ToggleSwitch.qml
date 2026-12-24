@@ -22,6 +22,7 @@ import "../../commoncomponents"
 
 RowLayout {
     id: root
+    property string leadingIconSource: ""
     property string labelText: ""
     property string descText: ""
     property int widthOfSwitch: 50
@@ -33,6 +34,17 @@ RowLayout {
     property alias checked: switchOfLayout.checked
 
     signal switchToggled
+
+    ResponsiveImage {
+        Layout.alignment: Qt.AlignVCenter
+        Layout.preferredWidth: width
+        Layout.preferredHeight: height
+
+        visible: root.leadingIconSource !== ""
+        source: root.leadingIconSource
+        color: JamiTheme.textColor
+        Accessible.ignored: true
+    }
 
     ColumnLayout {
         id: toggleLayout

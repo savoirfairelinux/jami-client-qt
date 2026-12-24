@@ -158,8 +158,7 @@ Rectangle {
                 Layout.maximumWidth: 360
                 Layout.topMargin: 12
 
-                largeText: true
-                text: JamiStrings.getStarted
+                text: JamiStrings.createAnIdentity
                 toolTipText: JamiStrings.createNewJamiAccount
 
                 onClicked: WizardViewStepModel.startAccountCreationFlow(WizardViewStepModel.AccountCreationOption.CreateJamiAccount)

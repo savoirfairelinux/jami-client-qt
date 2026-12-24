@@ -570,6 +570,7 @@ Item {
     property real wizardViewPageBackButtonHeight: 30
     property real wizardViewTitleFontPixelSize: calcSize(26)
     property real wizardViewDescriptionFontPixelSize: calcSize(15)
+    property real wizardViewOnbardingDescriptionFontPixelSize: calcSize(14)
     property real wizardViewButtonFontPixelSize: calcSize(15)
     property real wizardViewAboutJamiFontPixelSize: calcSize(12)
     property real wizardViewLayoutTopMargin: 38

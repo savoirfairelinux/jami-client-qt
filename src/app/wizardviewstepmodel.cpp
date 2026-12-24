@@ -62,6 +62,7 @@ WizardViewStepModel::nextStep()
 {
     switch (mainStep_) {
     case MainSteps::Initial:
+    case MainSteps::ProfileCustomization:
         break;
     case MainSteps::NameRegistration:
         if (!get_accountWithFailedUsername().isEmpty()) {
@@ -98,20 +99,58 @@ WizardViewStepModel::previousStep()
         reset();
         break;
     }
+    case MainSteps::ProfileCustomization:
+        break;
     }
 }
 
 void
 WizardViewStepModel::completeAccountSetup(const QString& accountId, bool usernameFailed)
 {
-    if (get_accountCreationOption() == AccountCreationOption::None || accountId.isEmpty()
-        || accountId != lrcInstance_->get_currentAccountId()) {
+    if (accountCreationOption_ == AccountCreationOption::None || mainStep_ == MainSteps::ProfileCustomization
+        || accountId.isEmpty() || accountId != lrcInstance_->get_currentAccountId()) {
         return;
     }
     if (usernameFailed) {
         set_accountWithFailedUsername(accountId);
         return;
     }
+    if (mainStep_ == MainSteps::NameRegistration
+        && (accountCreationOption_ == AccountCreationOption::CreateJamiAccount
+            || accountCreationOption_ == AccountCreationOption::CreateRendezVous)) {
+        profileAccountId_ = accountId;
+        set_mainStep(MainSteps::ProfileCustomization);
+        return;
+    }
+    finishAccountSetup(accountId);
+}
+
+void
+WizardViewStepModel::finishProfileSetup(const QString& displayName, const QString& avatar)
+{
+    if (mainStep_ != MainSteps::ProfileCustomization)
+        return;
+
+    const auto accountId = profileAccountId_;
+    auto& accountModel = lrcInstance_->accountModel();
+    if (!accountModel.hasAccount(accountId)) {
+        Q_EMIT closeWizardView();
+        reset();
+        return;
+    }
+
+    if (!displayName.isEmpty())
+        accountModel.setAlias(accountId, displayName);
+    if (!avatar.isEmpty())
+        accountModel.setAvatar(accountId, avatar, true, 1);
+
+    lrcInstance_->set_currentAccountId(accountId);
+    finishAccountSetup(accountId);
+}
+
+void
+WizardViewStepModel::finishAccountSetup(const QString& accountId)
+{
     Q_EMIT closeWizardView();
     reset();
     Q_EMIT accountIsReady(accountId);
@@ -120,6 +159,7 @@ WizardViewStepModel::completeAccountSetup(const QString& accountId, bool usernam
 void
 WizardViewStepModel::reset()
 {
+    profileAccountId_.clear();
     set_accountCreationOption(AccountCreationOption::None);
     set_mainStep(MainSteps::Initial);
     set_accountWithFailedUsername({});

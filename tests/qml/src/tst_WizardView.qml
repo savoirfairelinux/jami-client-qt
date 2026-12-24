@@ -111,42 +111,78 @@ TestWrapper {
             name: "WelcomePage to different account creation page and return back"
             when: windowShown
 
-            function test_getStartedShowsUnifiedIdentityForm() {
+            function test_createIdentityShowsRegistrationFirst() {
                 const welcome = findChild(uut, "welcomePage");
                 const form = findChild(uut, "createAccountPage");
                 findChild(welcome, "newAccountButton").clicked();
                 try {
                     tryCompare(form, "visible", true);
-                    for (const name of ["identityAvatarEditor", "displayNameEdit", "usernameEdit"]) {
-                        const field = findChild(form, name);
-                        verify(field && field.visible, name + " is visible");
-                    }
-                    compare(findChild(form, "displayNameEdit").placeholderText, "Display name");
-                    verify(findChild(form, "joinJamiButton").enabled);
+                    verify(findChild(form, "usernameEdit").visible);
+                    verify(!findChild(form, "identityAvatarEditor").visible);
+                    verify(!findChild(form, "displayNameEdit").visible);
+                    verify(!findChild(form, "finishIdentityButton").visible);
                 } finally {
                     WizardViewStepModel.previousStep();
                 }
             }
 
-            function test_identityCreationKeepsDisplayNameAndClosesWizard() {
+            function test_anonymousIdentityIsCreatedBeforeSavingProfile_data() {
+                return [
+                    {tag: "blankName", name: ""},
+                    {tag: "pendingName", name: "unused-name"}
+                ];
+            }
+
+            function test_anonymousIdentityIsCreatedBeforeSavingProfile(data) {
                 uut.clearSignalSpy();
+                spyAdapterAccountAdded.clear();
                 const welcome = findChild(uut, "welcomePage");
                 const form = findChild(uut, "createAccountPage");
                 const displayName = "Test identity";
                 findChild(welcome, "newAccountButton").clicked();
-                findChild(form, "anonymousIdentitySwitch").checked = true;
-                findChild(form, "displayNameEdit").modifiedTextFieldContent = displayName;
-                findChild(form, "joinJamiButton").clicked();
+                const username = findChild(form, "usernameEdit");
+                const finish = findChild(form, "finishIdentityButton");
+                const avatar = findChild(form, "identityAvatarEditor");
+                const displayNameEdit = findChild(form, "displayNameEdit");
+                const accountCount = UtilsAdapter.getAccountListSize();
                 try {
-                    if (spyAccountIsReady.count === 0)
-                        spyAccountIsReady.wait();
+                    username.modifiedTextFieldContent = data.name;
+                    const anonymous = findChild(form, "stayAnonymousButton");
+                    verify(anonymous.enabled);
+                    anonymous.clicked();
+                    tryCompare(finish, "visible", true, 10000);
+                    const createdId = CurrentAccount.id;
+                    compare(UtilsAdapter.getAccountListSize(), accountCount + 1);
+                    compare(CurrentAccount.registeredName, "");
+                    compare(spyAccountIsReady.count, 0);
+                    compare(spyCloseWizardView.count, 0);
+                    verify(!username.visible && avatar.visible && displayNameEdit.visible);
+                    verify(displayNameEdit.textFieldActiveFocus);
+                    keyClick(Qt.Key_Up);
+                    verify(avatar.editButton.activeFocus);
+                    keyClick(Qt.Key_Down);
+                    verify(displayNameEdit.textFieldActiveFocus);
+                    keyClick(Qt.Key_Down);
+                    verify(finish.activeFocus);
+                    keyClick(Qt.Key_Up);
+                    verify(displayNameEdit.textFieldActiveFocus);
+                    compare(displayNameEdit.placeholderText, "Display name");
+                    displayNameEdit.modifiedTextFieldContent = displayName;
+                    UtilsAdapter.setTempCreationImageFromFile(":/src/resources/gif_test.gif", avatar.imageId);
+                    verify(!CurrentAccount.hasAvatarSet);
+                    finish.clicked();
                     compare(spyAccountIsReady.count, 1);
-                    compare(uut.accountAtWizardClose, spyAccountIsReady.signalArguments[0][0]);
+                    compare(uut.accountAtWizardClose, createdId);
+                    compare(spyAccountIsReady.signalArguments[0][0], createdId);
+                    compare(UtilsAdapter.getAccountListSize(), accountCount + 1);
                     tryCompare(CurrentAccount, "alias", displayName);
+                    tryCompare(CurrentAccount, "hasAvatarSet", true);
                     verify(!CurrentAccount.hasArchivePassword);
                     compare(spyCloseWizardView.count, 1);
                 } finally {
-                    if (spyAccountIsReady.count > 0) {
+                    if (finish && finish.visible)
+                        finish.clicked();
+                    if (spyAdapterAccountAdded.count > 0) {
                         AccountAdapter.deleteCurrentAccount();
                         if (spyAccountIsRemoved.count === 0)
                             spyAccountIsRemoved.wait();
@@ -158,42 +194,52 @@ TestWrapper {
 
             function test_identityEncryptionIsOptInAndRequiresMatchingPasswords() {
                 uut.clearSignalSpy();
+                spyAdapterAccountAdded.clear();
                 const welcome = findChild(uut, "welcomePage");
                 const form = findChild(uut, "createAccountPage");
                 findChild(welcome, "newAccountButton").clicked();
+                const username = findChild(form, "usernameEdit");
                 const encryption = findChild(form, "encryptIdentitySwitch");
                 const password = findChild(form, "identityPasswordEdit");
                 const confirmation = findChild(form, "identityPasswordConfirmation");
+                const warning = findChild(form, "identityPasswordWarning");
                 const join = findChild(form, "joinJamiButton");
+                const anonymous = findChild(form, "stayAnonymousButton");
+                const finish = findChild(form, "finishIdentityButton");
                 try {
-                    verify(encryption && password && confirmation);
-                    verify(!encryption.checked && !password.visible && !confirmation.visible);
-                    tryVerify(() => encryption.mapToItem(form, 0, 0).y >= join.mapToItem(form, 0, join.height).y, 1000,
-                              "The encryption switch is below the create button");
-                    join.forceActiveFocus();
+                    verify(!encryption.checked && !password.visible && !confirmation.visible && !warning.visible);
+                    username.forceTextFieldActiveFocus();
+                    keyClick(Qt.Key_Down);
+                    verify(anonymous.activeFocus);
                     keyClick(Qt.Key_Down);
                     verify(encryption.toggleSwitch.activeFocus);
+                    username.modifiedTextFieldContent = "available-name";
+                    username.nameRegistrationState = UsernameTextEdit.NameRegistrationState.FREE;
+                    verify(join.enabled && anonymous.enabled);
                     keyClick(Qt.Key_Space);
-                    verify(password.visible && confirmation.visible && !join.enabled);
-                    tryVerify(() => password.mapToItem(form, 0, 0).y >= encryption.mapToItem(form, 0, encryption.height).y, 1000,
-                              "The password fields open below the switch");
+                    verify(password.visible && confirmation.visible && warning.visible);
+                    verify(!join.enabled && !anonymous.enabled);
                     password.modifiedTextFieldContent = "Test identity password";
                     confirmation.modifiedTextFieldContent = "Does not match";
-                    verify(!join.enabled);
+                    verify(!join.enabled && !anonymous.enabled);
                     encryption.checked = false;
-                    verify(join.enabled && !password.visible && !confirmation.visible);
+                    verify(join.enabled && !password.enabled && !confirmation.enabled);
+                    tryVerify(() => !password.visible && !confirmation.visible && !warning.visible);
                     verify(!password.modifiedTextFieldContent.length && !confirmation.modifiedTextFieldContent.length);
                     encryption.checked = true;
                     password.modifiedTextFieldContent = "Test identity password";
                     confirmation.modifiedTextFieldContent = password.modifiedTextFieldContent;
-                    verify(join.enabled);
-                    findChild(form, "anonymousIdentitySwitch").checked = true;
-                    join.clicked();
-                    if (spyAccountIsReady.count === 0)
-                        spyAccountIsReady.wait();
+                    verify(join.enabled && anonymous.enabled);
+                    anonymous.clicked();
+                    tryCompare(finish, "visible", true, 10000);
                     tryCompare(CurrentAccount, "hasArchivePassword", true);
+                    verify(!password.modifiedTextFieldContent.length && !confirmation.modifiedTextFieldContent.length);
+                    finish.clicked();
+                    compare(spyCloseWizardView.count, 1);
                 } finally {
-                    if (spyAccountIsReady.count > 0) {
+                    if (finish && finish.visible)
+                        finish.clicked();
+                    if (spyAdapterAccountAdded.count > 0) {
                         AccountAdapter.deleteCurrentAccount();
                         if (spyAccountIsRemoved.count === 0)
                             spyAccountIsRemoved.wait();
@@ -203,101 +249,134 @@ TestWrapper {
                 }
             }
 
-            function test_identityRequiresUsernameUnlessAnonymous() {
+            function test_rendezvousRequiresUsername() {
                 uut.clearSignalSpy();
-                const welcome = findChild(uut, "welcomePage");
                 const form = findChild(uut, "createAccountPage");
-                findChild(welcome, "newAccountButton").clicked();
+                WizardViewStepModel.startAccountCreationFlow(WizardViewStepModel.AccountCreationOption.CreateRendezVous);
                 const username = findChild(form, "usernameEdit");
-                const anonymous = findChild(form, "anonymousIdentitySwitch");
                 const join = findChild(form, "joinJamiButton");
+                const encryption = findChild(form, "encryptIdentitySwitch");
                 try {
                     tryCompare(form, "visible", true);
-                    verify(!anonymous.checked && username.visible);
-                    const subtitle = findChild(form, "identitySubtitle");
-                    compare(subtitle.text, JamiStrings.identityCreationSubtitle);
-                    tryVerify(() => username.mapToItem(form, 0, 0).y
-                              < findChild(form, "displayNameEdit").mapToItem(form, 0, 0).y, 1000,
-                              "The username is above the display name");
+                    verify(!join.enabled);
+                    verify(!findChild(form, "stayAnonymousButton").visible);
+                    verify(!findChild(form, "identityAvatarEditor").visible);
+                    verify(!findChild(form, "displayNameEdit").visible);
+                    username.forceTextFieldActiveFocus();
+                    keyClick(Qt.Key_Down);
+                    verify(encryption.toggleSwitch.activeFocus);
 
-                    findChild(form, "displayNameEdit").forceActiveFocus();
-                    join.clicked();
-                    verify(username.missingNameError);
-                    verify(username.textFieldActiveFocus);
+                    username.modifiedTextFieldContent = "available-point";
+                    compare(username.nameRegistrationState, UsernameTextEdit.NameRegistrationState.SEARCHING);
+                    verify(!join.enabled);
+                    username.nameRegistrationState = UsernameTextEdit.NameRegistrationState.TAKEN;
+                    verify(!join.enabled);
+                    username.nameRegistrationState = UsernameTextEdit.NameRegistrationState.FREE;
+                    verify(join.enabled);
                     compare(spyAccountIsReady.count, 0);
                     compare(spyCloseWizardView.count, 0);
-
-                    username.modifiedTextFieldContent = "a";
-                    verify(!username.missingNameError);
-
-                    anonymous.checked = true;
-                    verify(!username.visible);
-                    compare(username.modifiedTextFieldContent, "");
-                    compare(subtitle.text, JamiStrings.anonymousIdentityCreationSubtitle);
-                    anonymous.checked = false;
-                    compare(subtitle.text, JamiStrings.identityCreationSubtitle);
                 } finally {
                     WizardViewStepModel.previousStep();
                 }
             }
 
-            function test_editingAvailableUsernameInvalidatesItBeforeLookup() {
+            function test_createIdentityRequiresAvailableUsername() {
                 uut.clearSignalSpy();
                 const welcome = findChild(uut, "welcomePage");
                 const form = findChild(uut, "createAccountPage");
                 findChild(welcome, "newAccountButton").clicked();
                 const username = findChild(form, "usernameEdit");
                 const join = findChild(form, "joinJamiButton");
+                const anonymous = findChild(form, "stayAnonymousButton");
                 try {
                     tryCompare(form, "visible", true);
-                    for (const edited of ["", "available-name-edited"]) {
-                        username.modifiedTextFieldContent = "available-name";
-                        // Simulate a completed lookup for the previous text.
-                        username.nameRegistrationState = UsernameTextEdit.NameRegistrationState.FREE;
-                        username.modifiedTextFieldContent = edited;
-                        verify(username.nameRegistrationState !== UsernameTextEdit.NameRegistrationState.FREE,
-                               "stale lookup result after editing to '" + edited + "'");
-                        join.clicked();
-                        verify(username.textFieldActiveFocus);
-                        compare(form.creatingIdentity, false);
-                        compare(spyAccountIsReady.count, 0);
+                    verify(!join.enabled && anonymous.enabled);
+
+                    username.modifiedTextFieldContent = "available-name";
+                    compare(username.nameRegistrationState, UsernameTextEdit.NameRegistrationState.SEARCHING);
+                    verify(!join.enabled && anonymous.enabled);
+                    username.nameRegistrationState = UsernameTextEdit.NameRegistrationState.FREE;
+                    verify(join.enabled && anonymous.enabled);
+
+                    username.modifiedTextFieldContent = "available-name-edited";
+                    compare(username.nameRegistrationState, UsernameTextEdit.NameRegistrationState.SEARCHING);
+                    verify(!join.enabled && anonymous.enabled);
+                    for (const state of [UsernameTextEdit.NameRegistrationState.INVALID, UsernameTextEdit.NameRegistrationState.TAKEN]) {
+                        username.nameRegistrationState = state;
+                        verify(!join.enabled && anonymous.enabled);
                     }
+
+                    username.nameRegistrationState = UsernameTextEdit.NameRegistrationState.FREE;
+                    verify(join.enabled);
+                    username.modifiedTextFieldContent = "";
+                    compare(username.nameRegistrationState, UsernameTextEdit.NameRegistrationState.BLANK);
+                    verify(!join.enabled && anonymous.enabled);
                 } finally {
-                    if (spyAccountIsReady.count > 0) {
-                        AccountAdapter.deleteCurrentAccount();
-                        if (spyAccountIsRemoved.count === 0)
-                            spyAccountIsRemoved.wait();
-                    }
-                    if (spyCloseWizardView.count === 0)
-                        WizardViewStepModel.previousStep();
+                    WizardViewStepModel.previousStep();
                 }
             }
 
-            function test_usernameFailureKeepsCreatedIdentityAndOffersContinue() {
+            function test_usernameOutcomeContinuesToProfile_data() {
+                return [
+                    {tag: "registered", isRendezvous: false, usernameFailed: false},
+                    {tag: "failed", isRendezvous: false, usernameFailed: true},
+                    {tag: "rendezvousRegistered", isRendezvous: true, usernameFailed: false},
+                    {tag: "rendezvousFailed", isRendezvous: true, usernameFailed: true}
+                ];
+            }
+
+            function test_usernameOutcomeContinuesToProfile(data) {
                 uut.clearSignalSpy();
                 spyAdapterAccountAdded.clear();
                 const accountCount = UtilsAdapter.getAccountListSize();
                 const welcome = findChild(uut, "welcomePage");
                 const form = findChild(uut, "createAccountPage");
                 const join = findChild(form, "joinJamiButton");
-                AccountAdapter.createJamiAccount({alias: "Test identity without username"});
+                const finish = findChild(form, "finishIdentityButton");
+                const displayName = findChild(form, "displayNameEdit");
+                const avatar = findChild(form, "identityAvatarEditor");
+                const submittedUsername = "chosen-name";
+                AccountAdapter.createJamiAccount({isRendezVous: data.isRendezvous});
                 try {
                     if (spyAdapterAccountAdded.count === 0)
                         spyAdapterAccountAdded.wait();
                     const createdId = spyAdapterAccountAdded.signalArguments[0][0];
                     compare(CurrentAccount.id, createdId);
-                    findChild(welcome, "newAccountButton").clicked();
-                    form.creatingIdentity = true;
-                    // Deliver the failure outcome without contacting the name service.
-                    AccountAdapter.accountAdded(createdId, 0, true, true);
-                    tryCompare(join, "text", JamiStrings.continueWithoutUsername);
-                    verify(join.enabled);
+                    tryCompare(CurrentAccount, "isRendezVous", data.isRendezvous);
+                    if (data.isRendezvous)
+                        WizardViewStepModel.startAccountCreationFlow(WizardViewStepModel.AccountCreationOption.CreateRendezVous);
+                    else
+                        findChild(welcome, "newAccountButton").clicked();
+                    findChild(form, "identityRegistrationForm").creatingIdentity = true;
+                    form.submittedUsername = submittedUsername;
+                    // Deliver either registration result without contacting the name service.
+                    AccountAdapter.accountAdded(createdId, 0, true, data.usernameFailed);
+                    if (data.usernameFailed) {
+                        tryCompare(join, "text", data.isRendezvous ? JamiStrings.continueWithoutPublicName : JamiStrings.continueWithoutUsername);
+                        verify(join.enabled);
+                        verify(!finish.visible);
+                        compare(spyCloseWizardView.count, 0);
+                        join.clicked();
+                    }
+                    tryCompare(finish, "visible", true);
+                    compare(displayName.placeholderText, data.usernameFailed ? "Display name" : submittedUsername);
+                    compare(displayName.modifiedTextFieldContent, "");
                     compare(spyCloseWizardView.count, 0);
-                    join.clicked();
+                    if (data.isRendezvous && !data.usernameFailed) {
+                        displayName.modifiedTextFieldContent = "Test rendezvous point";
+                        UtilsAdapter.setTempCreationImageFromFile(":/src/resources/gif_test.gif", avatar.imageId);
+                    }
+                    finish.clicked();
                     compare(spyCloseWizardView.count, 1);
                     compare(uut.accountAtWizardClose, createdId);
                     compare(UtilsAdapter.getAccountListSize(), accountCount + 1);
+                    if (data.isRendezvous && !data.usernameFailed) {
+                        tryCompare(CurrentAccount, "alias", "Test rendezvous point");
+                        tryCompare(CurrentAccount, "hasAvatarSet", true);
+                    }
                 } finally {
+                    if (finish && finish.visible)
+                        finish.clicked();
                     if (UtilsAdapter.getAccountListSize() > accountCount && CurrentAccount.id.length > 0) {
                         AccountAdapter.deleteCurrentAccount();
                         if (spyAccountIsRemoved.count === 0)
@@ -336,7 +415,7 @@ TestWrapper {
                 compare(controlPanelStackView.children[controlPanelStackView.currentIndex],
                         welcomePage)
 
-                // Go to CreateRendezVous page
+                // Go to ImportFromDevice page
                 WizardViewStepModel.startAccountCreationFlow(
                             WizardViewStepModel.AccountCreationOption.ImportFromDevice)
                 compare(controlPanelStackView.children[controlPanelStackView.currentIndex],

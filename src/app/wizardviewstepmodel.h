@@ -53,10 +53,11 @@ class WizardViewStepModel : public QObject
 
 public:
     enum class MainSteps {
-        Initial,            // Initial welcome step.
-        AccountCreation,    // General account creation step.
-        NameRegistration,   // Name registration step : CreateJamiAccount, CreateRendezVous
-        DeviceAuthorization // Add new step for device authorization.
+        Initial,             // Initial welcome step.
+        AccountCreation,     // General account creation step.
+        NameRegistration,    // Name registration step: CreateJamiAccount, CreateRendezVous.
+        DeviceAuthorization, // Device authorization step.
+        ProfileCustomization
     };
     Q_ENUM(MainSteps)
 
@@ -92,6 +93,7 @@ public:
     Q_INVOKABLE void startAccountCreationFlow(AccountCreationOption accountCreationOption);
     Q_INVOKABLE void nextStep();
     Q_INVOKABLE void previousStep();
+    Q_INVOKABLE void finishProfileSetup(const QString& displayName, const QString& avatar);
     void completeAccountSetup(const QString& accountId, bool usernameFailed);
 
 Q_SIGNALS:
@@ -100,8 +102,10 @@ Q_SIGNALS:
     void createAccountRequested(AccountCreationOption);
 
 private:
+    void finishAccountSetup(const QString& accountId);
     void reset();
 
+    QString profileAccountId_;
     LRCInstance* lrcInstance_;
     AppSettingsManager* appSettingsManager_;
 };
