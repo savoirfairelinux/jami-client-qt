@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "683c3ef1_9e877ab7",
+        "filename": "src/app/wizardviewstepmodel.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 110,
+      "author": {
+        "id": 1196
+      },
+      "writtenOn": "2026-12-24T21:01:13Z",
+      "side": 1,
+      "message": "[warning] Line 110: Profile step is entered once the account exists, but previousStep()/nextStep() are no-ops there and the back button is hidden. If the user closes the window/wizard via another path (closeWizardView) the pending avatar/alias are silently dropped and profileAccountId_ is only cleared on reset(); verify every close path calls reset() so a stale profileAccountId_ cannot be reused.",
+      "revId": "9006f69d3a4226e8e293da6e12a03f534ceeb1e2",
+      "serverId": "1e26b4c1-6b8c-47ff-9df7-501b633d3b5a"
+    }
+  ]
+}
